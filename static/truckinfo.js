@@ -222,12 +222,12 @@ Fleet ETA Tracker — вкладка "Truck Info"
         fetch(`/api/nearest-units?unit=${encodeURIComponent(thisNo)}&kind=${j.trailer ? "truck" : "trailer"}`).then((r) => r.json()).then((n) => {
           const it = (n.items || [])[0], box = document.getElementById("ti-pair");
           if (!box || !it || lastShown !== thisNo) return;
-          box.innerHTML = `<a href="#" class="ti-tag ti-tractor ti-dimtag" data-unit="${esc(it.number)}" title="не привязан во Флоте. Ближайший по GPS — клик: открыть его Truck Info">${pairWord}: ? ${esc(it.number)} · ${it.km < 10 ? it.km.toFixed(1) : Math.round(it.km)} км</a>`;
+          box.innerHTML = `<a href="#" class="ti-tag ti-tractor ti-dimtag" data-unit="${esc(it.number)}" title="не привязан во Флоте. Ближайший по GPS — клик: открыть его Truck Info">${pairWord} по GPS: ${esc(it.number)} · ${it.km < 10 ? it.km.toFixed(1) : Math.round(it.km)} км</a>`;
         }).catch(() => {});
       }
       if (j.trailer) {   // v3.258: прицеп — вместо водителей лог рефа
-        out.innerHTML = h + `<div class="rl-card" id="ti-reefer"><div class="ti-loading">Реф: загрузка…</div></div>` + segHtml();
-        return loadReefer(q, days);
+        out.innerHTML = h + `<div class="rl-card" id="ti-reefer"><div class="ti-loading">Реф: загрузка…</div></div>`;   // v3.407: у прицепа кнопок 3 / 7 / 14 нет — сразу 14 суток
+        return loadReefer(q, 14);
       }
       if (j.tacho_error) h += `<div class="ti-err">Тахограф: ${esc(j.tacho_error)}</div>`;
       const mp = j.panel && window.TachoPop ? `<div class="tp tp-mp tp-static" id="ti-mp"></div>` : "";   // v3.362: панель Tachograph «как в Mapon»
