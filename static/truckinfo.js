@@ -76,7 +76,7 @@ Fleet ETA Tracker — вкладка "Truck Info"
         overdue: (c) => ["ti-red", "просрочено до " + esc(c.until21 || c.deadline)] };
       h += `<table class="ti-table"><tr><th>Компенсация сокращённого отдыха</th><th>недобор</th><th>осталось</th></tr>` +
         d.comp.slice().reverse().map((c) => { const [cls, txt] = CST[c.status](c); return `<tr>
-          <td class="ti-jump" data-ts="${c.ts || ""}" data-te="${c.te || ""}" title="Показать этот отдых в «Недельном отдыхе»">${esc(c.from)} → ${esc(c.to)} (${esc(c.hours)})</td><td>${deficitH(c.deficit)}</td>
+          <td class="ti-jump" data-ts="${c.ts || ""}" data-te="${c.te || ""}" title="Показать этот отдых в «Недельном отдыхе»">${esc(c.from)} → ${esc(c.to)} (${esc(c.hours)})</td><td>${c.status === "ok" ? deficitH(c.deficit) : (() => { const dh = deficitH(c.deficit), dl = String(c.until21 || c.deadline || "").split(" ")[0], cp = `${dh.toLowerCase()} do ${dl}.`; return `<span class="ti-copy" data-copy="${esc(cp)}" title="Клик — скопировать «${esc(cp)}»">${dh}</span>`; })()}</td>
           <td class="ti-jump" data-ts="${c.dts || ""}" data-te="${c.dte || ""}" title="${c.dts ? "Показать отдых, которым долг закрыт" : "Показать срок"}"><span class="ti-tag ${cls}">${txt}</span></td></tr>`; }).join("") +
         `</table><div class="ti-note">Недобор добирают одним куском к отдыху не короче 9 ч (к 9-ке или 45-ке) до конца третьей недели после сокращения; считаем за ${d.comp_days || 28} дн. истории.</div>`;
     }
