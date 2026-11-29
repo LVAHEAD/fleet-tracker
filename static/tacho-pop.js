@@ -5,6 +5,8 @@
   "use strict";
 
   const DAY_CAP = 36000, WEEK_CAP = 201600, NOW_CAP = 16200;     // 10:00, 56:00, 4:30 — шкалы полосок
+  let foldOpen = false;
+  document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("tp-fold")) foldOpen = e.target.open; }, true);
   let tip = null, anchor = null, pinned = false, showT = 0, hideT = 0, tab = 0, cur = null;
   let posEl = null, wkNote = "";   // v3.265: окно можно позвать от значка «24ка» — ставим рядом с ним и дописываем его подсказку
 
@@ -113,8 +115,9 @@
       '<span class="mp-at">' + (c.h ? esc(c.h) + " · " : "") + "на " + riga(p.at) + ' (Riga)</span>' +
       '<button type="button" class="tp-x" aria-label="Закрыть">×</button></div>' +
       '<div class="mp-tabs">' + tabs + '</div><div class="mp-g">' + tiles(ds[tab] || null, p.at, p) + links + "</div>" + (!ds[tab] ? '<div class="tp-gps warn"><b>⚠</b><span>Mapon не отдаёт данные этого водителя: карта не считана, его часы неизвестны' + (p.team ? " — остаток дня экипажа считаем с учётом GPS" : "") + "</span></div>" : "") + gpsLine(p) +
-      plan +
-      '<div class="tp-f"><span>Сегодня осталось</span><b>' + hm(p.left) + "</b><span>" + (p.left_src === "gps" ? "по GPS" : "по тахографу") + crew + "</span></div>";
+      // v3.407: «План» и «Сегодня осталось» — свёрнуты; открытое состояние помним между перерисовками (смена водителя, новый попап)
+      '<details class="tp-fold"' + (foldOpen ? " open" : "") + "><summary>План и остаток дня</summary>" + plan +
+      '<div class="tp-f"><span>Сегодня осталось</span><b>' + hm(p.left) + "</b><span>" + (p.left_src === "gps" ? "по GPS" : "по тахографу") + crew + "</span></div></details>";
   }
 
   function place(el) {

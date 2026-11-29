@@ -1836,6 +1836,8 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .mp-unit { font-weight: 700; margin-left: 4px; }
 .mp-at { margin-left: auto; color: #8a8a8a; font-size: 11px; }
 .mp-h .tp-x { margin-left: 6px; }
+.tp-fold > summary { padding: 7px 12px; border-top: 1px solid var(--tp-line); font-size: 12px; color: var(--tp-mute); cursor: pointer; user-select: none; }
+.tp-fold > summary:hover { color: #2f6fd6; }
 .tp-plan { padding: 7px 12px; border-top: 1px solid var(--tp-line); font-size: 12px; }
 .tp-plan b { display: block; margin-bottom: 2px; font-size: 11px; color: var(--tp-mute); letter-spacing: .02em; font-weight: 600; }
 .mp-nd { color: #b5b5b5; font-size: 12px; letter-spacing: .03em; }
