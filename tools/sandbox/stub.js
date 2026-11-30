@@ -24,6 +24,15 @@
     { fuel_l: 1035, fuel_pct: 89, comb_kg: 21700, axes: [["2", 5079]], service_km: 19960, fuel_total_l: 156154 },
     { fuel_l: 817, fuel_pct: 70, comb_kg: 7670, axes: [["2", 2448]], service_km: 124640, fuel_total_l: 162902 },
     { fuel_l: 947, fuel_pct: 82, comb_kg: 7280, axes: [["2", 2451]], service_km: 27405, fuel_total_l: 147701 }];
+  // демо-панель тахографа (числа похожи на живого одиночку: готов к рейсу, 10 ч на сегодня, недельный отдых 45 ч впереди)
+  function demoPanel() {
+    var now = Math.floor(Date.now() / 1000);
+    return { at: now, day_max: 32400, team: false, left: 36000, left_src: "tacho", tacho_driven: 0, fix: null, gps: null, weekly_need: 162000, weekly_mixed: false,
+      weekly_rule45: true, weekly_need_mapon: 86400, plan: ["суточный отдых выполнен — может ехать"],
+      drivers: [{ name: "Водитель (демо)", card: true, state: "AVAILABLE", now: { avail: 0, driving: 0, rem: 0, rest: 0 },
+        today: { avail: 36000, driving: 0, rem: 36000, rest_start: now + 12 * 3600, shift: 5793, shift_avail: 54000, shift_start: now - 5800 },
+        week: { avail: 201600, driving: 38280, ext: [0, 2], next: 201600, prev: 107279, rem: 163320, rest_min: 86400, rest_start: now + 3.4 * 86400, short: [0, 3] } }] };
+  }
   function demoTruck(unit) {
     var h = 0, s = String(unit || "");
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
@@ -53,7 +62,8 @@
       }
       var calcOne = function (b) {
         var hit = snap.calc[JSON.stringify([b.unit, b.target || "", b.extra || []])];
-        if (hit && hit.tacho_panel && !hit.tacho_panel.truck) {   // v3.409: демо-данные блока «Грузовик» (в макете Mapon нет) — набор по номеру машины
+        if (hit && !hit.error && !hit.tacho_panel) hit = Object.assign({}, hit, { tacho_panel: demoPanel() });   // в снимке у строк нет тахографа — демо-панель, чтобы открывался попап
+        if (hit && hit.tacho_panel && !hit.tacho_panel.truck) {   // v3.409: данные блока «Грузовик» (настоящие значения Mapon) — набор по номеру машины
           hit = Object.assign({}, hit, { tacho_panel: Object.assign({}, hit.tacho_panel, { truck: demoTruck(b.unit) }) });
         }
         return hit || { error: "нет данных в макете" };
