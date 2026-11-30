@@ -7,6 +7,17 @@
   var snapP = origFetch("snap.json").then(function (r) { return r.json(); });
   var fleetP = origFetch("fleet.json").then(function (r) { return r.json(); });
   var USER = "dispatcher1@example.com";
+  // v3.409: четыре профиля «грузовика» (значения — с живых траков Mapon): полный, мало топлива и AdBlue, без AdBlue и прицепа, почти пусто
+  var TRUCKS = [
+    { fuel_l: 520, fuel_pct: 45, adblue_pct: 53, comb_kg: 40140, trl_kg: 17360, axes: [["1", 7980], ["2", 7300]], service_km: 25285, fuel_total_l: 108563 },
+    { fuel_l: 78, fuel_low: true, fuel_pct: 7, adblue_pct: 12, comb_kg: 29790, trl_kg: 17360, axes: [["2", 7840], ["3", 8870]], service_km: 980, fuel_total_l: 141880 },
+    { fuel_l: 640, fuel_pct: 58, comb_kg: 18000, axes: [["2", 10834]], service_km: 41940, fuel_total_l: 145982 },
+    { fuel_l: 310, fuel_pct: 28, adblue_pct: 77, comb_kg: 13840, axes: [["2", 5320]], service_km: 12300 }];
+  function demoTruck(unit) {
+    var h = 0, s = String(unit || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    return TRUCKS[h % TRUCKS.length];
+  }
 
   function J(obj, status) {
     return new Response(JSON.stringify(obj), { status: status || 200, headers: { "Content-Type": "application/json" } });
@@ -31,10 +42,14 @@
       }
       var calcOne = function (b) {
         var hit = snap.calc[JSON.stringify([b.unit, b.target || "", b.extra || []])];
+        if (hit && hit.tacho_panel && !hit.tacho_panel.truck) {   // v3.409: демо-данные блока «Грузовик» (в макете Mapon нет) — набор по номеру машины
+          hit = Object.assign({}, hit, { tacho_panel: Object.assign({}, hit.tacho_panel, { truck: demoTruck(b.unit) }) });
+        }
         return hit || { error: "нет данных в макете" };
       };
       if (p === "/api/calc") return J(calcOne(bodyOf(opts)));
       if (p === "/api/calc-batch") return J({ results: (bodyOf(opts).items || []).map(calcOne) });   // v3.243
+      if (p === "/api/changelog" && method === "GET") return origFetch("changelog.json");   // свежий журнал изменений (из кода аппы)
       var g = snap.gets[p];
       if (g && method === "GET") return J(g.json || {}, g.status === 200 ? 200 : 200);
       if (p.indexOf("/api/fleet/") === 0) return J({ ok: true, now: Date.now(), user: USER });
