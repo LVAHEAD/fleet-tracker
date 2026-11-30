@@ -139,6 +139,13 @@ def truck_info(u):
         v = _num(r.get("value")) if isinstance(r, dict) else None
         if v is not None:
             out[name] = round(v)
+    if "trl_kg" not in out:   # вес прицепа у Mapon приходит под разными ключами (trailer_weight, trailer_total_weight …)
+        for k, r in w.items():
+            if k != "axis" and re.search(r"trailer", str(k).lower()) and isinstance(r, dict):
+                v = _num(r.get("value"))
+                if v is not None:
+                    out["trl_kg"] = round(v)
+                    break
     axes = []
     for n, r in sorted((w.get("axis") or {}).items(), key=lambda kv: str(kv[0])):
         v = _num(r.get("value")) if isinstance(r, dict) else None
