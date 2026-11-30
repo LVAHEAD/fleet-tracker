@@ -81,7 +81,7 @@ def fetch_reefer_units():
     import time
     with _reefer_lock:
         if _reefer_cache["by_id"] is None or time.time() - _reefer_cache["at"] > REEFER_TTL:
-            units = mapon_get(MAPON_API_URL, {"key": MAPON_API_KEY, "include[]": ["reefer", "fuel", "driver", "weights"]},
+            units = mapon_get(MAPON_API_URL, {"key": MAPON_API_KEY, "include[]": ["reefer", "fuel", "driver", "weights", "can"]},
                               timeout=40)["data"]["units"]
             _reefer_cache["by_id"] = {u.get("unit_id"): u for u in units}
             _reefer_cache["at"] = time.time()

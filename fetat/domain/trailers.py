@@ -102,6 +102,57 @@ def truck_weight(u):
             "at": ts_west(at).strftime("%d/%m %H:%M") if at else None, "state": state}
 
 
+def _can_val(u, *keys):
+    """Число из unit/list include can: значения приходят строками ({"value": "44.8", "gmt": …}); ключи — по точному имени."""
+    can = (u or {}).get("can")
+    if not isinstance(can, dict):
+        return None
+    for k in keys:
+        r = can.get(k)
+        if isinstance(r, dict) and _num(r.get("value")) is not None:
+            return _num(r.get("value"))
+    return None
+
+
+def truck_info(u):
+    """v3.409: «грузовик» для попапа Tachograph (unit/list include fuel, can, weights) -> dict или None.
+    Только показ: топливо (л, % бака), AdBlue (%, если Mapon отдаёт), вес состава / прицепа, оси (кг), до ТО (км), расход за всё время (л)."""
+    if not isinstance(u, dict):
+        return None
+    out = {}
+    tf = truck_fuel(u)
+    if tf:
+        out["fuel_l"], out["fuel_low"] = tf["l"], tf["low"]
+    pct = _can_val(u, "can_fuel")
+    if pct is not None:
+        out["fuel_pct"] = round(pct)
+    can = u.get("can") if isinstance(u.get("can"), dict) else {}
+    for k in can:
+        if re.search(r"adblue|urea|def_level", str(k).lower()):
+            v = _can_val(u, k)
+            if v is not None:
+                out["adblue_pct"] = round(v)
+                break
+    w = u.get("weights") if isinstance(u.get("weights"), dict) else {}
+    for key, name in (("combination_weight", "comb_kg"), ("trailer_axle_load_total", "trl_kg")):
+        r = w.get(key)
+        v = _num(r.get("value")) if isinstance(r, dict) else None
+        if v is not None:
+            out[name] = round(v)
+    axes = []
+    for n, r in sorted((w.get("axis") or {}).items(), key=lambda kv: str(kv[0])):
+        v = _num(r.get("value")) if isinstance(r, dict) else None
+        if v is not None:
+            axes.append([str(n), round(v)])
+    if axes:
+        out["axes"] = axes
+    for key, name in (("service", "service_km"), ("fuel_total", "fuel_total_l")):
+        v = _can_val(u, key)
+        if v is not None:
+            out[name] = round(v)
+    return out or None
+
+
 def reefer_dev_limit(setpoint):
     """v3.34: допустимое |возврат − уставка|: заморозка — 5°, охлаждёнка — 3°."""
     return REEFER_DEV_WARN_FROZEN if isinstance(setpoint, (int, float)) and setpoint < REEFER_FROZEN_SP else REEFER_DEV_WARN

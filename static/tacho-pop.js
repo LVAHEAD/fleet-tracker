@@ -85,6 +85,24 @@
       tile("Weekly rest" + weeklyTag(pp), "bed", riga(w.rest_start, true), (wkIn != null ? mh(wkIn) : "") + weeklyNeed(pp), null);
   }
 
+  // v3.409: блок «Грузовик» между плитками и строкой «Тахограф … GPS …»: топливо, AdBlue, вес состава, оси, до ТО (только показ, данные Mapon CAN)
+  function truckBlock(p) {
+    const t = p.truck;
+    if (!t) return "";
+    const nf = (v) => Math.round(v).toLocaleString("ru-RU").replace(/\u00a0/g, " ");
+    const tn = (kg) => (kg / 1000).toFixed(1).replace(".", ",") + " т";
+    const rows = [];
+    if (t.fuel_l != null || t.fuel_pct != null)
+      rows.push(["Топливо", (t.fuel_l != null ? nf(t.fuel_l) + " л" : "") + (t.fuel_l != null && t.fuel_pct != null ? " · " : "") + (t.fuel_pct != null ? t.fuel_pct + "%" : ""), t.fuel_low]);
+    if (t.adblue_pct != null) rows.push(["AdBlue", t.adblue_pct + "%", t.adblue_pct < 15]);
+    if (t.comb_kg != null) rows.push(["Вес состава", tn(t.comb_kg) + (t.trl_kg != null ? " · прицеп " + tn(t.trl_kg) : "")]);
+    if (t.axes && t.axes.length) rows.push(["Оси", t.axes.map((a) => a[0] + ": " + tn(a[1])).join(" · ")]);
+    if (t.service_km != null) rows.push(["До ТО", nf(t.service_km) + " км", t.service_km < 1500]);
+    if (t.fuel_total_l != null) rows.push(["Расход всего", nf(t.fuel_total_l) + " л"]);
+    if (!rows.length) return "";
+    return '<div class="tp-truck"><b>Грузовик</b>' + rows.map((r) => '<span class="tk">' + r[0] + '</span><span class="tv' + (r[2] ? " warn" : "") + '">' + esc(r[1]) + "</span>").join("") + "</div>";
+  }
+
   function gpsLine(p) {
     const f = p.fix;
     if (f) {
@@ -114,7 +132,7 @@
     return '<div class="mp-h">' + IC.gauge + "<b>Tachograph</b>" + (c.u ? '<span class="mp-unit">' + esc(c.u) + "</span>" : "") +
       '<span class="mp-at">' + (c.h ? esc(c.h) + " · " : "") + "на " + riga(p.at) + ' (Riga)</span>' +
       '<button type="button" class="tp-x" aria-label="Закрыть">×</button></div>' +
-      '<div class="mp-tabs">' + tabs + '</div><div class="mp-g">' + tiles(ds[tab] || null, p.at, p) + links + "</div>" + (!ds[tab] ? '<div class="tp-gps warn"><b>⚠</b><span>Mapon не отдаёт данные этого водителя: карта не считана, его часы неизвестны' + (p.team ? " — остаток дня экипажа считаем с учётом GPS" : "") + "</span></div>" : "") + gpsLine(p) +
+      '<div class="mp-tabs">' + tabs + '</div><div class="mp-g">' + tiles(ds[tab] || null, p.at, p) + links + "</div>" + (!ds[tab] ? '<div class="tp-gps warn"><b>⚠</b><span>Mapon не отдаёт данные этого водителя: карта не считана, его часы неизвестны' + (p.team ? " — остаток дня экипажа считаем с учётом GPS" : "") + "</span></div>" : "") + truckBlock(p) + gpsLine(p) +
       // v3.407: «План» и «Сегодня осталось» — свёрнуты; открытое состояние помним между перерисовками (смена водителя, новый попап)
       '<details class="tp-fold"' + (foldOpen ? " open" : "") + "><summary>План и остаток дня</summary>" + plan +
       '<div class="tp-f"><span>Сегодня осталось</span><b>' + hm(p.left) + "</b><span>" + (p.left_src === "gps" ? "по GPS" : "по тахографу") + crew + "</span></div></details>";

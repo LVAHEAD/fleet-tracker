@@ -21,7 +21,7 @@ from fetat.domain.ferries import LINES, PORT_RADIUS_KM, PORTS, clean_line_id, fe
 from fetat.domain.tacho import (FRESH_SOLO_TACHO, TZ_DEFAULT, plan as tacho_plan, TACHO_SPEED_KMH, calc_eta, calc_seed, country_tz, crew_mode, gps_shift,
                                tacho_eta, tacho_no_subscription,
                                tacho_panel, tacho_summary, week_left_info, weekly_rest_info)
-from fetat.domain.trailers import find_hitch, is_trailer, reefer_summary, TRAILER_FAR_KM, truck_fuel, truck_weight
+from fetat.domain.trailers import find_hitch, is_trailer, reefer_summary, TRAILER_FAR_KM, truck_fuel, truck_info, truck_weight
 from fetat.domain.trailer_done import build_cmp, compare_done, gps_state, merge_trailer_done
 from fetat.utils.geo import haversine_km
 from fetat.utils.timefmt import ceil_15min, format_duration
@@ -435,6 +435,9 @@ def _add_tacho(result, unit, trailer, crew=None, x10=False, crew_seen=None, tm=N
             result["tacho_summary"] = tacho_summary(tacho, sim)
             try:                                              # v3.217: числа для всплывашки статуса; только показ
                 result["tacho_panel"] = tacho_panel(tacho, sim)
+                ti = truck_info(fetch_reefer_units().get(unit.get("unit_id")))   # v3.409: блок «Грузовик» в попапе
+                if ti:
+                    result["tacho_panel"]["truck"] = ti
             except Exception:
                 pass
             result["tacho_weeklimit"] = bool(sim and sim.get("week", {}).get("hit"))

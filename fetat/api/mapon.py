@@ -7,7 +7,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from fetat.clients.mapon import (
     _check_daily_activities, driver_has_data, fetch_group_unit_ids, fetch_units, get_driver_history, get_driver_rests,
-    get_tacho, unit_stop_at, _route_list,
+    fetch_reefer_units, get_tacho, unit_stop_at, _route_list,
     ACT_DAYS, MAPON_API_URL, MAPON_BASE, mapon_get, MAPON_TACHO_URL, unit_moving, unit_stops,
 )
 from fetat.config import HEAD_TRUCK_GROUP_ID, MAPON_API_KEY
@@ -15,7 +15,7 @@ from fetat.domain.points import find_unit_exact, object_at
 from fetat.domain.regions import nearest_region_code
 from fetat.domain.rests_history import long_history
 from fetat.domain.tacho import _team, clip_rests_by_moving, tacho_no_subscription, tacho_panel, WEEKLY_FULL_SEC, WEEKLY_MIN_SEC, WEEKLY_PERIOD_SEC, designate_weekly, weekly_compensation, weekly_late, weekly_status
-from fetat.domain.trailers import is_trailer, reefer_log, reefer_log_events
+from fetat.domain.trailers import is_trailer, reefer_log, reefer_log_events, truck_info
 from fetat.utils.geo import haversine_km, _wkt_center, _wkt_vertices
 from fetat.utils.timefmt import _hm, _lv, _utc_iso
 from fetat.utils.log import warn
@@ -331,6 +331,9 @@ def api_truck_info():
     else:
         try:                                    # v3.362: панель «Tachograph» как всплывашка Флота (static/tacho-pop.js), без плана поездки
             out["panel"] = tacho_panel(tacho)
+            ti = truck_info(fetch_reefer_units().get(uid))   # v3.409: блок «Грузовик» в панели Tachograph
+            if ti:
+                out["panel"]["truck"] = ti
         except Exception as _e:
             out["panel_error"] = str(_e)[:120]
     for d in (tacho or {}).get("drivers") or []:
