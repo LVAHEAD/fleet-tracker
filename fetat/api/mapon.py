@@ -929,7 +929,7 @@ def api_reefer_probe():
             continue
         try:
             d = mapon_get(f"https://mapon.com/api/v1/{m}.json",
-                          {"key": MAPON_API_KEY, "unit_id": unit["unit_id"], "from": fmt(frm), "till": fmt(till)}, timeout=40)
+                          {"key": MAPON_API_KEY, "unit_id": unit["unit_id"], "from": fmt(frm), "till": fmt(till), "datetime": fmt(till)}, timeout=40)
             data = d.get("data") if isinstance(d, dict) else d
             items = data if isinstance(data, list) else None
             if items is None and isinstance(data, dict):   # вложенный список (units → [..]) — берём самый длинный

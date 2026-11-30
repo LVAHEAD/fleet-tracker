@@ -91,16 +91,21 @@
     if (!t) return "";
     const nf = (v) => Math.round(v).toLocaleString("ru-RU").replace(/\u00a0/g, " ");
     const tn = (kg) => (kg / 1000).toFixed(1).replace(".", ",") + " т";
-    const rows = [];
-    if (t.fuel_l != null || t.fuel_pct != null)
-      rows.push(["Топливо", (t.fuel_l != null ? nf(t.fuel_l) + " л" : "") + (t.fuel_l != null && t.fuel_pct != null ? " · " : "") + (t.fuel_pct != null ? t.fuel_pct + "%" : ""), t.fuel_low]);
-    if (t.adblue_pct != null) rows.push(["AdBlue", t.adblue_pct + "%", t.adblue_pct < 15]);
-    if (t.comb_kg != null) rows.push(["Вес состава", tn(t.comb_kg) + (t.trl_kg != null ? " · прицеп " + tn(t.trl_kg) : "")]);
-    if (t.axes && t.axes.length) rows.push(["Оси", t.axes.map((a) => a[0] + ": " + tn(a[1])).join(" · ")]);
-    if (t.service_km != null) rows.push(["До ТО", nf(t.service_km) + " км", t.service_km < 1500]);
-    if (t.fuel_total_l != null) rows.push(["Расход всего", nf(t.fuel_total_l) + " л"]);
-    if (!rows.length) return "";
-    return '<div class="tp-truck"><b>Грузовик</b>' + rows.map((r) => '<span class="tk">' + r[0] + '</span><span class="tv' + (r[2] ? " warn" : "") + '">' + esc(r[1]) + "</span>").join("") + "</div>";
+    const items = [];
+    if (t.adblue_pct != null) items.push(["AdBlue", t.adblue_pct + "%", t.adblue_pct < 15]);
+    if (t.comb_kg != null) items.push(["Вес состава", tn(t.comb_kg) + (t.trl_kg != null ? " · прицеп " + tn(t.trl_kg) : "")]);
+    if (t.axes && t.axes.length) items.push(["Оси", t.axes.map((a) => a[0] + ": " + tn(a[1])).join(" · ")]);
+    if (t.service_km != null) items.push(["До ТО", nf(t.service_km) + " км", t.service_km < 1500]);
+    if (t.fuel_total_l != null) items.push(["Расход всего", nf(t.fuel_total_l) + " л"]);
+    let fuel = "";
+    if (t.fuel_l != null || t.fuel_pct != null) {
+      const pct = t.fuel_pct != null ? Math.max(0, Math.min(100, t.fuel_pct)) : null;
+      fuel = '<div class="tk-fuel"><span class="tk">Топливо</span>' +
+        (pct != null ? '<span class="tk-bar"><i class="' + (t.fuel_low ? "warn" : "") + '" style="width:' + pct + '%"></i></span>' : "<span></span>") +
+        '<span class="tv' + (t.fuel_low ? " warn" : "") + '">' + (t.fuel_l != null ? nf(t.fuel_l) + " л" : "") + (t.fuel_l != null && pct != null ? " · " : "") + (pct != null ? pct + "%" : "") + "</span></div>";
+    }
+    if (!fuel && !items.length) return "";
+    return '<div class="tp-truck"><b>Грузовик</b>' + fuel + (items.length ? '<div class="tk-row">' + items.map((r) => '<span><span class="tk">' + r[0] + '</span> <span class="tv' + (r[2] ? " warn" : "") + '">' + esc(r[1]) + "</span></span>").join("") + "</div>" : "") + "</div>";
   }
 
   function gpsLine(p) {
