@@ -209,6 +209,7 @@ Fleet ETA Tracker — вкладка "Truck Info"
         showUnitOnMap(j.lat, j.lng, 9, onMap ? "" : j.number);   // во Флоте уже есть плашка — только переезд карты
       }
       lastUnit = j.trailer ? "" : String(j.number || "");
+      if (!soft && !j.trailer && window.etaCalc && window.etaCalc.isOpen()) window.etaCalc.setFrom(String(j.number || ""));   // v3.410
       lastShown = String(j.number || "");
       // v3.368: пара «трак ⇄ прицеп» одинаково в обе стороны: привязан по строке Флота — метка, нет — подсказка ближайшего по GPS
       const nrm2 = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");

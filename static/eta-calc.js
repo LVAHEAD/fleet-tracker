@@ -1035,6 +1035,14 @@ const EtaCalc = (() => {
     if (isOpen()) fromRow(r);
   }
 
-  return { open, close, isOpen, fromRow, openWith, focusMap };
+  // v3.410: Truck Info показал тягач — подставляем номер в From (позицию подтянет калькулятор сам)
+  function setFrom(no) {
+    const f = $("#ec-from");
+    if (!isOpen() || !f || !no || f.value.trim() === no) return;
+    f.value = no;
+    ftCalc();
+  }
+
+  return { open, close, isOpen, fromRow, openWith, focusMap, setFrom };
 })();
 window.etaCalc = EtaCalc;
