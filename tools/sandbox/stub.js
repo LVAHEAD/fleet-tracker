@@ -7,12 +7,23 @@
   var snapP = origFetch("snap.json").then(function (r) { return r.json(); });
   var fleetP = origFetch("fleet.json").then(function (r) { return r.json(); });
   var USER = "dispatcher1@example.com";
-  // v3.409: четыре профиля «грузовика» (значения — с живых траков Mapon): полный, мало топлива и AdBlue, без AdBlue и прицепа, почти пусто
+  // v3.409: профили «грузовика» — настоящие значения Mapon (unit/list include fuel, can, weights; 30.11, 14 тягачей группы HEAD TRUCK, номера не сохранены).
+  // AdBlue и вес прицепа / остальные оси Mapon по API этим тягачам не отдаёт — в макете их нет (в интерфейсе Mapon AdBlue показан).
   var TRUCKS = [
-    { fuel_l: 520, fuel_pct: 45, adblue_pct: 53, comb_kg: 40140, trl_kg: 17360, axes: [["1", 7980], ["2", 7300]], service_km: 25285, fuel_total_l: 108563 },
-    { fuel_l: 78, fuel_low: true, fuel_pct: 7, adblue_pct: 12, comb_kg: 29790, trl_kg: 17360, axes: [["2", 7840], ["3", 8870]], service_km: 980, fuel_total_l: 141880 },
-    { fuel_l: 640, fuel_pct: 58, comb_kg: 18000, axes: [["2", 10834]], service_km: 41940, fuel_total_l: 145982 },
-    { fuel_l: 310, fuel_pct: 28, adblue_pct: 77, comb_kg: 13840, axes: [["2", 5320]], service_km: 12300 }];
+    { fuel_l: 417, fuel_pct: 37, comb_kg: 7550, axes: [["2", 2271]], service_km: 61060, fuel_total_l: 163260 },
+    { fuel_l: 399, fuel_pct: 36, comb_kg: 7390, axes: [["2", 2267]], service_km: 69875, fuel_total_l: 175986 },
+    { fuel_l: 260, fuel_pct: 22, comb_kg: 7370, axes: [["2", 2100]], service_km: 73950, fuel_total_l: 166300 },
+    { fuel_l: 362, fuel_pct: 31, comb_kg: 17250, axes: [["2", 4211]], service_km: 41325, fuel_total_l: 159200 },
+    { fuel_l: 691, fuel_pct: 60, comb_kg: 14810, axes: [["2", 4518]], service_km: 33580, fuel_total_l: 164840 },
+    { fuel_l: 520, fuel_pct: 45, comb_kg: 40140, axes: [["2", 10834]], service_km: 25285, fuel_total_l: 145983 },
+    { fuel_l: 854, fuel_pct: 74, comb_kg: 13610, axes: [["2", 5221]], service_km: 41940, fuel_total_l: 141881 },
+    { fuel_l: 422, fuel_pct: 36, comb_kg: 33020, axes: [["2", 10994]], service_km: 9950, fuel_total_l: 157259 },
+    { fuel_l: 599, fuel_pct: 52, comb_kg: 8420, axes: [["2", 2211]], service_km: 21760, fuel_total_l: 151658 },
+    { fuel_l: 979, fuel_pct: 84, comb_kg: 18740, axes: [["2", 5344]], service_km: 131725, fuel_total_l: 163546 },
+    { fuel_l: 302, fuel_pct: 26, comb_kg: 7200, axes: [["2", 2004]], service_km: 31330, fuel_total_l: 158054 },
+    { fuel_l: 1035, fuel_pct: 89, comb_kg: 21700, axes: [["2", 5079]], service_km: 19960, fuel_total_l: 156154 },
+    { fuel_l: 817, fuel_pct: 70, comb_kg: 7670, axes: [["2", 2448]], service_km: 124640, fuel_total_l: 162902 },
+    { fuel_l: 947, fuel_pct: 82, comb_kg: 7280, axes: [["2", 2451]], service_km: 27405, fuel_total_l: 147701 }];
   function demoTruck(unit) {
     var h = 0, s = String(unit || "");
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
