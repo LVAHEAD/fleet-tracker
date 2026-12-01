@@ -81,7 +81,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
   function openCodeInfo(c) {
     infoWindow.setContent(iwHtml(c));
     infoWindow.setPosition(c.latLng);
-    infoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -6) });
+    infoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -6), disableAutoPan: false });
     infoWindow.open(map);
   }
 
@@ -258,7 +258,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
     infoWindow.setContent(wrap);
     // 1.12: попап держится на координатах точки, а не на булавке — булавку убирает таблица стоянок, и попап закрывался вместе с ней
     infoWindow.setPosition({ lat: Number(d.lat), lng: Number(d.lng) });
-    infoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -6) });
+    infoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -6), disableAutoPan: true });   // карта остаётся центрирована на точке
     infoWindow.open(map);
   }
 
@@ -564,7 +564,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
         }
       }
 
-      map.setZoom(d.is_truck ? 16 : d.address ? 14 : 8);   // v3.61: машина — зум 16; 1.12: адрес из базы — зум 14
+      map.setZoom(d.is_truck ? 16 : d.address ? 17 : 8);   // v3.61: машина — зум 16; 1.12: адрес из базы — зум 17
       map.panTo({ lat: d.lat, lng: d.lng });
       highlightCode = d.is_code ? d.code : "";   // 1.12: машина / адрес / город — только найденный объект, без маркера и попапа зоны
       if (overlay) overlay.scheduleDraw();

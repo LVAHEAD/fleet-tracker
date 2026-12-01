@@ -19,7 +19,7 @@ class V361Test(unittest.TestCase):
     def test_locator_point_popup_and_truck_zoom(self):
         js = read("static/locator.js")
         self.assertIn("function openPointInfo", js)
-        self.assertIn("map.setZoom(d.is_truck ? 16 : d.address ? 14 : 8);", js)
+        self.assertIn("map.setZoom(d.is_truck ? 16 : d.address ? 17 : 8);", js)
         self.assertIn("openPointInfo(d, resultMarker)", js)
 
     def test_toolbar_controls_one_height(self):
