@@ -558,9 +558,9 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
         }
       }
 
-      map.setZoom(d.is_truck ? 16 : 8);   // v3.61: машина — зум 16
+      map.setZoom(d.is_truck ? 16 : d.address ? 14 : 8);   // v3.61: машина — зум 16; 1.12: адрес из базы — зум 14
       map.panTo({ lat: d.lat, lng: d.lng });
-      highlightCode = d.is_truck ? "" : d.code;   // 1.12: поиск по машине — только машина с плашкой, без маркера и попапа зоны
+      highlightCode = d.is_code ? d.code : "";   // 1.12: машина / адрес / город — только найденный объект, без маркера и попапа зоны
       if (overlay) overlay.scheduleDraw();
       if (d.is_truck) { if (infoWindow) infoWindow.close(); }
       else if (!d.is_code && resultMarker) openPointInfo(d, resultMarker);   // точка по названию — свой попап
