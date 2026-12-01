@@ -845,6 +845,7 @@ body { max-width: 95vw; }
 .note-wrap { position: relative; display: flex; align-items: center; gap: 4px; }
 .note-wrap .note-input { flex: 1; min-width: 0; }
 .note-wrap .com-tri { right: 36px; top: 1px; }
+.ref-wrap .com-tri { right: 28px; top: 1px; }   /* v3.412: комментарий ко всему трипу — у «Референса» */
 .com-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0;
   border: 1px solid transparent; border-radius: 4px; background: transparent; color: #c4c8cd; cursor: pointer; }
 .com-ic svg { width: 16px; height: 16px; }

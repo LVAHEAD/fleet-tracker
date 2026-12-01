@@ -147,7 +147,7 @@ def _fleet_clean(fields):
 
 # ---------- v3.20: чужая правка — метки «кто изменил» до клика хозяина трипа ----------
 CHG_TOP = ("unit", "lo", "target", "delivery", "note", "com", "trailer", "crew", "disp", "done", "fban", "noban",
-           "client", "ref", "noTemp", "chain")   # v3.35; chain — цепи есть / нет
+           "client", "ref", "noTemp", "chain", "tcom")   # v3.35; chain — цепи есть / нет
 
 
 CHG_SUB = ("target", "lo", "delivery", "note", "com")

@@ -13,15 +13,17 @@ let comPop = null, comEd = null, comHideT = null;
 // v3.11: комментарий точки — k = 0 общий (строка), k ≥ 1 — своя точка extra[k - 1]
 function comBtnHtml(com, k) {
   return `${com ? `<span class="com-tri" data-k="${k}" title="Комментарий"></span>` : ""}`
-    + `<button class="com-ic${com ? " has" : ""}" data-k="${k}" title="${com ? "Комментарий — клик, чтобы изменить" : (k ? "Добавить комментарий к точке " + STOP_NUM[k + 1] : "Добавить комментарий")}">${COM_SVG(!!com)}</button>`;
+    + `<button class="com-ic${com ? " has" : ""}" data-k="${k}" title="${com ? "Комментарий — клик, чтобы изменить" : (k < 0 ? "Добавить комментарий ко всему трипу" : k ? "Добавить комментарий к точке " + STOP_NUM[k + 1] : "Добавить комментарий")}">${COM_SVG(!!com)}</button>`;
 }
+// v3.412: k = -1 — комментарий ко всему трипу (поле row.tcom, кнопка в ячейке «Референс»)
 function comOf(row, k) {
+  if (k < 0) return row.tcom || "";
   if (!k) return row.com || "";
   const x = row.extra && row.extra[k - 1];
   return (x && x.com) || "";
 }
 function comHead(row, k) {
-  return escapeHtml(row.unit || "строка") + (k ? " · " + STOP_NUM[k + 1] : "");
+  return escapeHtml(row.unit || "строка") + (k < 0 ? " · весь трип" : k ? " · " + STOP_NUM[k + 1] : "");
 }
 
 // ---------- v3.215: разметка комментария — как в WhatsApp: *жирный*, _курсив_; цвет — {r:красный}, {b:синий} ----------
@@ -131,7 +133,8 @@ function closeComEditor(save) {
   if (save) {
     const row = rows.find((r) => r.id === id);
     if (row && comOf(row, k) !== val) {
-      if (!k) row.com = val;
+      if (k < 0) { if (val) row.tcom = val; else delete row.tcom; }
+      else if (!k) row.com = val;
       else if (row.extra && row.extra[k - 1]) {
         if (val) row.extra[k - 1].com = val; else delete row.extra[k - 1].com;
       }
@@ -147,13 +150,13 @@ function openComEditor(id, anchor, k) {
   const row = rows.find((r) => r.id === id);
   if (!row) return;
   k = Number(k || 0);
-  if (k && !(row.extra && row.extra[k - 1])) return;
+  if (k > 0 && !(row.extra && row.extra[k - 1])) return;
   comEd = document.createElement("div");
   comEd.className = "com-ed";
   comEd.dataset.id = id;
   comEd.dataset.k = k;
-  const ph = k ? "Адрес, контакты, окно, особенности точки…" : "Инструкция водителю, рефы, адрес, контакты…";
-  comEd.innerHTML = `<div class="com-ed-hd">${comHead(row, k)} <span>· ${k ? "комментарий к точке" : "комментарий"}</span></div>
+  const ph = k < 0 ? "Заметка ко всему трипу: заказ, договорённости, что важно помнить…" : k ? "Адрес, контакты, окно, особенности точки…" : "Инструкция водителю, рефы, адрес, контакты…";
+  comEd.innerHTML = `<div class="com-ed-hd">${comHead(row, k)} <span>· ${k < 0 ? "комментарий ко всему трипу" : k ? "комментарий к точке" : "комментарий"}</span></div>
     <div class="com-tb">
       <button type="button" data-a="b" title="Жирный (Ctrl+B)"><b>Ж</b></button>
       <button type="button" data-a="i" title="Курсив (Ctrl+I)"><i>К</i></button>

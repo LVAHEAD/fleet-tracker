@@ -40,7 +40,7 @@
     return o;
   }
   function isBlank(row) {
-    return !row.unit && !row.target && !row.note && !row.delivery && !row.com && !(row.extra && row.extra.length);
+    return !row.unit && !row.target && !row.note && !row.delivery && !row.com && !row.tcom && !(row.extra && row.extra.length);
   }
   const key = (id) => String(id);
   const shortUser = (u) => String(u || "").split("@")[0];
