@@ -1,5 +1,3 @@
-/* v3.411: плотность по умолчанию 90% — как масштаб браузера (решение Владимира 1.12); мобильный вид не трогаем */
-@media (min-width: 768px) { html { zoom: .9; } }
 * { box-sizing: border-box; }
 
 body {
@@ -1083,10 +1081,11 @@ button.hitch-ic:hover { background: #e6dfcc; }
 
 /* ---------- v1.80: масштаб 90% на большом экране, выравнивание заголовков, разделители ---------- */
 @media (min-width: 1500px) {
-  body { zoom: 0.9; }
-  :root { --uiz: 0.9; }   /* v3.30: для расчёта ширины страницы под боковую панель */
+  /* v3.413: масштаб страницы 0,81 = прежние 0,9 × «браузер 90%» (решение Владимира 1.12 — так читается нормально); раньше html zoom .9 (v3.411) накладывался на body .9 и ломал компенсации карт и высоту панелей */
+  body { zoom: 0.81; }
+  :root { --uiz: 0.81; }   /* v3.30: для расчёта ширины страницы под боковую панель */
   /* карты Google — без масштаба, иначе клики и перетаскивание мимо */
-  #map, #route-map, #locatorMap { zoom: 1.11112; }
+  #map, #route-map, #locatorMap { zoom: 1.2346; }
 }
 #fleet-table th.th-center { text-align: center; }
 #fleet-tbody td.dist-cell { text-align: center; }
@@ -1345,7 +1344,7 @@ body.sort-manual #fleet-table .col-unit { width: 128px; }
   body.map-resizing .map-tab, body.map-resizing .nb-tab { transition: none; }
 }
 @media (min-width: 1500px) {
-  .map-panel { height: calc(100vh / 0.9); }
+  .map-panel { height: calc(100vh / 0.81); }
   /* карта без масштаба body (зум .9), иначе клики мимо. v3.32: размер — 100 %: новый Chrome проценты на zoom
      не умножает, «100 % / 1.11» давало карту на 90 % панели (серая полоса справа и снизу) */
   .map-panel #map { width: 100%; height: 100%; }

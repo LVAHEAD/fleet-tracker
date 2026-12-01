@@ -171,8 +171,8 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 
 /* большой экран: body { zoom: .9 } — панель на всю высоту; карта без масштаба, иначе клики мимо */
 @media (min-width: 1500px) {
-  .ec-panel { height: calc(100vh / 0.9); }
-  .ec-map { zoom: 1.11112; }   /* v3.32: размер — по краям блока (inset 0), без «100 % / 1.11» */
+  .ec-panel { height: calc(100vh / 0.81); }
+  .ec-map { zoom: 1.2346; }   /* v3.32: размер — по краям блока (inset 0), без «100 % / 1.11» */
 }
 /* телефон: калькулятора нет (мобильная версия на паузе) */
 @media (max-width: 767px) { .calc-tab, .ec-panel { display: none; } }

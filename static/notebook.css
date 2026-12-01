@@ -157,9 +157,9 @@ body.nb-resizing { transition: none; }
 
 /* большой экран: body { zoom: .9 } (style.css) — панель и затемнение растягиваем на весь экран */
 @media (min-width: 1500px) {
-  .nb-panel { height: calc(100vh / 0.9); }
-  .nb-modal-bg { inset: auto; top: 0; left: 0; width: calc(100vw / 0.9); height: calc(100vh / 0.9); }
-  .nb-modal { max-height: calc(90vh / 0.9); }
+  .nb-panel { height: calc(100vh / 0.81); }
+  .nb-modal-bg { inset: auto; top: 0; left: 0; width: calc(100vw / 0.81); height: calc(100vh / 0.81); }
+  .nb-modal { max-height: calc(90vh / 0.81); }
 }
 
 /* v3.15: категория и статус в карточке — ряды тегов */
