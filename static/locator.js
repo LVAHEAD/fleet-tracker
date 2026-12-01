@@ -416,7 +416,6 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
 
   async function showStops(d, q) {
     clearStops();
-    if (d.is_truck) return;
     let box = document.getElementById("loc-stops");
     if (!box) { box = document.createElement("div"); box.id = "loc-stops"; info.insertAdjacentElement("afterend", box); }
     const byCode = d.is_code || !!d.code;
@@ -439,7 +438,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
           `<table class="loc-stops-t">` + j.top.map((t, i) => `<tr data-i="${i}"><td>${t.n}×</td><td>${Math.round(t.hours)} ч</td><td>${t.units} ${t.units === 1 ? "машина" : "машин"}</td><td class="loc-gps">${t.lat}, ${t.lng}</td><td class="loc-dir">${dirTxt(t.from)} → ${dirTxt(t.to)}</td><td>${esc(t.address || t.lat + ", " + t.lng)}</td><td class="loc-note">${noteHtml(t.note)}</td></tr>`).join("") + `</table>`
           : `<div class="loc-stops-s">Стоянок нет${stopFrom ? " с этого направления" : " — история копится с момента запуска сбора (раз в 6 ч)"}.</div>`);
       const tr_clear = () => box.querySelectorAll(".loc-stops-t tr.hl").forEach((x) => x.classList.remove("hl"));
-      j.top.forEach((t, i) => {
+      if (!d.is_truck) j.top.forEach((t, i) => {   // 1.12: у поиска по машине на карте — только машина, метки стоянок не ставим
         const m = new google.maps.Marker({ position: { lat: t.lat, lng: t.lng }, map, zIndex: 900,
           label: { text: String(t.n), color: "#fff", fontSize: "11px", fontWeight: "600" },
           icon: { path: google.maps.SymbolPath.CIRCLE, scale: 11, fillColor: colorOf(t.note), fillOpacity: 0.9, strokeColor: "#fff", strokeWeight: 2 },
@@ -537,6 +536,10 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
 
       if (d.is_code) {
         info.innerHTML = `<b>${esc(d.code)}</b> — ${esc(d.code_place)}`;
+      } else if (d.is_truck) {
+        // 1.12: машина — без красной булавки: её показывает плашка машины слоя «Машины»
+        info.innerHTML = `${esc(d.label)} &nbsp;→&nbsp; ближайший код <b>${esc(d.code)}</b> — ${esc(d.code_place)}`
+          + ` <span style="color:#888">(${d.dist_km} км до центра зоны)</span>`;
       } else {
         resultMarker = new google.maps.Marker({
           position: { lat: d.lat, lng: d.lng },
