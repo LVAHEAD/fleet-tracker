@@ -256,7 +256,10 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
     });
     wrap.appendChild(btns);
     infoWindow.setContent(wrap);
-    infoWindow.open({ map: map, anchor: marker });
+    // 1.12: попап держится на координатах точки, а не на булавке — булавку убирает таблица стоянок, и попап закрывался вместе с ней
+    infoWindow.setPosition({ lat: Number(d.lat), lng: Number(d.lng) });
+    infoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -6) });
+    infoWindow.open(map);
   }
 
   // копирование в буфер обмена; запасной путь, если буфер недоступен (не HTTPS)
@@ -566,7 +569,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
       highlightCode = d.is_code ? d.code : "";   // 1.12: машина / адрес / город — только найденный объект, без маркера и попапа зоны
       if (overlay) overlay.scheduleDraw();
       if (d.is_truck) { if (infoWindow) infoWindow.close(); }
-      else if (!d.is_code && resultMarker) openPointInfo(d, resultMarker);   // точка по названию — свой попап
+      else if (!d.is_code) openPointInfo(d, resultMarker);   // точка по названию — свой попап
       else if (codeP) openCodeInfo(codeP);
       showStops(d, q);
     } catch (e) {
