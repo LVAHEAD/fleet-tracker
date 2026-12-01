@@ -560,9 +560,10 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
 
       map.setZoom(d.is_truck ? 16 : 8);   // v3.61: машина — зум 16
       map.panTo({ lat: d.lat, lng: d.lng });
-      highlightCode = d.code;
+      highlightCode = d.is_truck ? "" : d.code;   // 1.12: поиск по машине — только машина с плашкой, без маркера и попапа зоны
       if (overlay) overlay.scheduleDraw();
-      if (!d.is_code && !d.is_truck && resultMarker) openPointInfo(d, resultMarker);   // точка по названию — свой попап
+      if (d.is_truck) { if (infoWindow) infoWindow.close(); }
+      else if (!d.is_code && resultMarker) openPointInfo(d, resultMarker);   // точка по названию — свой попап
       else if (codeP) openCodeInfo(codeP);
       showStops(d, q);
     } catch (e) {
