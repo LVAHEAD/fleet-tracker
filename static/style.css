@@ -1371,7 +1371,8 @@ body.map-resizing .map-panel .w-label, body.ec-resizing .w-label { display: bloc
 /* ---------- v3.35: Флот — вид заново (песочница 06.10). Большой экран: поля страницы и отступы ячеек — минимум,
    ширины колонок — здесь, поверх старых слоёв; Примечание резиновое. Client / Reference — между Примечанием и кнопками.
    Боковая панель: от 1800 — таблица сужается на 500 (как было), ноутбук 1500–1799 — панель наползает. ---------- */
-#fleet-table .col-client, #fleet-table .col-ref { width: 90px; }
+#fleet-table .col-client { width: 90px; }
+#fleet-table .col-ref { width: 135px; }   /* 1.12: референс шире в 1,5 раза (было 90px) */
 .cl-input, .ref-input { width: 100%; min-width: 0; }
 @media (min-width: 1500px) {
   body { max-width: none; padding-left: 50px; padding-right: 50px; }   /* v3.36: поля 50 */
