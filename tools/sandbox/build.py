@@ -17,9 +17,10 @@ body = re.search(r"<body[^>]*>(.*)</body>", html, re.S).group(1)
 links = "\n".join(re.findall(r'<link rel="stylesheet"[^>]*>', html))
 shutil.copy(SCR + "/variants.css", D); shutil.copy(SCR + "/variants.js", D)
 shutil.copy(SCR + "/truck-variants.css", D); shutil.copy(SCR + "/truck-variants.js", D)
+shutil.copy(SCR + "/density.css", D); shutil.copy(SCR + "/density.js", D)
 html = ('<title>Песочница Флота</title>\n<script src="stub.js"></script>\n'
-        '<style>body{background:#fff}</style>\n' + links + '\n<link rel="stylesheet" href="variants.css">\n<link rel="stylesheet" href="truck-variants.css">\n' + body +
-        '\n<script src="variants.js"></script>\n<script src="truck-variants.js"></script>')   # оболочку (doctype/head/body) дописывает публикация
+        '<style>body{background:#fff}</style>\n' + links + '\n<link rel="stylesheet" href="variants.css">\n<link rel="stylesheet" href="truck-variants.css">\n<link rel="stylesheet" href="density.css">\n' + body +
+        '\n<script src="variants.js"></script>\n<script src="truck-variants.js"></script>\n<script src="density.js"></script>')   # оболочку (doctype/head/body) дописывает публикация
 assert "maps/api/js" not in html and "key=" not in html, "ключ Google в HTML"
 open(D + "/index.html", "w", encoding="utf-8").write(html)
 
