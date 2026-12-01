@@ -107,11 +107,11 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-panel .b { background: #EF9F27; }
 .ec-panel .r { background: #B4B2A9; }
 .ec-panel .w { background: #c0392b; }
-.ec-panel .w.wr { background: #7b3fbf; }   /* срок недельного отдыха — фиолетовый, чтобы не путать с «остаток кончился» */
+.ec-panel .w.wr { background: #9400ff; }   /* срок недельного отдыха — фиолетовый, чтобы не путать с «остаток кончился» */
 .ec-ov { position: absolute; left: 0; right: 0; top: 30px; height: 20px; pointer-events: none; }
 .ec-mid { position: absolute; top: -3px; bottom: -3px; width: 1px; background: #1a1a1a; opacity: .5; }
 .ec-wkl { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #c0392b; }
-.ec-wkl.ec-wrl { background: #7b3fbf; }
+.ec-wkl.ec-wrl { background: #9400ff; width: 3px; }
 .ec-hs { position: absolute; left: 0; right: 0; top: 30px; height: 20px; }
 .ec-hdl { position: absolute; top: -5px; bottom: -5px; width: 12px; margin-left: -6px; cursor: ew-resize; touch-action: none;
   display: flex; align-items: center; justify-content: center; }
@@ -147,7 +147,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-dv { text-align: right; white-space: nowrap; }
 .ec-dv > span { color: #888; }
 .ec-dr { text-align: right; color: #666; white-space: nowrap; }
-.ec-warn.ec-warn-wr { color: #6a2fb0; background: #f0e8fa; }
+.ec-warn.ec-warn-wr { color: #7a00d6; background: #f1e0ff; font-weight: 600; }
 .ec-warn { margin-top: 10px; font-size: 12px; color: #c0392b; background: #fbe9e7; border-radius: 6px; padding: 5px 8px; }
 .ec-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #666; margin-top: 10px; }
 .ec-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }

@@ -970,7 +970,7 @@ const EtaCalc = (() => {
       }
     });
     if (S.wk) dot(pointAt(L, S.wk.km * 1000 * k), "#c0392b", 5, "Недельный остаток кончился " + fdt(new Date(S.wk.ms)));
-    if (S.wr) dot(pointAt(L, S.wr.km * 1000 * k), "#7b3fbf", 6, "Срок недельного отдыха (" + S.wr.h + "ка) " + fdt(new Date(S.wr.ms)) + " · " + km(S.wr.km), "⚠ " + S.wr.h + "ка");
+    if (S.wr) dot(pointAt(L, S.wr.km * 1000 * k), "#9400ff", 6, "Срок недельного отдыха (" + S.wr.h + "ка) " + fdt(new Date(S.wr.ms)) + " · " + km(S.wr.km), "⚠ " + S.wr.h + "ка");
     // v3.51: старт — машина кружком, как на картах Флота / Локатора; без машины — плашка 📍 ETD
     if (unitNum && unitData && window.UnitsLayer) {
       const drv = unitData.st === "driving";
