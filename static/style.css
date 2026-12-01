@@ -889,7 +889,7 @@ body { max-width: 95vw; }
 .th-actions .refresh-top + .refresh-top { margin-left: 4px; }
 .wide-acts { display: none; }
 .manual-inline, .drag-h-w { display: none !important; }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   .wide-acts { display: inline-flex; align-items: center; gap: 3px; }
   .hdr-txt { display: inline; }
   #fleet-table .col-actions { width: 118px; }
@@ -981,7 +981,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
   .target-input, .xt-input { min-width: 150px !important; }
   .note-wrap .note-input, .xn-input { min-width: 0; }
 }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   #fleet-table .col-target { width: auto; }
   #fleet-table .col-note { width: 22%; }
 }
@@ -991,7 +991,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .xn-input:focus, .xn-input:not(:placeholder-shown) { border-style: solid; background: #fff; }
 .com-sp { flex: 0 0 26px; }
 #fleet-tbody tr.multi .note-cell { vertical-align: top; }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   #fleet-table .col-actions { width: 142px; }            /* v1.74: + кнопка 🔗 (v1.71) не влезала */
   body.sort-manual #fleet-table .col-actions { width: 236px; }
 }
@@ -1080,7 +1080,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 }
 
 /* ---------- v1.80: масштаб 90% на большом экране, выравнивание заголовков, разделители ---------- */
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   /* v3.413: масштаб страницы 0,81 = прежние 0,9 × «браузер 90%» (решение Владимира 1.12 — так читается нормально); раньше html zoom .9 (v3.411) накладывался на body .9 и ломал компенсации карт и высоту панелей */
   body { zoom: 0.81; }
   :root { --uiz: 0.81; }   /* v3.30: для расчёта ширины страницы под боковую панель */
@@ -1277,7 +1277,7 @@ body.sort-manual #fleet-table .col-unit { width: 128px; }
 /* v3.25: «✓ Завершить?» — отдельной второй строкой под кнопками строки, по центру */
 #fleet-tbody .row-actions > .cmpl-btn { display: block; margin: 4px auto 0; max-width: calc(100% + 16px); box-sizing: border-box;
   padding: 1px 4px; font-size: 10px; letter-spacing: -.1px; overflow: hidden; text-overflow: clip; }
-@media (min-width: 1500px) { #fleet-tbody .row-actions > .cmpl-btn { padding: 1px 6px; font-size: 11px; letter-spacing: 0; } }
+@media (min-width: 1100px) { #fleet-tbody .row-actions > .cmpl-btn { padding: 1px 6px; font-size: 11px; letter-spacing: 0; } }
 /* v3.95: «✓ Завершить» — в ячейке машины, под диспетчером (слева) */
 /* v3.96: третья строка ячейки — значки и «✓ Завершить», одна высота и один синий стиль (вариант D в синем) */
 #fleet-tbody td.unit-cell .row3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
@@ -1343,7 +1343,7 @@ body.sort-manual #fleet-table .col-unit { width: 128px; }
   body.map-resizing, body.ec-resizing { transition: none; }
   body.map-resizing .map-tab, body.map-resizing .nb-tab { transition: none; }
 }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   .map-panel { height: calc(100vh / 0.81); }
   /* карта без масштаба body (зум .9), иначе клики мимо. v3.32: размер — 100 %: новый Chrome проценты на zoom
      не умножает, «100 % / 1.11» давало карту на 90 % панели (серая полоса справа и снизу) */
@@ -1374,7 +1374,7 @@ body.map-resizing .map-panel .w-label, body.ec-resizing .w-label { display: bloc
 #fleet-table .col-client { width: 90px; }
 #fleet-table .col-ref { width: 135px; }   /* 1.12: референс шире в 1,5 раза (было 90px) */
 .cl-input, .ref-input { width: 100%; min-width: 0; }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   body { max-width: none; padding-left: 50px; padding-right: 50px; }   /* v3.36: поля 50 */
   #fleet-table th, #fleet-tbody td { padding-left: 3px; padding-right: 3px; }
   #fleet-table .col-unit, body.sort-manual #fleet-table .col-unit { width: 100px; }
@@ -1398,12 +1398,12 @@ body.map-resizing .map-panel .w-label, body.ec-resizing .w-label { display: bloc
   body.map-open, body.nb-open, body.calc-open { --side-res: 0px; }
 }
 .refresh-row-btn-w { display: none; }
-@media (min-width: 1500px) { #fleet-tbody .row-actions .refresh-row-btn-w { display: inline-block; } }
+@media (min-width: 1100px) { #fleet-tbody .row-actions .refresh-row-btn-w { display: inline-block; } }
 @media (max-width: 1499px) { .acts-br { display: none; } }
 /* v3.36: L → O / O → L — кнопки два на два (разрыв ряда только при «руками»); шапка — «+» и ↻ без надписи;
    Машина — отступ от полосы L / O */
 body:not(.sort-manual) .acts-br { display: none; }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   #fleet-table .th-actions .hdr-txt { display: none; }
   #fleet-table .th-actions { white-space: nowrap; }
   #fleet-table .th-actions .refresh-top { padding: 1px 6px; margin: 0 0 0 2px; }
@@ -1538,7 +1538,7 @@ body.left-open .left-tab.on { background: #eef3fd; opacity: 1; }
 body.sort-manual #fleet-tbody td:first-child .disp-lbl,
 body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: fit-content; }
 /* v3.85: значки управления трипом справа — одного размера 22×22 */
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   #fleet-tbody .row-actions .wide-acts button, #fleet-tbody .row-actions .wide-acts .drag-h-w {
     box-sizing: border-box; width: 22px; height: 22px; padding: 0; margin: 0;
     display: inline-flex !important; align-items: center; justify-content: center; font-size: 13px; line-height: 1;

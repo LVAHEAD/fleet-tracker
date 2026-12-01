@@ -156,7 +156,7 @@ body.nb-resizing { transition: none; }
 }
 
 /* большой экран: body { zoom: .9 } (style.css) — панель и затемнение растягиваем на весь экран */
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   .nb-panel { height: calc(100vh / 0.81); }
   .nb-modal-bg { inset: auto; top: 0; left: 0; width: calc(100vw / 0.81); height: calc(100vh / 0.81); }
   .nb-modal { max-height: calc(90vh / 0.81); }

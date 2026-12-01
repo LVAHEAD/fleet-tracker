@@ -92,7 +92,7 @@ function sideMarginFix() {
 }
 function sideMarginApply() {
   if (sideMlFrac == null) return;
-  const frac = window.innerWidth >= 1500 ? sideMlFrac : 0;   // v3.35: страница во всю ширину — отступ 0, без подстановки 2,5 %
+  const frac = window.innerWidth >= 1100 ? sideMlFrac : 0;   // v3.35: страница во всю ширину — отступ 0, без подстановки 2,5 %
   document.documentElement.style.setProperty("--side-ml", Math.round(frac * window.innerWidth / uiZoom()) + "px");
 }
 window.addEventListener("resize", sideMarginApply);
