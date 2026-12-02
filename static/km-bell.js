@@ -1,7 +1,8 @@
 /*
-km-bell.js — напоминание «до точки осталось N км» (v3.334).
+km-bell.js — напоминание «до точки осталось N км» (v3.334); v3.420: порог «на точке» (вход в зону = ✓), дата-время, текст.
 Колокольчик 🔔 справа в поле «Дата» каждой точки (серый — нет напоминания, синий — есть). Клик по колокольчику или Ctrl+клик по полю —
-карточка: пороги 500 / 300 / 100 км, звук. Хранится в точке: `bell = {th: [500, 300], sound: true, fired: {"500": "<хозяин>"}, snz: {"500": ms}}`
+карточка: пороги 500 / 300 / 100 км и «на точке» (0 = точка пройдена ✓ / вход в зону), дата-время (`at`, «ГГГГ-ММ-ДДTЧЧ:ММ», срабатывает любое из условий), текст (`txt`, ≤ 200), звук.
+Хранится в точке: `bell = {th: [500, 300, 0], at: "2026-12-04T09:00", txt: "…", sound: true, fired: {"500": "<хозяин>", "0": …, "at": …}, snz: {"500": ms}}`
 (для ① — в строке, для ②+ — в `row.extra[i]`), уходит в Firestore вместе со строкой (`saveRows`).
 Когда КМ до точки (по расчёту строки) упал до порога — всплывающая карточка в углу: «Ок» / «Отложить на 15 мин», звук и системное
 уведомление (вкладка в фоне). Видит только хозяин трипа (`rowIsMine`); при смене хозяина «уже показано» не считается.
@@ -10,7 +11,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
 */
 (function () {
   if (typeof document === "undefined") return;
-  const TH = [500, 300, 100], SNOOZE_MS = 15 * 60 * 1000;
+  const TH = [500, 300, 100, 0], TXT_MAX = 200, SNOOZE_MS = 15 * 60 * 1000;
   const BELL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6.2V11c0-3.2-1.7-5.8-4.7-6.5V3.8a1.8 1.8 0 0 0-3.6 0v.7C7.2 5.2 5.5 7.8 5.5 11v4.8L3.7 17.6v1h16.6v-1l-1.8-1.8z"/></svg>';
   const shown = new Set();   // уже показанные в этой вкладке: row.id/k/порог
   let pop = null, stack = null;
@@ -19,6 +20,10 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
   const pointOf = (row, k) => (k === 0 ? row : (row.extra || [])[k - 1]);
   const owner = (row) => (typeof rowDisp === "function" ? rowDisp(row) || "" : "");
   const mine = (row) => typeof rowIsMine !== "function" || rowIsMine(row);
+
+  const hasBell = (bl) => !!(bl && ((bl.th && bl.th.length) || bl.at));
+  const fmtAt = (v) => { const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || ""); return m ? `${m[2]}.${m[1]} ${m[3]}` : ""; };
+  const atMs = (v) => { const t = new Date(v).getTime(); return isNaN(t) ? null : t; };
 
   // ---------- колокольчик у поля «Дата» ----------
   function decorate(tr, row) {
@@ -42,9 +47,16 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     });
   }
   function paint(b, p) {
-    const on = !!(p && p.bell && p.bell.th && p.bell.th.length);
+    const bl = p && p.bell, on = hasBell(bl);
     b.classList.toggle("on", on);
-    b.title = on ? `Напоминание: за ${p.bell.th.join(" / ")} км до точки (клик — изменить)` : "Напоминание «до точки N км» (клик или Ctrl+клик по полю)";
+    const parts = [];
+    if (on) {
+      const km = bl.th.filter((t) => t > 0);
+      if (km.length) parts.push(`за ${km.join(" / ")} км`);
+      if (bl.th.includes(0)) parts.push("на точке");
+      if (bl.at) parts.push(fmtAt(bl.at));
+    }
+    b.title = on ? `Напоминание: ${parts.join(", ")} (клик — изменить)` : "Напоминание: «до точки N км», «на точке», дата и время (клик или Ctrl+клик по полю)";
   }
 
   // ---------- карточка настройки ----------
@@ -55,15 +67,18 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     const p = row && pointOf(row, k);
     if (!p) return;
     const bl = p.bell || { th: [], sound: true };
+    const dn = (() => { const c = typeof lastCalcText !== "undefined" ? lastCalcText[id] : null; return !!(c && c.doneFlags && c.doneFlags[k] && c.doneFlags[k].done) || !!(row.done && row.done[k] === true); })();
     pop = document.createElement("div");
     pop.className = "trl-ed kb-pop";
     pop.innerHTML = `<div class="trl-ed-t">🔔 Напоминание: до точки ${esc((typeof STOP_NUM !== "undefined" && STOP_NUM[k + 1]) || k + 1)} ${esc(p.target || "")}</div>`
-      + `<div class="kb-th">${TH.map((t) => `<label><input type="checkbox" class="kb-t" value="${t}"${(bl.th || []).includes(t) ? " checked" : ""}> ${t} км</label>`).join("")}</div>`
+      + `<div class="kb-th">${TH.map((t) => `<label><input type="checkbox" class="kb-t" value="${t}"${(bl.th || []).includes(t) ? " checked" : ""}> ${t ? t + " км" : "на точке"}</label>`).join("")}</div>`
+      + `<div class="kb-r"><span>или в</span><input type="datetime-local" class="kb-dt" value="${esc(bl.at || "")}"></div>`
+      + `<textarea class="kb-tx" rows="3" maxlength="${TXT_MAX}" placeholder="Текст напоминания (до ${TXT_MAX} символов)">${esc(bl.txt || "")}</textarea>`
       + `<label class="kb-snd"><input type="checkbox" class="kb-s"${bl.sound === false ? "" : " checked"}> звук и уведомление браузера</label>`
       + `<div class="trl-ed-b"><button class="trl-ed-cancel" data-a="off">Снять</button><button class="trl-ed-ok" data-a="ok">Сохранить</button></div>`;
     document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect(), z = typeof uiZoom === "function" ? uiZoom() : 1;
-    pop.style.width = "250px";
+    pop.style.width = "270px";
     pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight * z - 8, r.bottom + 4)) / z + "px";
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth * z - 8)) / z + "px";
     pop.addEventListener("mousedown", (e) => e.stopPropagation());
@@ -74,8 +89,14 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
       else {
         const th = [...pop.querySelectorAll(".kb-t:checked")].map((x) => Number(x.value)).sort((x, y) => y - x);
         const sound = pop.querySelector(".kb-s").checked;
-        if (th.length) p.bell = { th, sound, fired: {}, snz: {} }; else delete p.bell;
-        if (th.length && sound && window.Notification && Notification.permission === "default") { try { Notification.requestPermission(); } catch (x) { /* ignore */ } }
+        const at = pop.querySelector(".kb-dt").value || "", txt = pop.querySelector(".kb-tx").value.trim().slice(0, TXT_MAX);
+        if (th.length || at) {
+          p.bell = { th, sound, fired: {}, snz: {} };
+          if (at) p.bell.at = at;
+          if (txt) p.bell.txt = txt;
+          if (th.includes(0) && dn) p.bell.fired["0"] = owner(row);   // точка уже пройдена — «на точке» не срабатывает задним числом
+        } else delete p.bell;
+        if (hasBell(p.bell) && sound && window.Notification && Notification.permission === "default") { try { Notification.requestPermission(); } catch (x) { /* ignore */ } }
       }
       closeSetup();
       document.querySelectorAll(`#fleet-tbody tr[data-id="${id}"] .kb-b[data-k="${k}"]`).forEach((b) => paint(b, p));
@@ -104,24 +125,25 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     const list = window.rows || (typeof rows !== "undefined" ? rows : []);
     const row = list.find((r) => String(r.id) === String(id));
     const c = typeof lastCalcText !== "undefined" ? lastCalcText[id] : null;
-    if (!row || !c || !mine(row) || !owner(row)) return;   // без диспетчера напоминание молчит
+    if (!row || !mine(row) || !owner(row)) return;   // без диспетчера напоминание молчит
     const ow = owner(row), now = Date.now();
     const n = 1 + (row.extra || []).length;
     for (let k = 0; k < n; k++) {
       const p = pointOf(row, k), bl = p && p.bell;
-      if (!bl || !bl.th || !bl.th.length) continue;
-      const km = kmOf(c, k);
-      if (km == null) continue;
-      const hit = bl.th.filter((t) => km <= t);
+      if (!hasBell(bl)) continue;
+      const km = c ? kmOf(c, k) : null, th = bl.th || [];
+      const hit = km == null ? [] : th.filter((x) => x > 0 && km <= x);
+      if (th.includes(0) && c && c.doneFlags && c.doneFlags[k] && c.doneFlags[k].done) hit.push(0);
+      if (bl.at && atMs(bl.at) != null && atMs(bl.at) <= now) hit.push("at");
       if (!hit.length) continue;
-      const t = Math.min.apply(null, hit);
+      const t = hit.includes("at") ? "at" : hit.includes(0) ? 0 : Math.min.apply(null, hit.filter((x) => x > 0));
       const fired = bl.fired || {};
       if (hit.every((x) => fired[x] === ow)) continue;                 // уже показано этому хозяину
       if ((bl.snz && bl.snz[t] || 0) > now) continue;                  // отложено
       const key = id + "/" + k + "/" + t;
       if (shown.has(key)) continue;
       shown.add(key);
-      showCard(row, k, p, t, km, etaOf(c, k), hit);
+      showCard(row, k, p, t, km, c ? etaOf(c, k) : "", hit);
     }
   }
 
@@ -142,18 +164,19 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     const num = (typeof STOP_NUM !== "undefined" && STOP_NUM[k + 1]) || k + 1, unit = row.unit || "";
     const card = document.createElement("div");
     card.className = "trl-ed kb-card";
-    card.innerHTML = `<div class="kb-h">🔔 ${esc(unit)} — до точки ${esc(num)} ≤ ${t} км</div>`
+    const what = t === "at" ? `напоминание на ${esc(fmtAt(p.bell.at))}` : t === 0 ? `на точке ${esc(num)}` : `до точки ${esc(num)} ≤ ${t} км`;
+    card.innerHTML = `<div class="kb-h">🔔 ${esc(unit)} — ${what}</div>`
       + `<div class="kb-l"><b>${esc(p.target || "")}</b></div>`
-      + `<div class="kb-l">Осталось ${Math.round(km)} км${eta ? ` · ETA ${esc(eta)}` : ""}</div>`
+      + (km != null ? `<div class="kb-l">Осталось ${Math.round(km)} км${eta ? ` · ETA ${esc(eta)}` : ""}</div>` : "")
       + (p.delivery ? `<div class="kb-l">Окно «Дата»: ${esc(p.delivery)}</div>` : "")
-      + `<div class="kb-hint">Пора звонить клиенту / согласовывать окно.</div>`
+      + (p.bell.txt ? `<div class="kb-txt">${esc(p.bell.txt)}</div>` : (typeof t === "number" && t > 0 ? `<div class="kb-hint">Пора звонить клиенту / согласовывать окно.</div>` : ""))
       + `<div class="trl-ed-b"><button class="trl-ed-cancel" data-a="snz">Отложить на 15 мин</button><button class="trl-ed-ok" data-a="ok">Ок</button></div>`;
     stack.appendChild(card);
     const bl = p.bell;
     if (bl.sound !== false) {
       beep();
       if (document.hidden && window.Notification && Notification.permission === "granted") {
-        try { new Notification(`${unit}: до точки ${num} ≤ ${t} км`, { body: `${p.target || ""} · осталось ${Math.round(km)} км${eta ? " · ETA " + eta : ""}` }); } catch (e) { /* ignore */ }
+        try { new Notification(`${unit}: ${t === "at" ? "напоминание" : t === 0 ? "на точке " + num : "до точки " + num + " ≤ " + t + " км"}`, { body: `${p.target || ""}${km != null ? " · осталось " + Math.round(km) + " км" : ""}${eta ? " · ETA " + eta : ""}${p.bell.txt ? " · " + p.bell.txt : ""}` }); } catch (e) { /* ignore */ }
       }
     }
     card.addEventListener("click", (e) => {
@@ -168,6 +191,9 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
       card.remove();
     });
   }
+
+  // дата-время не ждёт пересчёта: раз в 30 с проверяем все строки (и сразу после загрузки — если срок прошёл при закрытой вкладке)
+  setInterval(() => { (window.rows || (typeof rows !== "undefined" ? rows : [])).forEach((r) => { if (r && r.id != null) check(r.id); }); }, 30 * 1000);
 
   window.kmBellDecorate = decorate;
   window.kmBellCheck = check;
