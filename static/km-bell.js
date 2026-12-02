@@ -23,6 +23,25 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
 
   const hasBell = (bl) => !!(bl && ((bl.th && bl.th.length) || bl.at));
   const fmtAt = (v) => { const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || ""); return m ? `${m[2]}.${m[1]} ${m[3]}` : ""; };
+  const MON = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  const p2 = (n) => String(n).padStart(2, "0");
+  const toIso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  // поле даты-времени — текстом «дд.мм чч:мм» (год — если не текущий); свой календарь с неделей с понедельника (родной зависит от языка браузера)
+  const fmtIn = (v) => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || ""); return m ? `${m[3]}.${m[2]}${+m[1] === new Date().getFullYear() ? "" : "." + m[1]} ${m[4]}` : ""; };
+  function parseIn(str) {   // "" — пусто, null — не разобрать, иначе «ГГГГ-ММ-ДДTЧЧ:ММ»
+    const s = String(str || "").trim();
+    if (!s) return "";
+    const m = /^(\d{1,2})[./](\d{1,2})(?:[./](\d{2}|\d{4}))?(?:\s+(\d{1,2})[:.](\d{2}))?$/.exec(s);
+    if (!m) return null;
+    const now = new Date(), y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : now.getFullYear();
+    const mo = +m[2], d = +m[1], hh = m[4] != null ? +m[4] : 9, mi = m[5] != null ? +m[5] : 0;
+    const dt = new Date(y, mo - 1, d, hh, mi);
+    if (dt.getMonth() !== mo - 1 || dt.getDate() !== d || hh > 23 || mi > 59) return null;
+    if (!m[3] && now - dt > 30 * 86400000) dt.setFullYear(y + 1);   // без года и дата давно прошла — следующий год
+    return toIso(dt);
+  }
+  // дата-время из поля «Дата» точки (начало окна, если есть, иначе срок)
+  const winOf = (p) => { try { const w = typeof parseDeliveryWindow === "function" ? parseDeliveryWindow(p.delivery) : null; const d = w && (w.start || w.end); return d && !isNaN(d) ? d : null; } catch (e) { return null; } };
   const atMs = (v) => { const t = new Date(v).getTime(); return isNaN(t) ? null : t; };
 
   // ---------- колокольчик у поля «Дата» ----------
@@ -72,7 +91,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     pop.className = "trl-ed kb-pop";
     pop.innerHTML = `<div class="trl-ed-t">🔔 Напоминание: до точки ${esc((typeof STOP_NUM !== "undefined" && STOP_NUM[k + 1]) || k + 1)} ${esc(p.target || "")}</div>`
       + `<div class="kb-th">${TH.map((t) => `<label><input type="checkbox" class="kb-t" value="${t}"${(bl.th || []).includes(t) ? " checked" : ""}> ${t ? t + " км" : "на точке"}</label>`).join("")}</div>`
-      + `<div class="kb-r"><span>или в</span><input type="datetime-local" class="kb-dt" value="${esc(bl.at || "")}"></div>`
+      + `<div class="kb-r"><span>или в</span><input type="text" class="kb-dt" placeholder="дд.мм чч:мм" autocomplete="off" value="${esc(fmtIn(bl.at))}"><button type="button" class="kb-cal" title="Календарь (неделя с понедельника)">📅</button></div><div class="kb-cl" hidden></div>`
       + `<textarea class="kb-tx" rows="3" maxlength="${TXT_MAX}" placeholder="Текст напоминания (до ${TXT_MAX} символов)">${esc(bl.txt || "")}</textarea>`
       + `<label class="kb-snd"><input type="checkbox" class="kb-s"${bl.sound === false ? "" : " checked"}> звук и уведомление браузера</label>`
       + `<div class="trl-ed-b"><button class="trl-ed-cancel" data-a="off">Снять</button><button class="trl-ed-ok" data-a="ok">Сохранить</button></div>`;
@@ -82,14 +101,50 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
     pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight * z - 8, r.bottom + 4)) / z + "px";
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth * z - 8)) / z + "px";
     pop.addEventListener("mousedown", (e) => e.stopPropagation());
+    // --- дата-время: текст + календарь с понедельника; клик по пустому полю подставляет дату-время из «Даты» ---
+    const inp = pop.querySelector(".kb-dt"), cal = pop.querySelector(".kb-cl");
+    let cy = 0, cm = 0;
+    const cur = () => { const v = parseIn(inp.value); return v ? new Date(v) : null; };
+    function drawCal() {
+      const sel = cur(), td = new Date(), off = (new Date(cy, cm, 1).getDay() + 6) % 7, nd = new Date(cy, cm + 1, 0).getDate();
+      let h = `<div class="kb-ch"><button type="button" data-n="-1">‹</button><span>${MON[cm]} ${cy}</span><button type="button" data-n="1">›</button></div><div class="kb-cg">`
+        + ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x) => `<i>${x}</i>`).join("") + "<b></b>".repeat(off);
+      for (let d = 1; d <= nd; d++) {
+        const isSel = sel && sel.getFullYear() === cy && sel.getMonth() === cm && sel.getDate() === d;
+        const isTd = td.getFullYear() === cy && td.getMonth() === cm && td.getDate() === d;
+        h += `<button type="button" class="kb-d${isSel ? " sel" : ""}${isTd ? " td" : ""}" data-d="${d}">${d}</button>`;
+      }
+      cal.innerHTML = h + "</div>";
+    }
+    function openCal() {
+      if (!inp.value.trim()) { const w = winOf(p); if (w) inp.value = fmtIn(toIso(w)); }
+      const base = cur() || winOf(p) || new Date();
+      cy = base.getFullYear(); cm = base.getMonth(); drawCal(); cal.hidden = false;
+    }
+    inp.addEventListener("focus", openCal);
+    inp.addEventListener("click", openCal);
+    inp.addEventListener("input", () => inp.classList.remove("kb-bad"));
+    pop.querySelector(".kb-cal").addEventListener("click", () => { if (cal.hidden) openCal(); else cal.hidden = true; });
+    cal.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.n) { cm += +b.dataset.n; if (cm < 0) { cm = 11; cy--; } else if (cm > 11) { cm = 0; cy++; } drawCal(); }
+      else if (b.dataset.d) {
+        const t = cur();
+        inp.value = fmtIn(toIso(new Date(cy, cm, +b.dataset.d, t ? t.getHours() : 9, t ? t.getMinutes() : 0)));
+        inp.classList.remove("kb-bad"); cal.hidden = true;
+      }
+    });
     pop.addEventListener("click", (e) => {
       const a = e.target.closest("button");
-      if (!a) return;
+      if (!a || !a.dataset.a) return;
       if (a.dataset.a === "off") delete p.bell;
       else {
         const th = [...pop.querySelectorAll(".kb-t:checked")].map((x) => Number(x.value)).sort((x, y) => y - x);
         const sound = pop.querySelector(".kb-s").checked;
-        const at = pop.querySelector(".kb-dt").value || "", txt = pop.querySelector(".kb-tx").value.trim().slice(0, TXT_MAX);
+        const at = parseIn(inp.value);
+        if (at === null) { inp.classList.add("kb-bad"); inp.focus(); return; }   // не разобрали «дд.мм чч:мм» — не закрываем
+        const txt = pop.querySelector(".kb-tx").value.trim().slice(0, TXT_MAX);
         if (th.length || at) {
           p.bell = { th, sound, fired: {}, snz: {} };
           if (at) p.bell.at = at;
