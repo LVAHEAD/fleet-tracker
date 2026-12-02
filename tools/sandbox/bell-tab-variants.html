@@ -38,6 +38,8 @@ button { font: inherit; }
 .chip.hit { background: #fdeaea; border-color: #f2b8b8; color: var(--red); font-weight: 600; }
 .u { font-weight: 600; }
 .tg { color: #445; }
+.card .h > span:first-child, .it .l1 > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .h .r, .it .l1 .r { flex: none; }
 .mut { color: #889; font-size: 11.5px; }
 .txt { color: #334; font-size: 12px; margin-top: 3px; white-space: pre-wrap; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gray); margin-right: 5px; }
@@ -94,7 +96,7 @@ td.ac { white-space: nowrap; text-align: right; width: 1%; }
 <body>
 <div class="top">
   <h1>Вкладка 🔔 «Напоминания» — 4 варианта панели</h1>
-  <div class="sub">Макет, данные выдуманные. «Сейчас» в макете — 02.12 19:00. Кнопки работают: Ок / Отложить / Снять, клик по строке, фильтры.</div>
+  <div class="sub">Макет, данные выдуманные. Заголовок строки: Номер – Клиент – Реф – (x) Точка (выбран вариант D; B — как был). «Сейчас» в макете — 02.12 19:00. Кнопки работают: Ок / Отложить / Снять, клик по строке, фильтры.</div>
   <div class="bar">
     <span id="vs"></span>
     <span class="sp"></span>
@@ -123,16 +125,16 @@ const p2 = (n) => String(n).padStart(2, "0");
 const fmt = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const NUM = ["①", "②", "③", "④", "⑤"];
 const seed = () => [
-  { id: 1, unit: "OI-2078", drv: "Иванов", n: 2, target: "Fruchthause Hulsberg", mine: true, owner: "Дисп. 1", th: [500, 300, 100], zone: true, zoneHit: false, at: null, txt: "Позвонить клиенту, согласовать окно разгрузки", km: 96, eta: "03.12 08:40", state: "fired" },
-  { id: 2, unit: "OT-832", drv: "Петров", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [100], zone: true, zoneHit: true, at: null, txt: "Взять CMR, спросить про паллеты", km: 0, eta: "02.12 18:41", state: "fired" },
-  { id: 3, unit: "OM-8218", drv: "Сидоров", n: 1, target: "База, Рига", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 19, 30), txt: "Напомнить водителю про техосмотр", km: null, eta: "", state: "waiting" },
-  { id: 4, unit: "OI-4307", drv: "Ковалёв", n: 4, target: "Vicasol, Almería", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: 52, eta: "02.12 21:10", state: "snoozed", snzTo: DT(2, 19, 15) },
-  { id: 5, unit: "NP-7449", drv: "Орлов", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [300, 100], zone: false, at: null, txt: "Окно 08:00–10:00", km: 241, eta: "03.12 06:20", state: "waiting" },
-  { id: 6, unit: "OS-2438", drv: "Qosimov", n: 3, target: "Brdr Kjaer, Aars", mine: true, owner: "Дисп. 1", th: [500, 300], zone: false, at: DT(3, 9, 30), txt: "Проверить, не сдвинули ли окно\nи есть ли место на рампе", km: 780, eta: "04.12 07:15", state: "waiting" },
-  { id: 7, unit: "OI-1779", drv: "Mikhailov", n: 1, target: "Lietas MD, Вильнюс", mine: false, owner: "Дисп. 2", th: [500], zone: false, at: null, txt: "", km: 1180, eta: "05.12 11:00", state: "waiting" },
-  { id: 8, unit: "NP-2044", drv: "Sokolov", n: 2, target: "Mercadona, Валенсия", mine: false, owner: "Дисп. 2", th: [], zone: false, at: DT(4, 7, 0), txt: "Подтвердить время выгрузки", km: null, eta: "", state: "waiting" },
-  { id: 9, unit: "OS-1123", drv: "Волков", n: 1, target: "Jumbo, Veghel", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: null, eta: "", state: "done", doneT: DT(1, 22, 10) },
-  { id: 10, unit: "OI-9001", drv: "Белов", n: 3, target: "Tesco, Daventry", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 12, 0), txt: "Позвонить в офис", km: null, eta: "", state: "done", doneT: DT(2, 12, 5) },
+  { id: 1, unit: "OI-2078", client: "Fruchthause", ref: "4500871", drv: "Иванов", n: 2, target: "Fruchthause Hulsberg", mine: true, owner: "Дисп. 1", th: [500, 300, 100], zone: true, zoneHit: false, at: null, txt: "Позвонить клиенту, согласовать окно разгрузки", km: 96, eta: "03.12 08:40", state: "fired" },
+  { id: 2, unit: "OT-832", client: "Everfresh", ref: "EF-2291", drv: "Петров", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [100], zone: true, zoneHit: true, at: null, txt: "Взять CMR, спросить про паллеты", km: 0, eta: "02.12 18:41", state: "fired" },
+  { id: 3, unit: "OM-8218", client: "База", ref: "", drv: "Сидоров", n: 1, target: "База, Рига", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 19, 30), txt: "Напомнить водителю про техосмотр", km: null, eta: "", state: "waiting" },
+  { id: 4, unit: "OI-4307", client: "Vicasol", ref: "VS-1180", drv: "Ковалёв", n: 4, target: "Vicasol, Almería", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: 52, eta: "02.12 21:10", state: "snoozed", snzTo: DT(2, 19, 15) },
+  { id: 5, unit: "NP-7449", client: "Everfresh", ref: "EF-2305", drv: "Орлов", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [300, 100], zone: false, at: null, txt: "Окно 08:00–10:00", km: 241, eta: "03.12 06:20", state: "waiting" },
+  { id: 6, unit: "OS-2438", client: "Brdr Kjaer", ref: "BK-7712", drv: "Qosimov", n: 3, target: "Brdr Kjaer, Aars", mine: true, owner: "Дисп. 1", th: [500, 300], zone: false, at: DT(3, 9, 30), txt: "Проверить, не сдвинули ли окно\nи есть ли место на рампе", km: 780, eta: "04.12 07:15", state: "waiting" },
+  { id: 7, unit: "OI-1779", client: "Lietas MD", ref: "LT-5521", drv: "Mikhailov", n: 1, target: "Lietas MD, Вильнюс", mine: false, owner: "Дисп. 2", th: [500], zone: false, at: null, txt: "", km: 1180, eta: "05.12 11:00", state: "waiting" },
+  { id: 8, unit: "NP-2044", client: "Mercadona", ref: "MC-3374", drv: "Sokolov", n: 2, target: "Mercadona, Валенсия", mine: false, owner: "Дисп. 2", th: [], zone: false, at: DT(4, 7, 0), txt: "Подтвердить время выгрузки", km: null, eta: "", state: "waiting" },
+  { id: 9, unit: "OS-1123", client: "Jumbo", ref: "JB-90412", drv: "Волков", n: 1, target: "Jumbo, Veghel", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: null, eta: "", state: "done", doneT: DT(1, 22, 10) },
+  { id: 10, unit: "OI-9001", client: "Tesco", ref: "TS-6608", drv: "Белов", n: 3, target: "Tesco, Daventry", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 12, 0), txt: "Позвонить в офис", km: null, eta: "", state: "done", doneT: DT(2, 12, 5) },
 ];
 let bells = seed(), variant = "A", who = "me", sortKey = "rank", sortDir = 1;
 const shut = {};   // C: свёрнутые группы
@@ -166,7 +168,8 @@ function actions(b) {
 }
 const list = () => bells.filter((b) => (who === "all" || b.mine) && (document.getElementById("hist").checked || b.state !== "done"));
 const sorted = (l) => l.slice().sort((a, b) => rank(a) - rank(b) || (a.km ?? 9e9) - (b.km ?? 9e9));
-const head = (b) => `<span class="dot"></span><span class="u">${b.unit}</span> <span class="tg">${NUM[b.n - 1]} ${b.target}</span>`;
+// заголовок: Номер – Клиент – Реф – (x) Точка (клиент и реф — трипа)
+const head = (b, noUnit) => `<span class="dot"></span>${noUnit ? "" : `<span class="u">${b.unit}</span> – `}<span class="tg">${[b.client, b.ref].filter(Boolean).join(" – ")} – ${NUM[b.n - 1]} ${b.target}</span>`;
 
 function vA(l) {
   return sorted(l).map((b) => `<div class="card ${stCls(b)}" data-go="${b.id}">
@@ -193,7 +196,7 @@ function vC(l) {
     const a = g[u], f = a.filter((b) => b.state === "fired").length;
     return `<div class="grp${shut[u] ? " shut" : ""}"><div class="gh" data-g="${u}"><span class="car">▾</span><span class="u">${u}</span><span class="mut">${a[0].drv}</span>
       ${f ? `<span class="pill f">${f} сработало</span>` : ""}<span class="n">${a.length} напомин.</span></div>
-      <div class="gb">${a.map((b) => `<div class="pt ${stCls(b)}" data-go="${b.id}"><div class="h"><span><span class="dot"></span><span class="tg">${NUM[b.n - 1]} ${b.target}</span></span> <span class="mut" style="float:right">${left(b)}</span></div>
+      <div class="gb">${a.map((b) => `<div class="pt ${stCls(b)}" data-go="${b.id}"><div class="h"><span><span class="dot"></span><span class="tg">${[b.client, b.ref].filter(Boolean).join(" – ")} – ${NUM[b.n - 1]} ${b.target}</span></span> <span class="mut" style="float:right">${left(b)}</span></div>
         <div>${chips(b)}</div>${b.txt ? `<div class="txt">${b.txt}</div>` : ""}<div class="acts">${actions(b)}</div></div>`).join("")}</div></div>`;
   }).join("");
 }
