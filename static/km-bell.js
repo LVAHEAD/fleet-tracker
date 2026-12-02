@@ -16,7 +16,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
   const shown = new Set();   // уже показанные в этой вкладке: row.id/k/порог
   let pop = null, stack = null;
 
-  const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(s) : String(s));
+  const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(String(s == null ? "" : s)) : String(s));
   const pointOf = (row, k) => (k === 0 ? row : (row.extra || [])[k - 1]);
   const owner = (row) => (typeof rowDisp === "function" ? rowDisp(row) || "" : "");
   const mine = (row) => typeof rowIsMine !== "function" || rowIsMine(row);

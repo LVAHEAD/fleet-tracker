@@ -12,7 +12,7 @@ bell-panel.js — вкладка 🔔 «Напоминания» (v3.422): че�
   let panel = null, tab = null, who = "me", histFold = true, timer = 0;
   try { if (localStorage.getItem(KEY) === "all") who = "all"; } catch (e) { /* ignore */ }
 
-  const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(s) : String(s));
+  const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(String(s == null ? "" : s)) : String(s));   // escapeHtml аппы берёт только строки (id строки — число)
   const rowsNow = () => window.rows || (typeof rows !== "undefined" ? rows : []);
   const KB = () => window.kmBell;
   const isOpen = () => !!panel && panel.classList.contains("open");
