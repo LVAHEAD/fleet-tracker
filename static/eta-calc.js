@@ -216,6 +216,7 @@ const EtaCalc = (() => {
     if (r.km === 0 && r.pins) {                 // v3.112: машина уже на точке — маршрута нет, на карте маркеры машины и точки
       st.srcShown = true;
       st.src = { unit: r.unit, point: r.point, km: 0, polyline: null, pins: r.pins, note: "машина уже на точке" };
+      st.mapFit = true;                         // v3.424: смена строки при открытом ⏱ — карта встаёт на новую точку (раньше центрировалась только при открытии)
       srcUI(); drawMapSoon();
       return;
     }
