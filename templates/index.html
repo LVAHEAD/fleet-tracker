@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='mobile.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='notebook.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='eta-calc.css', v=app_version) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='bell-panel.css', v=app_version) }}">
 <meta name="theme-color" content="#fafafa">
 </head>
 <body>
@@ -113,6 +114,8 @@
 <button type="button" class="map-tab" id="map-tab" title="Карта Флота (Esc — закрыть)">🗺</button>
 <!-- v3.28: ⏱ ETA-калькулятор — язычок под 📓, панель строит static/eta-calc.js -->
 <button type="button" class="calc-tab" id="calc-tab" title="ETA-калькулятор (Esc — закрыть)">⏱</button>
+<!-- v3.422: 🔔 Напоминания — язычок под ⏱, панель строит static/bell-panel.js -->
+<button type="button" class="bell-tab" id="bell-tab" title="Напоминания (Esc — закрыть)">🔔<i class="bell-badge" hidden>0</i></button>
 
 <!-- v3.56: левая выезжалка — как правая: на всю высоту, свой ярлык у края на каждый раздел (Запреты, Links). Оверлей, ничего не сдвигает -->
 <aside id="left-panel" class="left-panel" aria-hidden="true">
@@ -430,6 +433,7 @@
 <script src="{{ url_for('static', filename='maps-common.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='objects-layer.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='eta-calc.js', v=app_version) }}"></script>
+<script src="{{ url_for('static', filename='bell-panel.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='postcode-maps.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='overlap-spider.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='units-layer.js', v=app_version) }}"></script>

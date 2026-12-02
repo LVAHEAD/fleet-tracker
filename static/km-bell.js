@@ -21,6 +21,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
   const owner = (row) => (typeof rowDisp === "function" ? rowDisp(row) || "" : "");
   const mine = (row) => typeof rowIsMine !== "function" || rowIsMine(row);
 
+  const bump = () => { if (window.fleetBellPanel) window.fleetBellPanel.refresh(); };   // v3.422: вкладка 🔔 перерисуется
   const hasBell = (bl) => !!(bl && ((bl.th && bl.th.length) || bl.at));
   const fmtAt = (v) => { const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || ""); return m ? `${m[2]}.${m[1]} ${m[3]}` : ""; };
   const MON = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
@@ -157,6 +158,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
       document.querySelectorAll(`#fleet-tbody tr[data-id="${id}"] .kb-b[data-k="${k}"]`).forEach((b) => paint(b, p));
       if (typeof saveRows === "function") saveRows();
       check(id);
+      bump();
     });
   }
   document.addEventListener("mousedown", closeSetup);
@@ -242,14 +244,26 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
         if (a.dataset.a === "ok") { b2.fired = b2.fired || {}; hit.forEach((x) => { b2.fired[x] = owner(row); }); }
         else { b2.snz = b2.snz || {}; b2.snz[t] = Date.now() + SNOOZE_MS; shown.delete(row.id + "/" + k + "/" + t); }
         if (typeof saveRows === "function") saveRows();
+        bump();
       }
       card.remove();
     });
   }
 
   // дата-время не ждёт пересчёта: раз в 30 с проверяем все строки (и сразу после загрузки — если срок прошёл при закрытой вкладке)
-  setInterval(() => { (window.rows || (typeof rows !== "undefined" ? rows : [])).forEach((r) => { if (r && r.id != null) check(r.id); }); }, 30 * 1000);
+  setInterval(() => { (window.rows || (typeof rows !== "undefined" ? rows : [])).forEach((r) => { if (r && r.id != null) check(r.id); }); bump(); }, 30 * 1000);
 
   window.kmBellDecorate = decorate;
-  window.kmBellCheck = check;
+  window.kmBellCheck = (id) => { check(id); bump(); };
+  // v3.422: для вкладки 🔔 (bell-panel.js)
+  window.kmBell = {
+    pointOf, kmOf, etaOf, hasBell, fmtAt, owner, openSetup,
+    tag: (e) => (typeof dispTag === "function" ? dispTag(e) || String(e || "").split("@")[0] : String(e || "")),
+    forget: (id, k, t) => { if (t == null) [...shown].forEach((x) => { if (x.indexOf(id + "/" + k + "/") === 0) shown.delete(x); }); else shown.delete(id + "/" + k + "/" + t); },
+    repaint: (id, k) => {   // кнопка 🔔 у поля «Дата» после снятия напоминания из панели
+      const row = (window.rows || (typeof rows !== "undefined" ? rows : [])).find((r) => String(r.id) === String(id));
+      const b = document.querySelector(`#fleet-tbody tr[data-id="${id}"] .kb-b[data-k="${k}"]`);
+      if (row && b) paint(b, pointOf(row, k));
+    },
+  };
 })();

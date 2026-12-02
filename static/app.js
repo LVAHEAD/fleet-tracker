@@ -50,7 +50,7 @@ window.sidePanelW = (() => {
     cur = clamp(w);
     root.style.setProperty("--sidepw", cur + "px");
     document.querySelectorAll(".w-label").forEach((l) => { l.textContent = cur + " px"; });
-    document.querySelectorAll(".map-resize, .ec-resize, .nb-resize").forEach((h) => {
+    document.querySelectorAll(".map-resize, .ec-resize, .nb-resize, .bp-resize").forEach((h) => {
       h.title = `Ширина ${cur} px (по умолчанию ${DEF}, у всех панелей одна) — потянуть шире / уже; шире ${DEF} — наползает на таблицу`;
     });
     return cur;
@@ -84,7 +84,7 @@ window.sidePanelW = (() => {
 let sideMlFrac = null;
 function sideMarginFix() {
   const b = document.body;
-  if (!b.classList.contains("map-open") && !b.classList.contains("nb-open") && !b.classList.contains("calc-open")) {
+  if (!b.classList.contains("map-open") && !b.classList.contains("nb-open") && !b.classList.contains("calc-open") && !b.classList.contains("bell-open")) {
     const left = b.getBoundingClientRect().left;
     sideMlFrac = window.innerWidth ? Math.max(0, left) / window.innerWidth : 0;
   }

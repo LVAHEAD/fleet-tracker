@@ -616,6 +616,7 @@ const Notebook = (() => {
     if (!panel) build();
     if (window.fleetMapPanel) window.fleetMapPanel.close();
     if (window.etaCalc) window.etaCalc.close();
+    if (window.fleetBellPanel) window.fleetBellPanel.close();   // v3.422
     if (typeof sideMarginFix === "function") sideMarginFix();       // v3.32: левый край не скачет
     isOpen = true;
     panel.classList.add("open");

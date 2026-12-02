@@ -1014,6 +1014,7 @@ const EtaCalc = (() => {
     if (!panel) build();
     if (typeof Notebook !== "undefined" && Notebook.close) Notebook.close();   // открыта одна панель за раз
     if (window.fleetMapPanel) window.fleetMapPanel.close();
+    if (window.fleetBellPanel) window.fleetBellPanel.close();   // v3.422
     if (typeof sideMarginFix === "function") sideMarginFix();       // v3.32: левый край не скачет
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
