@@ -2314,8 +2314,9 @@ function moveManual(id, dir) {
       bar.querySelectorAll("button[data-flt]").forEach((b) => b.classList.toggle("on", b.dataset.flt === loFilter));
       if (typeof unitFilterMark === "function") unitFilterMark();   // v3.205: у L / O свой набор машин
       resolveMine();
-      bar.querySelectorAll("button[data-own]").forEach((b) => b.classList.toggle("on",
-        b.dataset.own === ownFilter || (ownFilter === "mine" && b.dataset.own === fleetMe())));
+      const ownL = ownList();
+      bar.querySelectorAll("button[data-own]").forEach((b) => b.classList.toggle("on", ownL ? ownL.includes(b.dataset.own)
+        : b.dataset.own === ownFilter || (ownFilter === "mine" && b.dataset.own === fleetMe())));
       bar.classList.toggle("has-own", !!fleetMe());
     });
     if (window.clientLetters) window.clientLetters.render();   // v3.228: «B G K» в шапке «Статус» (только VL)
@@ -2339,7 +2340,7 @@ function moveManual(id, dir) {
   const onClick = (e) => {
     const o = e.target.closest("button[data-own]");
     if (o) {
-      setOwnFilter(o.dataset.own);
+      setOwnFilter(o.dataset.own, e.ctrlKey || e.metaKey);
       return;
     }
     const f = e.target.closest("button[data-flt]");
@@ -2366,8 +2367,16 @@ function moveManual(id, dir) {
   };
   bars.forEach((bar) => bar.addEventListener("click", onClick));
   // v3.11: выбор одного диспетчера
-  const setOwnFilter = (v) => {
-    ownFilter = v || "all";
+  // v3.421: обычный клик — один диспетчер (снимает мультивыбор; повторный клик по единственному выбранному — «Все»);
+  // Ctrl / Cmd + клик — добавить / убрать диспетчера (пусто — «Все»); «Все» — всегда «Все»
+  const setOwnFilter = (v, multi) => {
+    if (!v || v === "all") ownFilter = "all";
+    else if (multi) ownFilter = ownToggle(v);
+    else {
+      const L = ownList();
+      const single = ownFilter === v || (ownFilter === "mine" && v === fleetMe()) || (L && L.length === 1 && L[0] === v);
+      ownFilter = single ? "all" : v;
+    }
     try { localStorage.setItem("fleet-own-filter", ownFilter); } catch (err) {}
     mark();
     renderRows();
@@ -2387,7 +2396,10 @@ function emptyOwnRow() {
   if (old) old.remove();
   if (ownFilter === "all" || (ownFilter === "mine" && (!fleetMe() || !meInSheet()))) return;
   if (rows.some((r) => r.unit && rowPassesOwn(r))) return;
-  const who = ownFilter === "mine" ? "У тебя пока нет рейсов" : `У ${escapeHtml(dispTag(ownFilter) || dispShort(ownFilter))} пока нет рейсов`;
+  const ownL = ownList();
+  const who = ownFilter === "mine" ? "У тебя пока нет рейсов"
+    : ownL && ownL.length > 1 ? `У ${ownL.map((e) => escapeHtml(dispTag(e) || dispShort(e))).join(" + ")} пока нет рейсов`
+    : `У ${escapeHtml(dispTag(ownFilter) || dispShort(ownFilter))} пока нет рейсов`;
   const tr = document.createElement("tr");
   tr.className = "own-empty";
   tr.innerHTML = `<td colspan="20">${who} · <button type="button" class="own-empty-all">показать все</button>`
@@ -2401,7 +2413,7 @@ function emptyOwnRow() {
 }
 
 document.getElementById("add-row-btn").addEventListener("click", () => {
-  const nr = newRowLo(emptyRow(String(ownFilter).includes("@") ? ownFilter : ""));
+  const nr = newRowLo(emptyRow((ownList() || []).length === 1 ? ownList()[0] : ""));
   freshEmptyIds.add(nr.id);
   rows.push(nr);
   saveRows();

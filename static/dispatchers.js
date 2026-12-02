@@ -23,8 +23,24 @@ function rowPassesOwn(row) {
   if (ownFilter === "all") return true;
   const d = rowDisp(row);
   if (ownFilter === "mine") return !fleetMe() || !meInSheet() || d === fleetMe();   // v3.15: нет в листе — «мои» = все
-  return d === ownFilter;
+  const L = ownList();   // v3.421: несколько диспетчеров через Ctrl / Cmd + клик
+  return L ? L.includes(d) : d === ownFilter;
 }
+// v3.421: выбранные диспетчеры списком e-mail (одна или несколько фишек); «Все» / «мои» — null. Хранится строкой «a@x,b@y»
+function ownList() {
+  if (ownFilter === "all" || ownFilter === "mine") return null;
+  const a = String(ownFilter).split(",").filter((x) => x.includes("@"));
+  return a.length ? a : null;
+}
+// v3.421: Ctrl / Cmd + клик по фишке — добавить / убрать диспетчера; пусто → «Все»
+function ownToggle(email) {
+  const cur = ownFilter === "mine" ? (fleetMe() ? [fleetMe()] : []) : (ownList() || []);
+  const i = cur.indexOf(email);
+  if (i >= 0) cur.splice(i, 1); else cur.push(email);
+  return cur.length ? cur.join(",") : "all";
+}
+// v3.421: фишка VV в шапке Флота убрана (диспетчер остаётся в листе: цвет строк, выбор в строке)
+const OWN_CHIP_HIDE = ["VV"];
 // v3.127: e-mail для сравнения — у Gmail точки и «+метка» не различаются (как canon_email на сервере)
 function canonEmail(e) {
   const s = String(e || "").trim().toLowerCase();
@@ -116,12 +132,12 @@ function applyDispColors() {
 // v3.25: кнопки диспетчеров в фильтре — из листа «Диспетчеры» (порядок листа), каждая в цвет диспетчера
 function fillDispSelects() {
   document.querySelectorAll(".own-btns").forEach((box) => {
-    box.innerHTML = DISP_LIST.map((d) => {
+    box.innerHTML = DISP_LIST.filter((d) => !OWN_CHIP_HIDE.includes(d.tag)).map((d) => {
       const c = d.color || "#ffffff";
       const me = String(d.email).toLowerCase() === fleetMe();
       return `<button type="button" class="own-d" data-own="${escapeHtml(String(d.email).toLowerCase())}"`
         + ` style="--dc:${escapeHtml(c)};--dcb:${escapeHtml(shadeHex(c, 0.25) || "#bbb")}"`
-        + ` title="Строки ${escapeHtml(d.tag)}${me ? " (мои)" : ""} — и его машины на карте">${escapeHtml(d.tag)}</button>`;
+        + ` title="Строки ${escapeHtml(d.tag)}${me ? " (мои)" : ""} — и его машины на карте; Ctrl+клик — выбрать нескольких">${escapeHtml(d.tag)}</button>`;
     }).join("");
   });
   if (window.fleetMarkBar) window.fleetMarkBar();
