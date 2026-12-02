@@ -672,8 +672,8 @@ const EtaCalc = (() => {
       `<div class="ec-hs">${hdls}</div>` +
       `<div class="ec-ticks">${mids.map((d) => `<div class="ec-tick" style="left:${pos(d)}%"><span>${fd(new Date(d))}</span></div>`).join("")}</div>`;
     $(".ec-wnote").innerHTML = (S.wk
-      ? `<div class="ec-warn">⚠ Недельный остаток ${hmm(S.wkLeft)} кончается ${fdt(new Date(S.wk.ms))} на ${km(S.wk.km)} — только отметка, ETA не сдвигаем.</div>` : "")
-      + (S.wr ? `<div class="ec-warn ec-warn-wr">⚠ Недельный отдых (${S.wr.h}ка) должен начаться до ${fdt(new Date(S.wr.ms))} (на ${km(S.wr.km)}) — ${S.wr.after ? "срок вскоре после ETA" : "ETA позже срока"}, только отметка.</div>` : "");
+      ? `<div class="ec-warn" title="Клик — показать на карте (зум 7)">⚠ Недельный остаток ${hmm(S.wkLeft)} кончается ${fdt(new Date(S.wk.ms))} на ${km(S.wk.km)} — только отметка, ETA не сдвигаем.</div>` : "")
+      + (S.wr ? `<div class="ec-warn ec-warn-wr" title="Клик — показать на карте (зум 7)">⚠ Недельный отдых (${S.wr.h}ка) должен начаться до ${fdt(new Date(S.wr.ms))} (на ${km(S.wr.km)}) — ${S.wr.after ? "срок вскоре после ETA" : "ETA позже срока"}, только отметка.</div>` : "");
   }
 
   // ---------- расклад по дням: строка на сутки 00–24, вождение (км), остаток ----------
@@ -828,6 +828,12 @@ const EtaCalc = (() => {
     if (Date.now() - liveAct > LIVE_IDLE_MS) { livePaused = true; return; }
     pollUnit();
   }, LIVE_POLL_MS);
+  let wkPt = null, wrPt = null;   // v3.419: точки «недельный остаток кончился» / «срок недельного отдыха» на карте — по клику на плашку центрируем, зум 7
+  document.addEventListener("click", (ev) => {
+    const w = ev.target.closest && ev.target.closest(".ec-wnote .ec-warn");
+    const pt = w && (w.classList.contains("ec-warn-wr") ? wrPt : wkPt);
+    if (pt && gmap) { gmap.setCenter(pt); gmap.setZoom(7); }
+  });
   let gmap = null, lays = [], codes = null, codesLoading = false, mapRaf = 0, lineKey = "", lineCache = null;
   function mapFold(folded, init) {
     st.mapFolded = folded;
@@ -969,6 +975,7 @@ const EtaCalc = (() => {
           (code ? " · " + code : "") + " · " + km(e.km0), "🛏" + (code ? " " + code : ""));
       }
     });
+    wkPt = S.wk ? pointAt(L, S.wk.km * 1000 * k) : null; wrPt = S.wr ? pointAt(L, S.wr.km * 1000 * k) : null;
     if (S.wk) dot(pointAt(L, S.wk.km * 1000 * k), "#c0392b", 5, "Недельный остаток кончился " + fdt(new Date(S.wk.ms)));
     if (S.wr) dot(pointAt(L, S.wr.km * 1000 * k), "#9400ff", 6, "Срок недельного отдыха (" + S.wr.h + "ка) " + fdt(new Date(S.wr.ms)) + " · " + km(S.wr.km), "⚠ " + S.wr.h + "ка");
     // v3.51: старт — машина кружком, как на картах Флота / Локатора; без машины — плашка 📍 ETD

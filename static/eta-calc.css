@@ -148,7 +148,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-dv > span { color: #888; }
 .ec-dr { text-align: right; color: #666; white-space: nowrap; }
 .ec-warn.ec-warn-wr { color: #7a00d6; background: #f1e0ff; font-weight: 600; }
-.ec-warn { margin-top: 10px; font-size: 12px; color: #c0392b; background: #fbe9e7; border-radius: 6px; padding: 5px 8px; }
+.ec-warn { cursor: pointer; margin-top: 10px; font-size: 12px; color: #c0392b; background: #fbe9e7; border-radius: 6px; padding: 5px 8px; }
 .ec-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #666; margin-top: 10px; }
 .ec-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
 
