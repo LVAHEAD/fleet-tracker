@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F.ETA.T — песочница: вкладка 🔔 «Напоминания», 4 варианта</title>
+<style>
+:root { --b: #2f6fd6; --red: #d33; --org: #e8890c; --gray: #8a8f98; --line: #e3e6ea; --bg: #f4f6f9; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #1f2430; }
+.top { padding: 14px 18px 6px; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: #667; font-size: 12px; margin-bottom: 10px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+button { font: inherit; }
+.btn, .v { padding: 4px 10px; border: 1px solid var(--b); background: #fff; color: var(--b); border-radius: 5px; cursor: pointer; }
+.btn:hover, .v:hover, .v.on, .btn.on { background: var(--b); color: #fff; }
+.sp { flex: 1; }
+.chk { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #445; }
+.desc { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #334; }
+.desc b { color: var(--b); }
+.stage { display: flex; gap: 0; max-width: 1100px; margin: 10px auto 40px; padding: 0 18px; align-items: flex-start; }
+.strip { width: 52px; flex: none; display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.tab { position: relative; width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #999; }
+.tab.on { background: var(--b); border-color: var(--b); color: #fff; }
+.tab i { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; border-radius: 9px; background: var(--red); color: #fff; font: 600 10px/17px system-ui; text-align: center; font-style: normal; padding: 0 4px; }
+.panel { width: 500px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 18px rgba(30, 50, 90, .08); overflow: hidden; }
+.ph { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.ph h2 { font-size: 14px; margin: 0; flex: 1; }
+.seg { display: inline-flex; }
+.seg button { padding: 3px 9px; border: 1px solid var(--b); background: #fff; color: var(--b); cursor: pointer; }
+.seg button:first-child { border-radius: 5px 0 0 5px; }
+.seg button:last-child { border-radius: 0 5px 5px 0; margin-left: -1px; }
+.seg button.on { background: var(--b); color: #fff; }
+.body { padding: 8px 10px 12px; max-height: 640px; overflow: auto; }
+.empty { color: #889; text-align: center; padding: 30px 0; }
+.chip { display: inline-block; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); background: #f6f8fb; color: #556; font-size: 11px; margin: 1px 3px 1px 0; white-space: nowrap; }
+.chip.hit { background: #fdeaea; border-color: #f2b8b8; color: var(--red); font-weight: 600; }
+.u { font-weight: 600; }
+.tg { color: #445; }
+.mut { color: #889; font-size: 11.5px; }
+.txt { color: #334; font-size: 12px; margin-top: 3px; white-space: pre-wrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gray); margin-right: 5px; }
+.s-fired .dot { background: var(--red); } .s-soon .dot { background: var(--org); } .s-waiting .dot { background: var(--b); } .s-snoozed .dot { background: var(--gray); } .s-done .dot { background: #c3c8cf; }
+.acts { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+.acts button, .ib { padding: 2px 8px; border: 1px solid var(--b); background: #fff; color: var(--b); border-radius: 5px; cursor: pointer; font-size: 12px; }
+.acts button:hover, .ib:hover { background: var(--b); color: #fff; }
+.ro { color: #99a; font-size: 11px; }
+/* A: карточки */
+.card { border: 1px solid var(--line); border-left: 4px solid var(--gray); border-radius: 6px; padding: 7px 10px; margin-bottom: 7px; cursor: pointer; }
+.card:hover { background: #f8fafe; }
+.card.s-fired { border-left-color: var(--red); background: #fffafa; } .card.s-soon { border-left-color: var(--org); } .card.s-waiting { border-left-color: var(--b); } .card.s-done { opacity: .6; }
+.card .h { display: flex; gap: 6px; align-items: baseline; }
+.card .h .r { margin-left: auto; font-size: 12px; font-weight: 600; }
+.card.s-fired .r { color: var(--red); }
+/* B: таблица */
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; font-weight: 600; color: #556; border-bottom: 1px solid var(--line); padding: 4px 5px; cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: #fff; }
+th:hover { color: var(--b); }
+td { padding: 5px 5px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+tr.row { cursor: pointer; } tr.row:hover td { background: #f8fafe; }
+tr.s-done td { opacity: .55; }
+table .chip { font-size: 10.5px; padding: 0 5px; margin: 1px 2px 1px 0; }
+table .u { white-space: nowrap; }
+table .ib { padding: 1px 5px; }
+td.tx { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #445; }
+td.ac { white-space: nowrap; text-align: right; width: 1%; }
+/* C: по трипам */
+.grp { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 7px; }
+.gh { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; background: #f6f8fb; border-radius: 6px; }
+.gh .car { transition: transform .15s; } .grp.shut .car { transform: rotate(-90deg); } .grp.shut .gb { display: none; }
+.gh .n { margin-left: auto; font-size: 11px; color: #667; }
+.gb .pt { padding: 6px 10px 6px 26px; border-top: 1px solid #eef0f3; }
+.gb .pt:hover { background: #f8fafe; }
+/* D: приоритеты */
+.pills { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.pill { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #eef2f8; color: #445; }
+.pill.f { background: #fdeaea; color: var(--red); } .pill.s { background: #fff1de; color: #b8660a; }
+.sec { margin: 10px 0 4px; font-weight: 600; font-size: 12px; color: #445; display: flex; gap: 6px; align-items: center; cursor: default; }
+.sec.fold { cursor: pointer; } .sec .c { color: #99a; font-weight: 400; }
+.it { padding: 6px 4px; border-bottom: 1px solid #eef0f3; cursor: pointer; }
+.it:hover { background: #f8fafe; }
+.it .l1 { display: flex; gap: 6px; align-items: baseline; }
+.it .l1 .r { margin-left: auto; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pb { position: relative; height: 6px; border-radius: 3px; background: #e9edf3; margin: 5px 0 2px; }
+.pb .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--b); }
+.pb .t { position: absolute; top: -2px; width: 2px; height: 10px; background: #9aa5b8; }
+.pbl { position: relative; height: 12px; font-size: 10px; color: #99a; }
+.pbl span { position: absolute; transform: translateX(-50%); }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #263044; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Вкладка 🔔 «Напоминания» — 4 варианта панели</h1>
+  <div class="sub">Макет, данные выдуманные. «Сейчас» в макете — 02.12 19:00. Кнопки работают: Ок / Отложить / Снять, клик по строке, фильтры.</div>
+  <div class="bar">
+    <span id="vs"></span>
+    <span class="sp"></span>
+    <label class="chk"><input type="checkbox" id="hist"> показывать историю (подтверждённые)</label>
+    <button class="btn" id="reset">Сбросить демо</button>
+  </div>
+  <div class="desc" id="desc"></div>
+</div>
+<div class="stage">
+  <div class="strip">
+    <div class="tab">🗺</div><div class="tab">📓</div><div class="tab">⏱</div>
+    <div class="tab on" id="tabb">🔔<i id="badge">0</i></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2>🔔 Напоминания <span class="mut" id="cnt"></span></h2>
+      <span class="seg" id="who"><button data-w="me" class="on">Мои</button><button data-w="all">Все</button></span>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const NOW = new Date(2026, 11, 2, 19, 0);
+const DT = (d, h, m) => new Date(2026, 11, d, h, m);
+const p2 = (n) => String(n).padStart(2, "0");
+const fmt = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const NUM = ["①", "②", "③", "④", "⑤"];
+const seed = () => [
+  { id: 1, unit: "OI-2078", drv: "Иванов", n: 2, target: "Fruchthause Hulsberg", mine: true, owner: "Дисп. 1", th: [500, 300, 100], zone: true, zoneHit: false, at: null, txt: "Позвонить клиенту, согласовать окно разгрузки", km: 96, eta: "03.12 08:40", state: "fired" },
+  { id: 2, unit: "OT-832", drv: "Петров", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [100], zone: true, zoneHit: true, at: null, txt: "Взять CMR, спросить про паллеты", km: 0, eta: "02.12 18:41", state: "fired" },
+  { id: 3, unit: "OM-8218", drv: "Сидоров", n: 1, target: "База, Рига", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 19, 30), txt: "Напомнить водителю про техосмотр", km: null, eta: "", state: "waiting" },
+  { id: 4, unit: "OI-4307", drv: "Ковалёв", n: 4, target: "Vicasol, Almería", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: 52, eta: "02.12 21:10", state: "snoozed", snzTo: DT(2, 19, 15) },
+  { id: 5, unit: "NP-7449", drv: "Орлов", n: 1, target: "Everfresh Tilburg", mine: true, owner: "Дисп. 1", th: [300, 100], zone: false, at: null, txt: "Окно 08:00–10:00", km: 241, eta: "03.12 06:20", state: "waiting" },
+  { id: 6, unit: "OS-2438", drv: "Qosimov", n: 3, target: "Brdr Kjaer, Aars", mine: true, owner: "Дисп. 1", th: [500, 300], zone: false, at: DT(3, 9, 30), txt: "Проверить, не сдвинули ли окно\nи есть ли место на рампе", km: 780, eta: "04.12 07:15", state: "waiting" },
+  { id: 7, unit: "OI-1779", drv: "Mikhailov", n: 1, target: "Lietas MD, Вильнюс", mine: false, owner: "Дисп. 2", th: [500], zone: false, at: null, txt: "", km: 1180, eta: "05.12 11:00", state: "waiting" },
+  { id: 8, unit: "NP-2044", drv: "Sokolov", n: 2, target: "Mercadona, Валенсия", mine: false, owner: "Дисп. 2", th: [], zone: false, at: DT(4, 7, 0), txt: "Подтвердить время выгрузки", km: null, eta: "", state: "waiting" },
+  { id: 9, unit: "OS-1123", drv: "Волков", n: 1, target: "Jumbo, Veghel", mine: true, owner: "Дисп. 1", th: [100], zone: false, at: null, txt: "", km: null, eta: "", state: "done", doneT: DT(1, 22, 10) },
+  { id: 10, unit: "OI-9001", drv: "Белов", n: 3, target: "Tesco, Daventry", mine: true, owner: "Дисп. 1", th: [], zone: false, at: DT(2, 12, 0), txt: "Позвонить в офис", km: null, eta: "", state: "done", doneT: DT(2, 12, 5) },
+];
+let bells = seed(), variant = "A", who = "me", sortKey = "rank", sortDir = 1;
+const shut = {};   // C: свёрнутые группы
+let histFold = true;   // D: история свёрнута
+
+const VARS = {
+  A: ["A · Список", "<b>Карточки.</b> Каждая напоминалка — карточка с цветной полосой статуса, условиями-чипсами, текстом и кнопками. Сработавшие сверху. <b>Плюс:</b> читается как уведомление, текст виден целиком. <b>Минус:</b> меньше строк на экран."],
+  B: ["B · Таблица", "<b>Плотная таблица</b> как во Флоте: статус, машина, точка, условие, осталось, текст; сортировка кликом по заголовку. <b>Плюс:</b> максимум строк, привычный вид. <b>Минус:</b> текст обрезается (полный — в подсказке и в карточке по клику)."],
+  C: ["C · По трипам", "<b>Группы по машинам</b> (сворачиваются): внутри — точки с напоминалками. <b>Плюс:</b> видно всё, что висит на одном трипе; близко к структуре Флота. <b>Минус:</b> срочное может оказаться в свёрнутой группе (поэтому в шапке группы — счётчик сработавших)."],
+  D: ["D · Приоритеты", "<b>Секции по срочности:</b> «Сработали» → «Скоро» (≤150 км или ≤2 ч) → «Ждут» → «Отложено» → «История». У км-напоминалок полоска пути до порогов. <b>Плюс:</b> сразу видно, что делать сейчас. <b>Минус:</b> строки одной машины разнесены по секциям."],
+};
+
+const rank = (b) => b.state === "fired" ? 0 : b.state === "waiting" ? (isSoon(b) ? 1 : 2) : b.state === "snoozed" ? 3 : 4;
+const isSoon = (b) => b.state === "waiting" && ((b.km != null && b.km <= 150) || (b.at && b.at - NOW <= 2 * 3600e3));
+const stCls = (b) => "s-" + (b.state === "waiting" && isSoon(b) ? "soon" : b.state);
+const rel = (d) => { const m = Math.round((d - NOW) / 60000); if (m < 0) return `прошло ${Math.round(-m / 60) || 0} ч`; if (m < 60) return `через ${m} мин`; if (m < 48 * 60) return `через ${Math.round(m / 60)} ч`; return `через ${Math.round(m / 1440)} дн`; };
+function chips(b) {
+  let h = "";
+  b.th.forEach((t) => { h += `<span class="chip${b.km != null && b.km <= t ? " hit" : ""}">${t} км</span>`; });
+  if (b.zone) h += `<span class="chip${b.zoneHit ? " hit" : ""}">на точке</span>`;
+  if (b.at) h += `<span class="chip${b.at <= NOW ? " hit" : ""}">🕒 ${fmt(b.at)}</span>`;
+  return h;
+}
+const left = (b) => (b.state === "done" ? "подтверждено " + fmt(b.doneT) : b.state === "snoozed" ? "отложено до " + fmt(b.snzTo) : b.zoneHit ? "на точке" : b.km != null ? `${b.km} км` : b.at ? rel(b.at) : "");
+const sub = (b) => (b.km != null && b.state !== "done" ? `осталось ${b.km} км${b.eta ? " · ETA " + b.eta : ""}` : "");
+function actions(b) {
+  if (!b.mine) return `<span class="ro">${b.owner} · только просмотр</span>`;
+  if (b.state === "fired") return `<button data-a="ok" data-id="${b.id}">Ок</button><button data-a="snz" data-id="${b.id}">Отложить 15 мин</button><button data-a="edit" data-id="${b.id}">Изменить</button>`;
+  if (b.state === "done") return `<button data-a="again" data-id="${b.id}">Вернуть</button><button data-a="off" data-id="${b.id}">Убрать</button>`;
+  return `<button data-a="edit" data-id="${b.id}">Изменить</button><button data-a="off" data-id="${b.id}">Снять</button>`;
+}
+const list = () => bells.filter((b) => (who === "all" || b.mine) && (document.getElementById("hist").checked || b.state !== "done"));
+const sorted = (l) => l.slice().sort((a, b) => rank(a) - rank(b) || (a.km ?? 9e9) - (b.km ?? 9e9));
+const head = (b) => `<span class="dot"></span><span class="u">${b.unit}</span> <span class="tg">${NUM[b.n - 1]} ${b.target}</span>`;
+
+function vA(l) {
+  return sorted(l).map((b) => `<div class="card ${stCls(b)}" data-go="${b.id}">
+    <div class="h"><span>${head(b)}</span><span class="r">${left(b)}</span></div>
+    <div>${chips(b)}</div>
+    ${b.txt ? `<div class="txt">${b.txt}</div>` : ""}
+    ${sub(b) ? `<div class="mut">${sub(b)}</div>` : ""}
+    <div class="acts">${actions(b)}</div></div>`).join("");
+}
+function vB(l) {
+  const key = { rank, unit: (b) => b.unit, tgt: (b) => b.target, left: (b) => (b.km ?? (b.at ? (b.at - NOW) / 6e4 : 9e9)) };
+  const k = key[sortKey] || rank;
+  const s = l.slice().sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+  const th = (k2, t) => `<th data-sort="${k2}">${t}${sortKey === k2 ? (sortDir > 0 ? " ▴" : " ▾") : ""}</th>`;
+  return `<table><tr>${th("rank", "●")}${th("unit", "Машина")}${th("tgt", "Точка")}<th>Условие</th>${th("left", "Осталось")}<th>Текст</th><th></th></tr>` +
+    s.map((b) => `<tr class="row ${stCls(b)}" data-go="${b.id}"><td><span class="dot"></span></td><td class="u">${b.unit}</td><td>${NUM[b.n - 1]} ${b.target}</td><td>${chips(b)}</td><td>${left(b)}</td><td class="tx" title="${(b.txt || "").replace(/"/g, "&quot;")}">${(b.txt || "—").split("\n")[0]}</td>
+      <td class="ac">${b.mine ? (b.state === "fired" ? `<button class="ib" data-a="ok" data-id="${b.id}" title="Ок">✓</button> <button class="ib" data-a="snz" data-id="${b.id}" title="Отложить на 15 мин">⏸</button>` : `<button class="ib" data-a="${b.state === "done" ? "off" : "off"}" data-id="${b.id}" title="Снять">✕</button>`) : `<span class="ro">${b.owner}</span>`}</td></tr>`).join("") + "</table>";
+}
+function vC(l) {
+  const g = {};
+  sorted(l).forEach((b) => { (g[b.unit] = g[b.unit] || []).push(b); });
+  const units = Object.keys(g).sort((a, b) => Math.min(...g[a].map(rank)) - Math.min(...g[b].map(rank)));
+  return units.map((u) => {
+    const a = g[u], f = a.filter((b) => b.state === "fired").length;
+    return `<div class="grp${shut[u] ? " shut" : ""}"><div class="gh" data-g="${u}"><span class="car">▾</span><span class="u">${u}</span><span class="mut">${a[0].drv}</span>
+      ${f ? `<span class="pill f">${f} сработало</span>` : ""}<span class="n">${a.length} напомин.</span></div>
+      <div class="gb">${a.map((b) => `<div class="pt ${stCls(b)}" data-go="${b.id}"><div class="h"><span><span class="dot"></span><span class="tg">${NUM[b.n - 1]} ${b.target}</span></span> <span class="mut" style="float:right">${left(b)}</span></div>
+        <div>${chips(b)}</div>${b.txt ? `<div class="txt">${b.txt}</div>` : ""}<div class="acts">${actions(b)}</div></div>`).join("")}</div></div>`;
+  }).join("");
+}
+function bar(b) {
+  if (b.km == null || !b.th.length) return "";
+  const mx = Math.max(...b.th), fill = Math.max(0, Math.min(100, (1 - b.km / mx) * 100));
+  return `<div class="pb"><div class="f" style="width:${fill}%"></div>${b.th.map((t) => `<i class="t" style="left:${(1 - t / mx) * 100}%"></i>`).join("")}<i class="t" style="left:100%;background:var(--red)"></i></div>
+    <div class="pbl">${b.th.map((t) => `<span style="left:${(1 - t / mx) * 100}%">${t}</span>`).join("")}<span style="left:100%">0</span></div>`;
+}
+function vD(l) {
+  const secs = [["Сработали", (b) => b.state === "fired", "f"], ["Скоро", isSoon, "s"], ["Ждут", (b) => b.state === "waiting" && !isSoon(b)], ["Отложено", (b) => b.state === "snoozed"]];
+  let h = `<div class="pills">${secs.map(([t, fn, c]) => `<span class="pill ${c || ""}">${t}: ${l.filter(fn).length}</span>`).join("")}</div>`;
+  secs.forEach(([t, fn]) => {
+    const a = sorted(l.filter(fn)); if (!a.length) return;
+    h += `<div class="sec">${t} <span class="c">${a.length}</span></div>` + a.map(item).join("");
+  });
+  const hs = l.filter((b) => b.state === "done");
+  if (hs.length) h += `<div class="sec fold" data-fold="1">${histFold ? "▸" : "▾"} История <span class="c">${hs.length}</span></div>` + (histFold ? "" : hs.map(item).join(""));
+  return h || `<div class="empty">Нет напоминалок</div>`;
+}
+const item = (b) => `<div class="it ${stCls(b)}" data-go="${b.id}"><div class="l1"><span>${head(b)}</span><span class="r">${left(b)}</span></div>
+  ${bar(b)}<div>${chips(b)}</div>${b.txt ? `<div class="txt">${b.txt}</div>` : ""}<div class="acts">${actions(b)}</div></div>`;
+
+function render() {
+  const l = list();
+  document.getElementById("body").innerHTML = (l.length ? { A: vA, B: vB, C: vC, D: vD }[variant](l) : `<div class="empty">Нет напоминалок</div>`);
+  document.getElementById("cnt").textContent = `· ${l.length}`;
+  const f = bells.filter((b) => b.mine && b.state === "fired").length;
+  const bd = document.getElementById("badge"); bd.textContent = f; bd.style.display = f ? "" : "none";
+  document.querySelectorAll("#vs .v").forEach((x) => x.classList.toggle("on", x.dataset.v === variant));
+  document.getElementById("desc").innerHTML = VARS[variant][1];
+  document.querySelectorAll("#who button").forEach((x) => x.classList.toggle("on", x.dataset.w === who));
+}
+function toast(t) { const e = document.getElementById("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+
+document.getElementById("vs").innerHTML = Object.keys(VARS).map((k) => `<button class="v" data-v="${k}">${VARS[k][0]}</button>`).join(" ");
+document.addEventListener("click", (e) => {
+  const v = e.target.closest(".v"); if (v) { variant = v.dataset.v; return render(); }
+  const w = e.target.closest("#who button"); if (w) { who = w.dataset.w; return render(); }
+  const th = e.target.closest("th[data-sort]"); if (th) { const k = th.dataset.sort; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; return render(); }
+  const g = e.target.closest(".gh"); if (g) { shut[g.dataset.g] = !shut[g.dataset.g]; return render(); }
+  if (e.target.closest("[data-fold]")) { histFold = !histFold; return render(); }
+  const a = e.target.closest("button[data-a]");
+  if (a) {
+    const b = bells.find((x) => x.id == a.dataset.id), act = a.dataset.a;
+    if (act === "ok") { b.state = "done"; b.doneT = NOW; toast(`${b.unit}: подтверждено — ушло в «Историю»`); }
+    else if (act === "snz") { b.state = "snoozed"; b.snzTo = new Date(NOW.getTime() + 15 * 60000); toast(`${b.unit}: отложено на 15 мин`); }
+    else if (act === "off") { bells = bells.filter((x) => x !== b); toast(`${b.unit}: напоминание снято`); }
+    else if (act === "again") { b.state = "waiting"; toast(`${b.unit}: напоминание снова активно`); }
+    else if (act === "edit") toast("В аппе здесь откроется карточка 🔔 (пороги, «на точке», дата-время, текст)");
+    return render();
+  }
+  const go = e.target.closest("[data-go]");
+  if (go) { const b = bells.find((x) => x.id == go.dataset.go); toast(`В аппе: прокрутить Флот к трипу ${b.unit} и подсветить точку ${NUM[b.n - 1]} ${b.target}`); }
+});
+document.getElementById("hist").addEventListener("change", render);
+document.getElementById("reset").addEventListener("click", () => { bells = seed(); histFold = true; render(); });
+render();
+</script>
+</body>
+</html>
