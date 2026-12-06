@@ -2118,4 +2118,4 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 /* v3.425: плашки 24ка / 45ка (и красная ⚠) — в правом слоте ячейки ETA, у всех строк на одной вертикали */
 /* v3.427: слот плашки закреплён у правого края .sl (absolute) — не зависит от длины текста ETA; справа под него зарезервировано место */
 .eta-cell .sl { position: relative; padding-right: 58px; }
-.eta-cell .sl > .wk-rest, .eta-cell .sl > .wk-over { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); margin: 0; width: 52px; padding-left: 0; padding-right: 0; box-sizing: border-box; text-align: center; }
+.eta-cell .sl > .wk-rest, .eta-cell .sl > .wk-over { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); margin: 0; width: 52px; height: 18px; padding: 0; box-sizing: border-box; text-align: center; line-height: 16px; white-space: nowrap; }   /* одна высота у серой и красной */
