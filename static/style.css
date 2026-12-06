@@ -802,7 +802,8 @@ body.sort-manual .manual-only { display: block; }
 /* v3.82: ETA точки, на объекте которой стоит трак, — время приезда: зелёное, красное при опоздании к окну */
 .eta-arr { color: #2d6b3c; font-weight: 600; }
 .eta-arr.eta-arr-late { color: #c0392b; }
-.eta-arr .eta-pin { display: inline-block; width: 11px; margin-right: 0; font-size: 10px; text-align: center; overflow: visible; }   /* v3.427: слот значка = ширине «✓ », дата 📍-строки встаёт под датой ✓ / ⏱ */
+/* v3.428: значок перед датой (✓ / ⏱ / 📍) — слот одной ширины, дата у всех строк на одной вертикали */
+.eta-ic { display: inline-block; width: 15px; text-align: left; overflow: visible; }
 /* v3.81: трип ждёт «✓ Завершён» — лимонно-жёлтое мигание всей строки (тревоги важнее) */
 @keyframes rowBlinkDone { 0%, 100% { box-shadow: none; } 50% { box-shadow: inset 0 0 0 999px rgba(46, 160, 67, 0.28); } }
 #fleet-tbody tr.row-blink-done:not(.row-blink):not(.row-blink-fuel):not(.row-blink-rf) td { animation: rowBlinkDone 1.2s ease-in-out infinite; }

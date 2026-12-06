@@ -107,12 +107,12 @@ console.log(JSON.stringify({
         d = json.loads(out.stdout)
         self.assertEqual(d["click"], ["20/10 06:55", None, None])          # только «пройдена» и только с eu
         self.assertRegex(d["now"], r"^\d{2}/\d{2} \d{2}:\d{2}$")
-        self.assertIn("✓ 19/10 14:10", d["mapon"])
+        self.assertIn(">✓</span>19/10 14:10", d["mapon"])   # v3.428: значок в слоте .eta-ic
         self.assertIn("отъезд со стоянки Mapon", d["mapon"])
         self.assertIn("лок.", d["mapon"])
-        self.assertIn("✓ 20/10 06:55", d["click_html"])
+        self.assertIn(">✓</span>20/10 06:55", d["click_html"])
         self.assertIn("момент нажатия", d["click_html"])
-        self.assertIn("✓ пройдена", d["plain"])                            # без времени — как раньше
+        self.assertIn(">✓</span>пройдена", d["plain"])                            # без времени — как раньше
         self.assertNotIn("лок.", d["plain"])
 
     def test_payload_has_done_click(self):

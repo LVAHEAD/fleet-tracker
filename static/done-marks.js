@@ -70,7 +70,7 @@ function doneEtaHtml(x) {
   const tip = auto ? (arr && at ? `${who} стоял ${where} с ${arr} до ${at} и уехал` : `${who} стоял ${where} и уехал`) : manualTip;
   const timed = at && (auto || msrc);
   const label = timed ? at : "пройдена";   // v3.81: в ячейке только время отъезда, «приехал – уехал» — в подсказке
-  return `<span class="done-eta" title="${escapeHtml(tip + (x.done_tz ? " · местное время " + x.done_tz : ""))}">✓ ${escapeHtml(label)}${timed ? tzBadge(x.done_tz) : ""}</span>`;
+  return `<span class="done-eta" title="${escapeHtml(tip + (x.done_tz ? " · местное время " + x.done_tz : ""))}"><span class="eta-ic">✓</span>${escapeHtml(label)}${timed ? tzBadge(x.done_tz) : ""}</span>`;
 }
 // ответ сервера (① и extra — только непройденные) -> по исходным номерам точек
 function remapDone(data) {
