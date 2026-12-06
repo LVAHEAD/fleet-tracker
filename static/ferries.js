@@ -384,11 +384,11 @@ root.getElementById("ord").addEventListener("click", (e) => { if (e.target.close
 
 // v3.207: блок «Заказ паромов» — ссылки из листа «Ссылки» (/api/links, группа с названием «заказ паромов»; регистр и лишние пробелы не важны).
 // Список правится в листе, в код ничего не зашито; нет группы или лист не прочитан — блок скрыт.
-(async function loadOrder() {
+// v3.439: ждём загрузки страницы и берём ответ, который уже запросил links-panel.js (window.linksReq), — без второго запроса
+document.addEventListener("DOMContentLoaded", async function loadOrder() {
   const box = root.getElementById("ord");
   try {
-    const r = await fetch("/api/links"); if (!r.ok) return;
-    const j = await r.json();
+    const j = await (window.linksReq || fetch("/api/links").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
     const g = (j.groups || []).find((x) => (x.title || "").trim().replace(/\s+/g, " ").toLowerCase() === "заказ паромов");
     if (!g || !g.items || !g.items.length) return;
     const sub = (u) => { if (/^mailto:/i.test(u)) return u.slice(7); try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
@@ -398,6 +398,6 @@ root.getElementById("ord").addEventListener("click", (e) => { if (e.target.close
     }).join("");
     box.hidden = false;
   } catch (e) { /* нет связи — блок просто не показываем */ }
-})();
+});
 
 })();

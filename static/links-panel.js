@@ -72,8 +72,10 @@ Fleet ETA Tracker — раздел Links левой выезжалки: груп
     busy = true;
     if (btn) { btn.disabled = true; btn.textContent = "↻ …"; }
     try {
-      const r = await fetch("/api/links" + (refresh ? "?refresh=1" : ""));
-      const j = await r.json();
+      // v3.439: ответ общий с «Заказом паромов» (ferries.js) — один запрос при загрузке страницы вместо двух
+      const req = fetch("/api/links" + (refresh ? "?refresh=1" : "")).then((r) => r.json());
+      window.linksReq = req;
+      const j = await req;
       if (!j.ok || !Array.isArray(j.groups)) throw new Error("bad response");
       render(j.groups);
       loadedAt = Date.now();
