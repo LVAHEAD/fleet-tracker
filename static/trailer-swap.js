@@ -159,7 +159,7 @@ function openSwapPop(anchor, title, note, buttons, chk) {
   document.body.appendChild(swapPop);
   const r = anchor.getBoundingClientRect();
   const z = uiZoom();
-  swapPop.style.width = "280px";
+  swapPop.style.width = "227px";
   swapPop.style.top = Math.min(window.innerHeight - swapPop.offsetHeight * z - 8, r.bottom + 4) / z + "px";
   swapPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - swapPop.offsetWidth * z - 8)) / z + "px";
   swapPop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {

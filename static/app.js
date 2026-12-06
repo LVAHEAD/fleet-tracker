@@ -40,9 +40,10 @@ function uiZoom() {
 }
 
 // v3.34: одна ширина всех боковых панелей (🗺, 📓, ⏱): потянул одну — такими же стали остальные.
-// --sidepw — ширина панелей (помнит браузер, "side-w"); --sidew (500) — резерв, на который сужается таблица, не меняется.
+// --sidepw — ширина панелей (помнит браузер, "side-w2"); --sidew (405, v3.437; было 500 при zoom 0,81) — резерв, на который сужается таблица, не меняется.
 window.sidePanelW = (() => {
-  const KEY = "side-w", DEF = 500, MIN = 380;
+  // v3.437: без zoom 0,81 — px экрана: 500 → 405, 380 → 308; ширина хранится под новым ключом, старая (×0,81) переносится
+  const KEY = "side-w2", OLD_KEY = "side-w", DEF = 405, MIN = 308;
   const root = document.documentElement;
   let cur = DEF;
   const clamp = (w) => Math.max(MIN, Math.min(Math.round((window.innerWidth / uiZoom()) * 0.85), Math.round(w)));
@@ -72,7 +73,9 @@ window.sidePanelW = (() => {
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up);
   }
-  try { cur = Number(localStorage.getItem(KEY)) || DEF; } catch (e) { /* ignore */ }
+  try {
+    cur = Number(localStorage.getItem(KEY)) || Math.round(Number(localStorage.getItem(OLD_KEY)) * 0.81) || DEF;
+  } catch (e) { /* ignore */ }
   set(cur);
   window.addEventListener("resize", () => set(cur));
   return { get: () => cur, set, save, drag, DEF };

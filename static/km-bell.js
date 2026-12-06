@@ -12,7 +12,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
 (function () {
   if (typeof document === "undefined") return;
   const TH = [500, 300, 100, 0], TXT_MAX = 200, SNOOZE_MS = 15 * 60 * 1000;
-  const BELL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6.2V11c0-3.2-1.7-5.8-4.7-6.5V3.8a1.8 1.8 0 0 0-3.6 0v.7C7.2 5.2 5.5 7.8 5.5 11v4.8L3.7 17.6v1h16.6v-1l-1.8-1.8z"/></svg>';
+  const BELL = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6.2V11c0-3.2-1.7-5.8-4.7-6.5V3.8a1.8 1.8 0 0 0-3.6 0v.7C7.2 5.2 5.5 7.8 5.5 11v4.8L3.7 17.6v1h16.6v-1l-1.8-1.8z"/></svg>';
   const shown = new Set();   // уже показанные в этой вкладке: row.id/k/порог
   let pop = null, stack = null;
 
@@ -98,7 +98,7 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
       + `<div class="trl-ed-b"><button class="trl-ed-cancel" data-a="off">Снять</button><button class="trl-ed-ok" data-a="ok">Сохранить</button></div>`;
     document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect(), z = typeof uiZoom === "function" ? uiZoom() : 1;
-    pop.style.width = "270px";
+    pop.style.width = "219px";
     pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight * z - 8, r.bottom + 4)) / z + "px";
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth * z - 8)) / z + "px";
     pop.addEventListener("mousedown", (e) => e.stopPropagation());

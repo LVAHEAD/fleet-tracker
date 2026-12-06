@@ -90,7 +90,7 @@ function comEditorToMd(ed) {
 function placeFloat(el, anchor, dx) {
   const a = anchor.getBoundingClientRect();
   const z = uiZoom();
-  if (el.classList.contains("com-ed")) el.style.maxHeight = Math.max(200, Math.floor(window.innerHeight / z) - 16) + "px";   // v3.223: окно целиком в экране, поле ввода прокручивается
+  if (el.classList.contains("com-ed")) el.style.maxHeight = Math.max(162, Math.floor(window.innerHeight / z) - 13) + "px";   // v3.223: окно целиком в экране, поле ввода прокручивается
   const w = el.offsetWidth, h = el.offsetHeight;
   const W = w * z, H = h * z;
   el.style.left = Math.max(40, Math.min(window.innerWidth - W - 8, a.right - W + (dx || 0))) / z + "px";   // v3.419: слева 40 px — не под боковыми вкладками (🚫 🔗 ? 📍)

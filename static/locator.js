@@ -380,7 +380,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
         pkTip.innerHTML = `<div><b>${esc(p.address || p.lat + ", " + p.lng)}</b></div><div>${p.n} стоянок · ${Math.round(p.hours)} ч · ${p.units} машин</div>` +
           p.list.map((r) => `<div>${esc(r.u)} · ${fd(r.s)}</div>`).join("") + (p.note ? `<div>${noteHtml(p.note)}</div>` : "");
         const de = ev.domEvent || {};
-        pkTip.style.left = Math.min((de.clientX || 100) + 14, window.innerWidth - 280) + "px";
+        pkTip.style.left = Math.min((de.clientX || 100) + 14, window.innerWidth - 227) + "px";
         pkTip.style.top = ((de.clientY || 100) + 18) + "px";
         pkTip.hidden = false;
       });

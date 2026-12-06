@@ -32,7 +32,7 @@ function fitRouteMapHeight() {
   const top = right.getBoundingClientRect().top;
   if (!top && !right.offsetHeight) return;                                                             // вкладка скрыта
   const uiz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--uiz")) || 1;
-  const h = Math.max(300, (window.innerHeight - Math.max(top, 8) - 8) / uiz);
+  const h = Math.max(243, (window.innerHeight - Math.max(top, 8) - 8) / uiz);   // v3.437: 300 → 243 (без zoom 0,81)
   right.style.setProperty("--rtH", Math.round(h) + "px");
 }
 

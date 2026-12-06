@@ -11,77 +11,77 @@ Fleet ETA Tracker — закладка «Паромы» (v3.197): карта-с�
 /* Макет закладки «Паромы». Идея: строка = линия; слева оператор, в центре маршрут и порты, справа время рейса крупно с полоской-масштабом; условия и контакты раскрываются. Цвета — синий аппы «Синий Кальк». */
 :host{display:block;--bg:#f4f6fa;--surface:#fff;--line:#dde3ec;--fg:#1b2230;--muted:#5a6578;--accent:#2f6fd6;--accent-soft:#e6eefb;--bar:#bcd3f5;--chip-bg:92%;--chip-fg:28%;--warn:#9a5b00;--warn-bg:#fdf1dc;--water:#e3edfa;--land:#fbfcfe;--coast:#a9b8cf;--c-fi:#2f6fd6;--c-se:#14907a;--c-dk:#c47a0c;--c-bl:#c2417a;--c-no:#5b6b7f;--c-ee:#8a4fd0}
 *{box-sizing:border-box}
-.wrap{display:flex;flex-direction:column;gap:14px}
-.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-h1{font-size:19px;margin:0;font-weight:650}
-h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
-.search{flex:1 1 220px;max-width:340px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+.wrap{display:flex;flex-direction:column;gap:11px}
+.top{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;justify-content:space-between}
+h1{font-size:15.5px;margin:0;font-weight:650}
+h1 small{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:6px}
+.search{flex:1 1 178px;max-width:275px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--fg);font:inherit}
 .search:focus-visible,.btn:focus-visible,.row:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.filters{display:flex;flex-wrap:wrap;gap:6px}
-.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+.filters{display:flex;flex-wrap:wrap;gap:5px}
+.btn{font:inherit;font-size:10.5px;padding:4px 10px;border-radius:5px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
 .btn:hover,.btn[aria-pressed="true"]{background:var(--accent);color:#fff}
-.note{margin:0;color:var(--muted);font-size:12.5px}
-.grp{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.grp-h{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-weight:600}
-.pair{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cc{padding:3px 5px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
-.grp-h .n{margin-left:auto;font-weight:400;color:var(--muted);font-size:12.5px}
+.note{margin:0;color:var(--muted);font-size:10px}
+.grp{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.grp-h{display:flex;align-items:center;gap:8px;padding:7px 11px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-weight:600}
+.pair{display:inline-flex;align-items:center;gap:3px;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cc{padding:2px 4px;border-radius:3px;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+.grp-h .n{margin-left:auto;font-weight:400;color:var(--muted);font-size:10px}
 .line{border-top:1px solid var(--line)}
 .line:first-of-type{border-top:0}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(170px,230px) 24px;gap:6px 16px;align-items:center;padding:11px 14px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
+.row{display:grid;grid-template-columns:122px minmax(0,1fr) minmax(138px,186px) 19px;gap:5px 13px;align-items:center;padding:9px 11px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
 .row:hover{background:var(--accent-soft)}
 .line.open>.row{background:#e6f0fb}
 .line.open>.more{background:#f3f8fe}
-.op{display:inline-block;max-width:100%;padding:3px 9px;border-radius:5px;font-weight:600;font-size:13px;background:hsl(var(--h) 60% var(--chip-bg));color:hsl(var(--h) 55% var(--chip-fg));overflow-wrap:anywhere}
-.route{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
-.ports{color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
-.time{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hrs{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
-.hrs i{font-style:normal;font-size:12px;font-weight:500;color:var(--muted);margin-right:3px}
-.hrs u{text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
-.bar b{display:block;height:100%;background:var(--bar);border-right:3px solid var(--accent)}
-.freq{font-size:12.5px;color:var(--muted)}
-.tag{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:4px;font-size:11.5px;font-weight:600;background:var(--warn-bg);color:var(--warn)}
+.op{display:inline-block;max-width:100%;padding:2px 7px;border-radius:4px;font-weight:600;font-size:10.5px;background:hsl(var(--h) 60% var(--chip-bg));color:hsl(var(--h) 55% var(--chip-fg));overflow-wrap:anywhere}
+.route{font-weight:600;font-size:11.5px;overflow-wrap:anywhere}
+.ports{color:var(--muted);font-size:10px;margin-top:2px;overflow-wrap:anywhere}
+.time{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hrs{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.hrs i{font-style:normal;font-size:9.5px;font-weight:500;color:var(--muted);margin-right:2px}
+.hrs u{text-decoration:none;font-size:10.5px;font-weight:500;color:var(--muted);margin-left:2px}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--bar);border-right:2px solid var(--accent)}
+.freq{font-size:10px;color:var(--muted)}
+.tag{display:inline-block;margin-right:4px;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:600;background:var(--warn-bg);color:var(--warn)}
 .tag.direct{background:var(--accent-soft);color:var(--accent)}
 .chev{justify-self:end;color:var(--muted);transition:transform .15s}
 .line.open .chev{transform:rotate(90deg)}
-.more{display:none;padding:2px 14px 14px 14px;grid-template-columns:minmax(0,1fr);gap:8px 16px}
+.more{display:none;padding:2px 11px 11px 11px;grid-template-columns:minmax(0,1fr);gap:6px 13px}
 .line.open .more{display:grid}
-.more h4{margin:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.more h4{margin:0;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .more p{margin:0;overflow-wrap:anywhere}
-.ct{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ct{display:flex;flex-wrap:wrap;gap:5px 11px;align-items:center}
 .ct span{user-select:all}
-.tg3{display:grid;grid-template-columns:150px minmax(170px,230px) minmax(170px,230px);gap:10px 16px;align-items:start}
-.tg-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tg3{display:grid;grid-template-columns:122px minmax(138px,186px) minmax(138px,186px);gap:8px 13px;align-items:start}
+.tg-col{display:flex;flex-direction:column;gap:6px;min-width:0}
 .tg-item{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tg-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.tg-h{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .tg-name{min-width:0;overflow-wrap:anywhere}
-.tg-gps{white-space:nowrap;user-select:all;display:flex;align-items:center;gap:4px}
-.copy.copy-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;margin:0 0 0 2px;border:0;border-radius:4px;background:none;color:#888;user-select:none}
+.tg-gps{white-space:nowrap;user-select:all;display:flex;align-items:center;gap:3px}
+.copy.copy-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin:0 0 0 2px;border:0;border-radius:3px;background:none;color:#888;user-select:none}
 .copy.copy-ic:hover,.copy.copy-ic:focus-visible{color:#2f6fd6;background:none}
-.copy{font:inherit;font-size:12px;padding:1px 7px;border-radius:5px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;margin-left:5px}
+.copy{font:inherit;font-size:9.5px;padding:1px 6px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;margin-left:4px}
 .copy:hover{background:var(--accent);color:#fff}
 .op.lk{cursor:pointer}.op.lk:hover{text-decoration:underline}.sched{color:var(--accent);font-weight:600}
 
-.mapwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.mapwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
 #mapbox svg{display:block;width:100%;height:auto}
-.wrap{display:grid;grid-template-columns:700px minmax(0,1fr);gap:10px 18px;align-items:start}
+.wrap{display:grid;grid-template-columns:567px minmax(0,1fr);gap:8px 15px;align-items:start}
 .wrap>.top{grid-column:1/-1}
-.wrap>aside.side{grid-column:1;grid-row:2/span 8;position:sticky;top:8px}
+.wrap>aside.side{grid-column:1;grid-row:2/span 8;position:sticky;top:6px}
 .wrap>*:not(.top):not(aside.side){grid-column:2}
-aside.side .mapwrap{margin-bottom:10px}aside.side .filters{margin-bottom:6px}
-.ord{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}
-.ord-h{display:flex;justify-content:space-between;padding:8px 12px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+aside.side .mapwrap{margin-bottom:8px}aside.side .filters{margin-bottom:5px}
+.ord{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.ord-h{display:flex;justify-content:space-between;padding:6px 10px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-weight:600;font-size:10.5px}
 .ord-h span:last-child{font-weight:400;color:var(--muted)}
-.ord a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 12px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:14px}
+.ord a{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:11.5px}
 .ord-h+a{border-top:0}.ord a:hover{background:var(--accent-soft)}
-.ord a span{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere;text-align:right}
+.ord a span{color:var(--muted);font-size:10px;overflow-wrap:anywhere;text-align:right}
 .legend span:last-child{flex-basis:100%}
-@media (max-width:1150px){.wrap{display:block}.wrap>aside.side{position:static}.wrap>*{margin-bottom:10px}}
+@media (max-width:1150px){.wrap{display:block}.wrap>aside.side{position:static}.wrap>*{margin-bottom:8px}}
 .sea{fill:var(--water)}
 .land{fill:var(--land);stroke:var(--coast);stroke-width:1.2;stroke-linejoin:round}
-.cn{font:600 13px -apple-system,Segoe UI,sans-serif;letter-spacing:.18em;fill:var(--muted);opacity:.55;text-anchor:middle}
+.cn{font:600 10.5px -apple-system,Segoe UI,sans-serif;letter-spacing:.18em;fill:var(--muted);opacity:.55;text-anchor:middle}
 .ln{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;opacity:.9;transition:opacity .15s,stroke-width .15s}
 .ln.ee{stroke:var(--c-ee)}.ln.fi{stroke:var(--c-fi)}.ln.se{stroke:var(--c-se)}.ln.dk{stroke:var(--c-dk)}.ln.bl{stroke:var(--c-bl)}.ln.no{stroke:var(--c-no)}
 .ln:hover,.ln.hi{stroke-width:6;opacity:1}
@@ -93,32 +93,32 @@ aside.side .mapwrap{margin-bottom:10px}aside.side .filters{margin-bottom:6px}
 .ln.fon{stroke-width:5.5;opacity:1}
 .pt{cursor:pointer}
 .pt circle{fill:var(--surface);stroke:var(--fg);stroke-width:2.2}
-.pt text{font:600 13px -apple-system,Segoe UI,sans-serif;fill:var(--fg);paint-order:stroke;stroke:var(--land);stroke-width:3.5px;stroke-linejoin:round}
+.pt text{font:600 10.5px -apple-system,Segoe UI,sans-serif;fill:var(--fg);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
 .pt:hover circle,.pt.on circle{fill:var(--accent);stroke:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);align-items:center}
-.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.selbar{display:flex;align-items:center;gap:8px;min-height:30px}
-.empty{padding:26px;text-align:center;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 13px;padding:6px 10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.selbar{display:flex;align-items:center;gap:6px;min-height:24px}
+.empty{padding:21px;text-align:center;color:var(--muted)}
 .mbtn{display:none}
 /* v3.209: телефон — чипы стран в одну прокручиваемую строку сверху, карта свёрнута (кнопка), «Заказ паромов» сворачивается, линии карточками */
 @media (max-width:760px){
- .wrap{display:flex;flex-direction:column;gap:10px}
- .wrap>aside.side{position:static;display:flex;flex-direction:column;gap:8px;grid-column:auto;width:100%;min-width:0;box-sizing:border-box}
- .top{flex-direction:column;align-items:stretch;gap:8px}
+ .wrap{display:flex;flex-direction:column;gap:8px}
+ .wrap>aside.side{position:static;display:flex;flex-direction:column;gap:6px;grid-column:auto;width:100%;min-width:0;box-sizing:border-box}
+ .top{flex-direction:column;align-items:stretch;gap:6px}
  .search{max-width:none;flex:none;width:100%;box-sizing:border-box}
- .filters{order:-1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3}
- .filters .btn{white-space:nowrap;padding:7px 13px;font-size:14px}
- .mapwrap{max-height:150px;overflow:hidden;position:relative}
+ .filters{order:-1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3}
+ .filters .btn{white-space:nowrap;padding:6px 11px;font-size:11.5px}
+ .mapwrap{max-height:122px;overflow:hidden;position:relative}
  .mapwrap.mopen{max-height:none}
- .mapwrap:not(.mopen)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,var(--surface))}
- .legend span:last-child{display:none}.legend{padding:6px 10px}
- .mbtn{display:block;align-self:flex-start;font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent)}
+ .mapwrap:not(.mopen)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:37px;background:linear-gradient(transparent,var(--surface))}
+ .legend span:last-child{display:none}.legend{padding:5px 8px}
+ .mbtn{display:block;align-self:flex-start;font:inherit;font-size:10.5px;padding:5px 10px;border-radius:5px;border:1px solid var(--accent);background:var(--surface);color:var(--accent)}
  .ord{margin-top:0}.ord-h{cursor:pointer}.ord-h span:first-child::after{content:" ▸"}.ord.open .ord-h span:first-child::after{content:" ▾"}.ord:not(.open) a{display:none}
- .ord a{padding:10px 12px}
- .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"op hrs" "rt rt" "bar bar" "fr fr";gap:6px 10px;padding:12px}
+ .ord a{padding:8px 10px}
+ .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"op hrs" "rt rt" "bar bar" "fr fr";gap:5px 8px;padding:10px}
  .row>span:first-child{grid-area:op}.row .rt{grid-area:rt}.row .time{display:contents}
  .hrs{grid-area:hrs;justify-self:end}.bar{grid-area:bar}.freq{grid-area:fr}.chev{display:none}
- .more{grid-template-columns:minmax(0,1fr)}.tg3{grid-template-columns:minmax(0,1fr)}.copy{padding:5px 10px;font-size:13px}
+ .more{grid-template-columns:minmax(0,1fr)}.tg3{grid-template-columns:minmax(0,1fr)}.copy{padding:4px 8px;font-size:10.5px}
 }
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 </style>
@@ -136,7 +136,7 @@ aside.side .mapwrap{margin-bottom:10px}aside.side .filters{margin-bottom:6px}
   <div class="ord" id="ord" hidden></div>
   </aside>
   <p class="note">Справочно: время и условия сверяйте с оператором. Полоска — длительность рейса от 0 до 43 ч (самый долгий, Росток – Ханко, Transfennica). Клик по линии — условия и ссылка на расписание; клик по названию оператора — сразу расписание.</p>
-  <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div id="list" style="display:flex;flex-direction:column;gap:11px"></div>
   <p class="note"><b>Регистрация (check-in).</b> Тягач с водителем — не позднее 60–90 мин до отхода; несопровождаемые прицепы — за 2–3 ч; ADR — декларация подана и подтверждена минимум за 24 ч до рейса.</p>
 </div>
 
@@ -298,7 +298,7 @@ function terminalsHtml(r) {
     const [name, lat, lng] = TERMINAL_LL[k];
     if (lat == null) return `<div class="tg-item"><span class="tg-name" style="color:var(--muted);font-weight:400" title="Координаты терминала ещё не проверены">${esc(name)}</span><span class="tg-gps" style="color:var(--muted)">нет координат</span></div>`;
     const ll = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-    return `<div class="tg-item"><a class="sched tg-name" href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" title="Открыть в Google Maps">📍 ${esc(name)}</a><span class="tg-gps"><span>${ll}</span><button type="button" class="copy copy-ic" data-t="${ll}" title="Копировать координаты" aria-label="Копировать координаты"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg></button></span></div>`;
+    return `<div class="tg-item"><a class="sched tg-name" href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" title="Открыть в Google Maps">📍 ${esc(name)}</a><span class="tg-gps"><span>${ll}</span><button type="button" class="copy copy-ic" data-t="${ll}" title="Копировать координаты" aria-label="Копировать координаты"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg></button></span></div>`;
   };
   const col = (title, list) => `<div class="tg-col"><span class="tg-h">${title}</span>${list.map(item).join("")}</div>`;
   return `${col("Откуда", ks.slice(0, 1))}${col("Куда", ks.slice(1))}`;

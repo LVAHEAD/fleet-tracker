@@ -42,7 +42,7 @@ class V3223(unittest.TestCase):
         self.assertIn('el.classList.contains("com-ed")', rc)
         self.assertIn("window.innerHeight - H - 8", rc)
         css = rd("static", "style.css")
-        self.assertIn(".com-ed { max-height: calc(100vh - 16px)", css)
+        self.assertIn(".com-ed { max-height: calc(100vh - 13px)", css)
 
 
 if __name__ == "__main__":

@@ -64,10 +64,10 @@ class V3173(unittest.TestCase):
 
     def test_look(self):
         css = read("static", "style.css")
-        self.assertIn(":root { --stop-h: 22px; }", css)
+        self.assertIn(":root { --stop-h: 18px; }", css)
         self.assertIn("border-bottom-color: #cdd7e6;", css)
         self.assertIn("outline: 2px solid #2f6fd6", css)
-        self.assertIn("--stop-h: 28px", read("static", "mobile.css"))
+        self.assertIn("--stop-h: 23px", read("static", "mobile.css"))
 
 
 class V3174(unittest.TestCase):

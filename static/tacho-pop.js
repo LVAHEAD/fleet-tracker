@@ -26,9 +26,9 @@
   };
 
   const IC = {
-    clock: '<svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/></svg>',
-    bed: '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 3v10M2 10.2h12V13M2 10.2V7.3h6.4a3.2 3.2 0 0 1 3.2 2.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    gauge: '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M2.5 11a5.5 5.5 0 1 1 11 0M8 11l2.6-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/></svg>',
+    bed: '<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 3v10M2 10.2h12V13M2 10.2V7.3h6.4a3.2 3.2 0 0 1 3.2 2.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    gauge: '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M2.5 11a5.5 5.5 0 1 1 11 0M8 11l2.6-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
   };
 
   function tile(label, icon, val, sub, frac) {

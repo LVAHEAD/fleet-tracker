@@ -43,7 +43,7 @@ class EtaCalcWiringTest(unittest.TestCase):
 
     def test_tab_under_notebook(self):
         css = read("static/eta-calc.css")
-        self.assertIn("top: calc(50% + 52px)", css)
+        self.assertIn("top: calc(50% + 42px)", css)
         self.assertIn("body.calc-open .nb-tab, body.calc-open .map-tab { right: var(--sidepw", css)   # v3.34
 
 

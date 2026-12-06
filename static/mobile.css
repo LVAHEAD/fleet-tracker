@@ -11,31 +11,32 @@
 .sort-bar button.m-edit-btn { display: none; }
 
 @media (max-width: 767px) {
-  :root { --stop-h: 28px; }   /* v3.173: на телефоне строка точки как раньше (22 px — только для компьютера) */
-  .xn-wrap { margin-top: 4px; }
+  :root { --stop-h: 23px; }   /* v3.173: на телефоне строка точки как раньше (22 px — только для компьютера) */
+  .xn-wrap { margin-top: 3px; }
   html { -webkit-text-size-adjust: 100%; }
-  body { max-width: none; padding: 8px 8px 84px; }
-  .topbar { margin-bottom: 6px; }
-  h1 { font-size: 17px; }
+  body { max-width: none; padding: 6px 6px 68px; }
+  .topbar { margin-bottom: 5px; }
+  h1 { font-size: 14px; }
+:where(#map, #route-map, #locatorMap, .ec-map) h1 { font-size: 17px; }   /* без масштаба — внутри карт */
   .version-tag { display: none; }
 
   /* ---------- вкладки ---------- */
-  .main-tabs { gap: 4px; margin-bottom: 8px; align-items: center; }
+  .main-tabs { gap: 3px; margin-bottom: 6px; align-items: center; }
   .main-tabs-spacer { display: none; }   /* v3.353: на телефоне From → To и Локатор остаются слева, как раньше */
-  .main-tab-btn { padding: 10px 11px; font-size: 15px; white-space: nowrap; }
+  .main-tab-btn { padding: 8px 9px; font-size: 12px; white-space: nowrap; }
   .main-tab-btn.ref-tab, .main-tab-btn[data-tab="gf"], .main-tabs .g-usage, .main-tabs .fuel-btn { display: none; }
   .main-tab-btn.m-only { display: inline-block; }
   .tabs-more-wrap { display: flex; position: relative; margin-left: auto; }
-  .tabs-more-btn { border: 0; background: transparent; font-size: 20px; line-height: 1; padding: 6px 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; }
+  .tabs-more-btn { border: 0; background: transparent; font-size: 16px; line-height: 1; padding: 5px 11px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; }
   .tabs-more-btn.active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
-  .tabs-more-menu { position: absolute; right: 0; top: 100%; z-index: 1100; min-width: 190px; background: #fff; border: 1px solid #ddd; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 6px; display: flex; flex-direction: column; }
+  .tabs-more-menu { position: absolute; right: 0; top: 100%; z-index: 1100; min-width: 154px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 19px rgba(0,0,0,.15); padding: 5px; display: flex; flex-direction: column; }
   .tabs-more-menu[hidden] { display: none; }
-  .tabs-more-menu button, .tabs-more-menu a { border: 0; background: none; text-align: left; padding: 12px 12px; font-size: 15px; color: #1a1a1a; border-radius: 6px; text-decoration: none; }
+  .tabs-more-menu button, .tabs-more-menu a { border: 0; background: none; text-align: left; padding: 10px 10px; font-size: 12px; color: #1a1a1a; border-radius: 5px; text-decoration: none; }
   .tabs-more-menu button.active { background: #eef3fd; font-weight: 600; }
   .tabs-more-menu .wip-ic { display: none; }
 
   /* ---------- Флот: панель сортировки ---------- */
-  .sort-bar { flex-wrap: wrap; gap: 6px; font-size: 13px; margin-bottom: 8px; }
+  .sort-bar { flex-wrap: wrap; gap: 5px; font-size: 10.5px; margin-bottom: 6px; }
   /* v3.43: зоны панели на телефоне не нужны — раскладка как раньше; «+ строка» и ↻ есть в плавающих кнопках */
   .sort-bar .sb-l, .sort-bar .sb-c, .sort-bar .sb-r { display: contents; }
   .sort-bar .bar-add, .sort-bar .bar-refresh { display: none; }
@@ -43,11 +44,11 @@
   .sort-bar .sb-c > span { display: none; }
   .sort-bar > span:first-child { display: none; }
   .sort-bar > span { display: none; }            /* v1.78: подписи "Показать:" / "Сортировка:" — только на десктопе */
-  .sort-bar button[data-flt] { flex: 0 0 auto; padding: 6px 12px; }
-  .sort-bar button { padding: 6px 10px; font-size: 13px; }
+  .sort-bar button[data-flt] { flex: 0 0 auto; padding: 5px 10px; }
+  .sort-bar button { padding: 5px 8px; font-size: 10.5px; }
   .sort-bar button[data-sort="manual"] { display: none; }
-  .sort-bar button[data-sort] { flex: 1; white-space: nowrap; padding: 6px 6px; }
-  .sort-bar .auto-lbl { order: 5; flex: 1 1 auto; font-size: 12px; color: #888; }
+  .sort-bar button[data-sort] { flex: 1; white-space: nowrap; padding: 5px 5px; }
+  .sort-bar .auto-lbl { order: 5; flex: 1 1 auto; font-size: 9.5px; color: #888; }
   .sort-bar button.m-edit-btn, .m-edit-btn { display: inline-block; order: 6; margin-left: auto; flex: 0 0 auto !important; }
   .m-edit-btn.on { background: #fff4c2; border-color: #e0b000; }
 
@@ -64,15 +65,15 @@
       "deliv  dist"
       "eta    eta"
       "note   note";
-    column-gap: 10px;
-    background: #fff; border: 1px solid #e3e3e3; border-radius: 12px;
-    margin: 0 0 10px; padding: 8px 10px 6px;
+    column-gap: 8px;
+    background: #fff; border: 1px solid #e3e3e3; border-radius: 10px;
+    margin: 0 0 8px; padding: 6px 8px 5px;
     box-shadow: 0 1px 2px rgba(0,0,0,.04);
   }
   #fleet-tbody tr:hover { background: #fff; }
-  #fleet-tbody tr.lo-row-L { border-left: 4px solid #4A90D9; }
-  #fleet-tbody tr.lo-row-O { border-left: 4px solid #E0B000; }
-  #fleet-tbody tr > td { display: block; border: 0; padding: 3px 0; min-width: 0; background: transparent !important; }
+  #fleet-tbody tr.lo-row-L { border-left: 3px solid #4A90D9; }
+  #fleet-tbody tr.lo-row-O { border-left: 3px solid #E0B000; }
+  #fleet-tbody tr > td { display: block; border: 0; padding: 2px 0; min-width: 0; background: transparent !important; }
   #fleet-tbody tr > td:nth-child(1) { grid-area: unit; display: flex; align-items: center; box-shadow: none !important; }
   #fleet-tbody tr > td:nth-child(3) { grid-area: status; }
   #fleet-tbody tr > td:nth-child(4) { grid-area: target; }
@@ -81,36 +82,36 @@
   #fleet-tbody tr > td:nth-child(7) { grid-area: eta; }
   #fleet-tbody tr > td:nth-child(8) { grid-area: note; }
   #fleet-tbody tr > td.cl-cell, #fleet-tbody tr > td.ref-cell, #fleet-tbody tr > td.chain-cell { display: none; }   /* v3.35: на телефоне не показываем */
-  #fleet-tbody tr > td.row-actions { grid-area: acts; display: flex; align-items: center; gap: 4px; }
+  #fleet-tbody tr > td.row-actions { grid-area: acts; display: flex; align-items: center; gap: 3px; }
 
   /* подписи полей */
   #fleet-tbody td.delivery-td::before,
   #fleet-tbody td.dist-cell::before,
-  #fleet-tbody td.eta-cell::before { display: block; font-size: 11px; color: #999; font-weight: 400; margin-bottom: 1px; }
+  #fleet-tbody td.eta-cell::before { display: block; font-size: 9px; color: #999; font-weight: 400; margin-bottom: 1px; }
   #fleet-tbody td.delivery-td::before { content: "Delivery"; }
   #fleet-tbody td.dist-cell::before { content: "Осталось"; }
   #fleet-tbody td.eta-cell::before { content: "ETA"; }
 
   /* статус — плашкой */
-  #fleet-tbody td.status-cell { border-radius: 8px; padding: 5px 8px; font-size: 13px; }
+  #fleet-tbody td.status-cell { border-radius: 6px; padding: 4px 6px; font-size: 10.5px; }
   #fleet-tbody td.status-cell.status-driving { background: #e9f7ee !important; }
   #fleet-tbody td.status-cell.status-standing { background: #fdecec !important; }
   #fleet-tbody td.status-cell .status-line2 { white-space: normal; }
 
   /* ETA — крупно */
-  #fleet-tbody td.eta-cell { font-size: 16px; font-weight: 600; border-top: 1px solid #f0f0f0; margin-top: 4px; padding-top: 6px; }
-  #fleet-tbody td.eta-cell.eta-late { box-shadow: none; background: #fdf1ef !important; border-radius: 8px; padding: 6px 8px; }
-  #fleet-tbody td.dist-cell { font-size: 15px; font-weight: 600; }
-  #fleet-tbody .sl { white-space: normal; height: auto; min-height: 24px; }
+  #fleet-tbody td.eta-cell { font-size: 13px; font-weight: 600; border-top: 1px solid #f0f0f0; margin-top: 3px; padding-top: 5px; }
+  #fleet-tbody td.eta-cell.eta-late { box-shadow: none; background: #fdf1ef !important; border-radius: 6px; padding: 5px 6px; }
+  #fleet-tbody td.dist-cell { font-size: 12px; font-weight: 600; }
+  #fleet-tbody .sl { white-space: normal; height: auto; min-height: 19px; }
   #fleet-tbody .dist-cell .sl { justify-content: flex-end; }
 
   /* поля ввода */
-  #fleet-tbody td input { min-width: 0; font-size: 15px; padding: 7px 8px; }
-  #fleet-tbody .unit-input { font-size: 17px; font-weight: 700; }
-  #fleet-tbody .target-wrap { gap: 6px; }
+  #fleet-tbody td input { min-width: 0; font-size: 12px; padding: 6px 6px; }
+  #fleet-tbody .unit-input { font-size: 14px; font-weight: 700; }
+  #fleet-tbody .target-wrap { gap: 5px; }
   #fleet-tbody .drag-h { display: none; }
-  #fleet-tbody .row-actions button, #fleet-tbody .more-btn { padding: 6px 12px; font-size: 16px; margin: 0; }
-  #fleet-tbody .row-menu button { padding: 12px 14px; font-size: 15px; }
+  #fleet-tbody .row-actions button, #fleet-tbody .more-btn { padding: 5px 10px; font-size: 13px; margin: 0; }
+  #fleet-tbody .row-menu button { padding: 10px 11px; font-size: 12px; }
 
   /* режим "просмотр": поля как текст, тап по карточке — карта */
   body.m-view #fleet-tbody td input {
@@ -127,14 +128,14 @@
 
   /* ---------- плавающие кнопки ---------- */
   .m-fab {
-    display: grid; place-items: center; position: fixed; z-index: 950; bottom: 18px;
-    width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 0;
-    font-size: 24px; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    display: grid; place-items: center; position: fixed; z-index: 950; bottom: 15px;
+    width: 45px; height: 45px; border-radius: 50%; border: 0; padding: 0;
+    font-size: 19.5px; line-height: 1; box-shadow: 0 3px 11px rgba(0,0,0,.25);
   }
   .m-fab[hidden] { display: none; }
-  #m-fab-refresh { right: 16px; background: #1D9E75; color: #fff; }
-  #m-fab-map { right: 84px; background: #fff; color: #1a1a1a; }
-  #m-fab-add { right: 152px; background: #fff; color: #1a1a1a; }
+  #m-fab-refresh { right: 13px; background: #1D9E75; color: #fff; }
+  #m-fab-map { right: 68px; background: #fff; color: #1a1a1a; }
+  #m-fab-add { right: 123px; background: #fff; color: #1a1a1a; }
   .m-fab.busy { animation: m-spin 1s linear infinite; }
   @keyframes m-spin { to { transform: rotate(360deg); } }
 
@@ -145,34 +146,34 @@
   body.m-map-open #map { visibility: visible; z-index: 1200; }
   body.m-map-open { overflow: hidden; }
   body.m-map-open .m-fab { display: none; }
-  .m-map-close { display: none !important; position: fixed; z-index: 1300; top: 12px; left: 12px; padding: 10px 16px; border-radius: 22px; background: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.25); border: 0; }
+  .m-map-close { display: none !important; position: fixed; z-index: 1300; top: 10px; left: 10px; padding: 8px 13px; border-radius: 18px; background: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.25); border: 0; }
   body.m-map-open .m-map-close { display: block !important; }
 
   /* ---------- From → To ---------- */
-  .route-form { flex-direction: column; align-items: stretch; gap: 8px; }
+  .route-form { flex-direction: column; align-items: stretch; gap: 6px; }
   .route-group { width: 100%; }
-  .route-group-title { margin-left: 32px; }
-  .route-form input { width: 100%; font-size: 15px; padding: 10px; }
+  .route-group-title { margin-left: 26px; }
+  .route-form input { width: 100%; font-size: 12px; padding: 8px; }
   .route-field { width: 100%; }
   .route-arrow { display: none; }
-  .route-buttons { flex-direction: row; margin-top: 4px; }
-  .route-buttons button { flex: 1; padding: 12px; font-size: 15px; }
-  .route-note { font-size: 12px; }
-  .route-legs { font-size: 13px; }
-  .route-legs td { padding-right: 8px; }
+  .route-buttons { flex-direction: row; margin-top: 3px; }
+  .route-buttons button { flex: 1; padding: 10px; font-size: 12px; }
+  .route-note { font-size: 9.5px; }
+  .route-legs { font-size: 10.5px; }
+  .route-legs td { padding-right: 6px; }
   #route-result, .route-freights { overflow-x: auto; }
   #route-map { height: 360px; }
 
   /* ---------- Карты стран / Локатор ---------- */
-  .pc-top { flex-direction: column; align-items: stretch; gap: 8px; }
+  .pc-top { flex-direction: column; align-items: stretch; gap: 6px; }
   .pc-tabs { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .locator-bar { margin-left: 0; width: 100%; order: 0; }   /* телефон: страны сверху, локатор под ними — как раньше */
-  #locatorInput { flex: 1; width: auto; height: 42px; font-size: 15px; }
-  .locator-btn { height: 42px; }
+  #locatorInput { flex: 1; width: auto; height: 34px; font-size: 12px; }
+  .locator-btn { height: 34px; }
   .locator-map { height: calc(100vh - 230px); min-height: 360px; }
-  .pc-viewer { padding: 4px; }
-  .pc-toolbar { flex-wrap: wrap; gap: 6px; }
+  .pc-viewer { padding: 3px; }
+  .pc-toolbar { flex-wrap: wrap; gap: 5px; }
 
   /* всплывающие окна не шире экрана */
-  .trl-ed, .com-ed { max-width: calc(100vw - 16px); }
+  .trl-ed, .com-ed { max-width: calc(100vw - 13px); }
 }

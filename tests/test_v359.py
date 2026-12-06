@@ -19,7 +19,7 @@ class RestDaysDragTest(unittest.TestCase):
     def test_day_row_is_not_clipped(self):
         css = read("static/eta-calc.css")
         self.assertIn(".ec-day .ec-hdl", css)
-        self.assertNotIn("border-radius: 3px; overflow: hidden", css)
+        self.assertNotRegex(css, r"\.ec-day \{[^}]*overflow: hidden")   # v3.437: проверка именно строки дня
 
 
 if __name__ == "__main__":

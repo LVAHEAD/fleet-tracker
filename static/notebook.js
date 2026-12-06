@@ -522,7 +522,7 @@ const Notebook = (() => {
         document.querySelectorAll(".nb-ask").forEach((x) => x.remove());
         const pop = document.createElement("div");
         pop.className = "trl-ed swap-pop nb-ask";
-        pop.style.width = "250px";
+        pop.style.width = "203px";
         pop.innerHTML = `<div class="trl-ed-t">${title}</div><div class="trl-ed-b"><button class="trl-ed-cancel">Отмена</button><button class="trl-ed-ok">${okText}</button></div>`;
         document.body.appendChild(pop);
         const r = anchor.getBoundingClientRect();

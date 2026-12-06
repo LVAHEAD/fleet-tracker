@@ -519,7 +519,7 @@
     const r = inp.getBoundingClientRect();
     box.style.left = (r.left + window.scrollX) + "px";
     box.style.top = (r.bottom + window.scrollY + 4) + "px";
-    box.style.minWidth = Math.max(r.width, 260) + "px";
+    box.style.minWidth = Math.max(r.width, 211) + "px";
     document.body.appendChild(box);
     gpsPickEl = box;
   }

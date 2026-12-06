@@ -31,7 +31,7 @@ class UiCssTest(unittest.TestCase):
     def test_css_rules(self):
         css = _read("static/style.css")
         self.assertIn("body.sort-manual #fleet-tbody td:first-child .disp-lbl", css)
-        self.assertIn("width: 22px; height: 22px", css)
+        self.assertIn("width: 18px; height: 18px", css)
         self.assertIn("#2f6fd6", css)
 
 
