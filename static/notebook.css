@@ -8,7 +8,7 @@
   font-size: 13px; line-height: 1; cursor: pointer; opacity: .85;
   transition: right .25s ease, opacity .15s;
 }
-.nb-tab:hover { opacity: 1; background: #f4f4f4; }
+.nb-tab:hover { opacity: 1; background: #f0f0f0; }
 .nb-tab.open { right: var(--sidepw, var(--sidew, 405px)); opacity: 1; }   /* v3.26: по ширине панели; v3.31: общая ширина 500 */
 
 .nb-panel {
@@ -32,10 +32,10 @@ body.nb-resizing { transition: none; }
 .nb-form { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #e0e0e0; background: #fff; }
 .nb-cats { display: flex; flex-wrap: wrap; gap: 4px; }
 .nb-cats button { padding: 2px 8px; border-radius: 10px; font-size: 9.5px; color: #666; }
-.nb-cats button.on[data-cat="Bug"] { background: #fbe3e0; border-color: #e0a59d; color: #a2342a; }
+.nb-cats button.on[data-cat="Bug"] { background: #fbe3e0; border-color: #e0a59d; color: #a12622; }
 .nb-cats button.on[data-cat="Feature"] { background: #e3eefb; border-color: #9dbbe0; color: #2a5a9e; }
 .nb-cats button.on[data-cat="Design"] { background: #efe3fb; border-color: #c2a0e0; color: #6a3a9e; }
-.nb-cats button.on[data-cat="Rule"] { background: #e2f3ea; border-color: #94c9ab; color: #1f7a4d; }
+.nb-cats button.on[data-cat="Rule"] { background: #e2f3ea; border-color: #94c9ab; color: #2d6b3c; }
 .nb-cats button.on[data-cat="Data"] { background: #fbefd9; border-color: #e0bf86; color: #a8650b; }
 .nb-cats button.on[data-cat="Discuss"] { background: #ececec; border-color: #bbb; color: #444; }
 .nb-form input[type="text"], .nb-form textarea {
@@ -61,7 +61,7 @@ body.nb-resizing { transition: none; }
 .nb-empty { padding: 16px; text-align: center; color: #767676; }
 .nb-empty.err { color: #c0392b; }
 
-.nb-item { display: flex; gap: 6px; padding: 5px; margin-bottom: 3px; border: 1px solid #e6e6e6; border-radius: 5px;
+.nb-item { display: flex; gap: 6px; padding: 5px; margin-bottom: 3px; border: 1px solid #e0e0e0; border-radius: 5px;
   background: #fff; cursor: pointer; }
 .nb-item:hover { border-color: #bbb; }
 .nb-thumb { width: 44px; height: 32px; flex: none; object-fit: cover; border-radius: 3px; background: #f0f0f0; }
@@ -70,10 +70,10 @@ body.nb-resizing { transition: none; }
 .nb-item-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb-item-meta { margin-top: 2px; color: #767676; font-size: 9px; }
 .nb-cat { display: inline-block; padding: 0 5px; border-radius: 6px; font-size: 9px; margin-right: 3px; }
-.nb-cat-Bug { background: #fbe3e0; color: #a2342a; }
+.nb-cat-Bug { background: #fbe3e0; color: #a12622; }
 .nb-cat-Feature { background: #e3eefb; color: #2a5a9e; }
 .nb-cat-Design { background: #efe3fb; color: #6a3a9e; }
-.nb-cat-Rule { background: #e2f3ea; color: #1f7a4d; }
+.nb-cat-Rule { background: #e2f3ea; color: #2d6b3c; }
 .nb-cat-Data { background: #fbefd9; color: #a8650b; }
 .nb-cat-Discuss { background: #ececec; color: #444; }
 
@@ -100,7 +100,7 @@ body.nb-resizing { transition: none; }
 .nb-claude { padding: 2px 6px; font-size: 9.5px; }
 .nb-st { display: inline-block; padding: 0 5px; border-radius: 6px; font-size: 9px; margin-right: 3px; border: 1px solid #ddd; color: #666; }
 .nb-st-work { border-color: #9dbbe0; color: #2a5a9e; }
-.nb-st-done { border-color: #94c9ab; color: #1f7a4d; }
+.nb-st-done { border-color: #94c9ab; color: #2d6b3c; }
 .nb-st-later { border-color: #ccc; color: #767676; }
 .nb-prio { display: inline-block; font-size: 9px; margin-right: 3px; color: #555; font-variant-numeric: tabular-nums; }
 .nb-prio.hot { color: #c0392b; font-weight: 600; }
@@ -171,7 +171,7 @@ body.nb-resizing { transition: none; }
 .nb-v-cats button:disabled, .nb-sts button:disabled { cursor: default; opacity: .75; }
 .nb-sts button.on[data-st="new"] { background: #fff6d6; border-color: #e0c56a; color: #8a6200; }
 .nb-sts button.on[data-st="work"] { background: #e3eefb; border-color: #9dbbe0; color: #2a5a9e; }
-.nb-sts button.on[data-st="done"] { background: #e2f3ea; border-color: #94c9ab; color: #1f7a4d; }
+.nb-sts button.on[data-st="done"] { background: #e2f3ea; border-color: #94c9ab; color: #2d6b3c; }
 .nb-sts button.on[data-st="later"] { background: #f0f0f0; border-color: #ccc; color: #777; }
 .nb-sts button.on[data-st="rejected"] { background: #f3e6e6; border-color: #d4a8a8; color: #8a3a3a; }
 .nb-st-rejected { border-color: #d4a8a8; color: #8a3a3a; }

@@ -210,11 +210,11 @@ td input::placeholder { color: #9aa5b5; }
 .route-to-calc { margin-left: 10px; font-size: 9.5px; padding: 2px 8px; vertical-align: 1px; }
 @media (max-width: 767px) { .route-to-calc { display: none; } }
 /* v3.32: коридор ИТ ↔ Бенелюкс — плашка в строке Флота, меню выбора, кнопки во From → To */
-.cor-b { display: inline-block; margin-left: 3px; padding: 0 4px; height: 15px; line-height: 13px; font-size: 8px;
+.cor-b { display: inline-block; margin-left: 3px; padding: 0 4px; height: 15px; line-height: 13px; font-size: 9px;
   border: 1px solid #c9c9c9; border-radius: 7px; background: #f6f6f6; color: #555; cursor: pointer; white-space: nowrap; vertical-align: 1px; }
 .cor-b:hover { background: #eef3fd; border-color: #2f6fd6; color: #2f6fd6; }
 .cor-b.cor-man { border-color: #2f6fd6; color: #2f6fd6; background: #eef3fd; font-weight: 600; }
-.cor-b.cor-warn { color: #b42318; border-color: #e0a39c; background: #fdecea; }   /* v3.84: маршрут заходит в Швейцарию */
+.cor-b.cor-warn { color: #a12622; border-color: #e0a39c; background: #fdecea; }   /* v3.84: маршрут заходит в Швейцарию */
 .cor-pop { position: absolute; z-index: 1600; width: 235px; background: #fff; border: 1px solid #ccc; border-radius: 6px;
   box-shadow: 0 5px 16px rgba(0,0,0,.15); padding: 5px; font-size: 9.5px; }
 .cor-h { font-weight: 600; padding: 3px 5px 5px; color: #333; }
@@ -224,7 +224,7 @@ td input::placeholder { color: #9aa5b5; }
 .cor-o.on { background: #eef3fd; font-weight: 600; }
 .cor-k { color: #555; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cor-k i { font-style: normal; color: #c0392b; }
-.cor-t { grid-column: 1 / -1; color: #a2342a; font-size: 9px; font-weight: 400; }
+.cor-t { grid-column: 1 / -1; color: #a12622; font-size: 9px; font-weight: 400; }
 .cor-f { color: #767676; font-size: 9px; padding: 5px 5px 2px; border-top: 1px solid #eee; margin-top: 3px; }
 .route-cor { margin: 5px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; font-size: 10.5px; }
 .rt-cor-seg { display: inline-flex; border: 1px solid #2f6fd6; border-radius: 5px; overflow: hidden; }
@@ -473,7 +473,7 @@ td input::placeholder { color: #9aa5b5; }
 .cc-badge.cc-pt-flag::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--f); opacity: .04; z-index: -1; transition: opacity .15s; }
 .cc-badge.cc-pt-flag:hover::before { opacity: .10; }
 .cc-badge.cc-flag { color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .7); border-color: transparent; box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, .4); }   /* v3.167: плашка страны — цвета флага; v3.168: белая вуаль — приглушить */
-.status-cell .cc-badge { margin-right: 3px; height: 15px; min-width: 16px; padding: 0 2px; font-size: 7.5px; }   /* v3.173: плашка страны машины −30 % (коды в Таргете не трогаем) */
+.status-cell .cc-badge { margin-right: 3px; height: 15px; min-width: 16px; padding: 0 2px; font-size: 9px; }   /* v3.173: плашка страны машины −30 % (коды в Таргете не трогаем) */
 .frt-contract { background: #EEE; color: #555; border-radius: 2px; padding: 0 3px; }
 .frt-row-contract td { color: #888; }
 
@@ -525,7 +525,7 @@ a.bans-country { text-decoration: none; color: #1a1a1a; display: inline-grid; pl
 .ban-part { background: #FDECEC; color: #a33; }
 .ban-ours { border-color: #1a1a1a; }
 .bans-legend { font-size: 9px; color: #888; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.bans-legend .ban-chip { font-size: 8px; padding: 1px 4px; }
+.bans-legend .ban-chip { font-size: 9px; padding: 1px 4px; }
 .bans-err { color: #c0392b; font-size: 9.5px; padding: 5px 10px; }
 
 /* ---------- v1.37: ↻ в заголовке, предупреждение геокодера ---------- */
@@ -603,7 +603,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 .ti-sub { color: #767676; font-size: 9.5px; }
 .ti-tag { display: inline-block; font-size: 9px; padding: 0 4px; border-radius: 3px; background: #eee; color: #555; margin-right: 2px; }
 .ti-full { background: #e3f5e1; color: #2d7a2d; }
-.ti-red { background: #fde8e8; color: #b33; }
+.ti-red { background: #fde8e8; color: #c0392b; }
 .ti-note { font-size: 9px; color: #777; margin: 2px 0 6px; }
 .ti-cards { font-size: 9.5px; color: #666; display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 5px 0; }
 .ti-cards span { white-space: nowrap; }
@@ -612,7 +612,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 .ti-hist-d > summary::-webkit-details-marker { display: none; }
 .ti-hist-d > summary:hover, .ti-hist-d[open] > summary { background: #2f6fd6; color: #fff; }
 .ti-hist-d > .ti-hist { margin-top: 5px; }
-.ti-err { color: #b33; font-size: 10.5px; margin: 3px 0; }
+.ti-err { color: #c0392b; font-size: 10.5px; margin: 3px 0; }
 .ti-loading { color: #888; padding: 10px; }
 @media (max-width: 600px) { .ti-grid { grid-template-columns: repeat(2, 1fr); } }
 
@@ -675,7 +675,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 .route-bans[hidden] { display: none; }
 
 /* ---------- v1.46: недельный лимит вождения ---------- */
-.wk-mark { display: inline-block; margin: 0 0 0 3px; padding: 0 3px; border-radius: 2px; background: #c0392b; color: #fff; font-size: 8px; font-weight: 700; line-height: 12px; cursor: help; }
+.wk-mark { display: inline-block; margin: 0 0 0 3px; padding: 0 3px; border-radius: 2px; background: #c0392b; color: #fff; font-size: 9px; font-weight: 700; line-height: 12px; cursor: help; }
 
 /* ---------- v1.48: NoBan — кнопка в начале ETA ---------- */
 .eta-nb {
@@ -687,7 +687,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 .eta-nb.nb-ban { border-color: #e39a90; background: #fdecea; }
 .eta-nb.nb-near { border-color: #f2d48a; background: #fff6dc; color: #9a6a00; }   /* v3.12: впритык */
 .eta-nb.nb-force { border-color: #d9534f; background: #f8d7d4; }   /* v3.13: запрет вручную */
-.eta-nb.nb-on { border-color: #9fcdaa; background: #e3f1e6; color: #2d6b3c; font-size: 8px; font-weight: 700; }
+.eta-nb.nb-on { border-color: #9fcdaa; background: #e3f1e6; color: #2d6b3c; font-size: 9px; font-weight: 700; }
 .eta-nb:hover { filter: brightness(0.96); }
 #fleet-tbody tr:not(.lo-row-L):not(.lo-row-O):hover td.status-cell { background: #E3E7EF; }
 #fleet-tbody tr:not(.lo-row-L):not(.lo-row-O).row-work .status-cell { background: #E3E7EF; }
@@ -700,7 +700,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 }
 .g-usage.gu-ok { background: #e8f5ea; border-color: #b9dcc0; color: #2d6b3c; }
 .g-usage.gu-warn { background: #fff4d6; border-color: #ebd37a; color: #7a5c00; }
-.g-usage.gu-bad { background: #fdecea; border-color: #f0b8b0; color: #b33; }
+.g-usage.gu-bad { background: #fdecea; border-color: #f0b8b0; color: #c0392b; }
 .g-usage.gu-err { color: #aaa; }
 
 /* ---------- v3.136: кнопка ⛽ АЗС ↔ Mapon и её карточка ---------- */
@@ -812,19 +812,19 @@ body.sort-manual .manual-only { display: block; }
 @media (prefers-reduced-motion: reduce) { #fleet-tbody tr.row-blink-rf:not(.row-blink) td { animation: none; background: #dfe9fa !important; } }
 /* v3.130: чужие строки — без мигания; классы мигания остаются, поэтому значок алерта в ячейке машины виден */
 #fleet-tbody tr.row-quiet td { animation: none !important; }
-.tf-pill { margin-left: 3px; padding: 0 4px; border-radius: 6px; background: #fde2e1; color: #b42318; font-size: 9px; font-weight: 600; white-space: nowrap; }
+.tf-pill { margin-left: 3px; padding: 0 4px; border-radius: 6px; background: #fde2e1; color: #a12622; font-size: 9px; font-weight: 600; white-space: nowrap; }
 .ot-pill { border-radius: 6px; background: #e3f1e6; color: #2d6b3c; font-weight: 600; white-space: nowrap; }
 .delivery-input.del-suspect { background: #fff8dc; border-color: #e8d79a; }
-.ot-pill { font-size: 8.5px; padding: 0 3px; margin-left: 4px; }
+.ot-pill { font-size: 9px; padding: 0 3px; margin-left: 4px; }
 
 /* ---------- v1.60: режим "руками" — номер трака не обрезается ручкой ⠿ ---------- */
 
 /* ---------- v1.61: разделы в разработке, заголовок ETA ---------- */
-.wip-ic { display: inline-block; width: 11px; height: 11px; margin-right: 4px; color: #8a8a8a; vertical-align: -2px; }
+.wip-ic { display: inline-block; width: 11px; height: 11px; margin-right: 4px; color: #888; vertical-align: -2px; }
 .wip-ic svg, .wip-cone svg { width: 100%; height: 100%; display: block; }
 .wip-banner {
   display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 11px;
-  border: 1px dashed #bdbdbd; border-radius: 6px; background: #f4f4f4; color: #555; font-size: 11.5px; font-weight: 600;
+  border: 1px dashed #bdbdbd; border-radius: 6px; background: #f0f0f0; color: #555; font-size: 11.5px; font-weight: 600;
 }
 .wip-cone { width: 18px; height: 18px; color: #777; flex: 0 0 auto; }
 #fleet-table th.th-eta { padding-left: 32px; text-align: left; }
@@ -913,11 +913,11 @@ body { max-width: 77vw; }
 
 /* ---------- v1.67: свёрнутые точки — 2 строки, "+N" вместо сводки ---------- */
 .fold-more { height: 18px; border: 1px solid #b9cdf2; border-radius: 3px;
-  background: #e8f0fd; color: #2f6fd6; font-size: 8px; font-weight: 700; line-height: 1; cursor: pointer; }
+  background: #e8f0fd; color: #2f6fd6; font-size: 9px; font-weight: 700; line-height: 1; cursor: pointer; }
 .fold-more:hover { border-color: #2f6fd6; }
 
 /* ---------- v1.70: прицепы — метка "П", рефка, сцепка, плашка на карте ---------- */
-.trl-tag { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 2px; background: #ece4f7; color: #5b2e9a; font-size: 8.5px; font-weight: 700; line-height: 13px; }
+.trl-tag { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 2px; background: #ece4f7; color: #5b2e9a; font-size: 9px; font-weight: 700; line-height: 13px; }
 .status-cell .status-line2 { display: flex; align-items: center; gap: 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
 .rf-pill { padding: 0 4px; border-radius: 6px; font-size: 9px; font-weight: 600; white-space: nowrap; cursor: default; }
 .rf-on { background: #e3f0fb; color: #1f5a99; }
@@ -985,7 +985,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .tgt-mode-btn { margin: 10px 0 0 10px; height: 40px; padding: 0 12px; border: 0; border-radius: 2px; background: #fff;
   box-shadow: rgba(0,0,0,.3) 0 1px 4px -1px; font: 500 14px Roboto, Arial, sans-serif; color: #222; cursor: pointer; }
 .tgt-mode-btn:hover { background: #ebebeb; }
-.tgt-mode-btn.tgt-mode-dim { color: #b3261e; }
+.tgt-mode-btn.tgt-mode-dim { color: #a12622; }
 
 /* ---------- v1.76: From → To — "Похожие рейсы" в раскрывашке; бледные номера точек в таблице ---------- */
 .frt-toggle { cursor: pointer; user-select: none; }
@@ -1011,7 +1011,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 
 /* ---------- v3.114: фильтр по клиентам (static/client-filter.js) ---------- */
 #fleet-table thead th.th-client { cursor: pointer; user-select: none; }
-#fleet-table thead th.th-client::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 7.5px; line-height: 11px; text-align: center; }
+#fleet-table thead th.th-client::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 9px; line-height: 11px; text-align: center; }
 #fleet-table thead th.th-client.client-on { background: #2f6fd6; color: #fff; }
 #fleet-table thead th.th-client.client-on::after { background: #fff; color: #2f6fd6; }
 /* v3.228: «B G K» в шапке «Статус» (только VL) — «Синий Кальк», склеенные кнопки, мультивыбор */
@@ -1023,7 +1023,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .cl-letters button:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 2px; }
 /* v3.204: фильтр по машинам (static/unit-filter.js) — заголовок как у «Клиент», окно — то же .client-flt-pop */
 #fleet-table thead th.th-unit { cursor: pointer; user-select: none; }
-#fleet-table thead th.th-unit::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 8px; line-height: 11px; text-align: center; }
+#fleet-table thead th.th-unit::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 9px; line-height: 11px; text-align: center; }
 #fleet-table thead th.th-unit.unit-on { background: #2f6fd6; color: #fff; }
 #fleet-table thead th.th-unit.unit-on::after { background: #fff; color: #2f6fd6; }
 .client-flt-pop { position: fixed; z-index: 1200; width: 211px; background: #fff; border: 1px solid #d5d8dd; border-radius: 5px;
@@ -1074,7 +1074,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .pt-here { background: #dff3e3 !important; border-radius: 3px; box-shadow: 0 0 0 2px #dff3e3; }
 .target-wrap.pt-here input, .xn-wrap.pt-here input, .note-wrap.pt-here input { background: #f3fbf4; }
 input.pt-here { background: #f3fbf4 !important; box-shadow: 0 0 0 2px #dff3e3; }
-.ot-pill .pn-chip { min-width: 12px; height: 12px; line-height: 12px; font-size: 8px; margin-left: 2px; }
+.ot-pill .pn-chip { min-width: 12px; height: 12px; line-height: 12px; font-size: 9px; margin-left: 2px; }
 
 /* ---------- v1.82: ноутбук (1500–1799 px, интерфейс 90%) — Таргету больше места ---------- */
 @media (min-width: 1500px) and (max-width: 1799px) {
@@ -1152,7 +1152,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 .cor-sp { position: relative; height: 15px; }
 .cor-sp .cor-strip { top: 0; }
 .cor-g { margin-top: 18px !important; position: relative; }
-.cor-strip .cor-b { pointer-events: auto; margin: 0; height: 11px; line-height: 10px; font-size: 8px; padding: 0 6px; }
+.cor-strip .cor-b { pointer-events: auto; margin: 0; height: 11px; line-height: 10px; font-size: 9px; padding: 0 6px; }
 /* v3.43: панель Флота в три зоны — слева «+ строка» ↻ автообновление, по центру фильтры и сортировка, справа корзина / завершённые */
 .sort-bar { flex-wrap: wrap; row-gap: 3px; }
 .sort-bar .sb-l, .sort-bar .sb-r { flex: 1 1 0; display: flex; align-items: center; gap: 3px; min-width: max-content; }
@@ -1188,7 +1188,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 /* v3.11: «✓N · +M» — свёрнутые точки; жёлтый уголок — у спрятанных точек есть комментарии */
 .fold-more { flex: 0 0 18px; width: 18px; padding: 0; white-space: nowrap; position: relative; overflow: hidden; }
 /* v3.22: поля таргета одной ширины — у всех элементов строки постоянная ширина, пустые слоты держат место */
-.fold-more .fm2 { display: block; font-size: 6.5px; line-height: 7px; letter-spacing: -.2px; }
+.fold-more .fm2 { display: block; font-size: 9px; line-height: 7px; letter-spacing: -.2px; }
 .target-wrap .cc-badge { flex: 0 0 36px; width: 36px; min-width: 0; padding: 0 2px; overflow: hidden; white-space: nowrap; }
 .target-wrap .cc-badge[hidden] { display: inline-grid; visibility: hidden; }
 .stop-x-sp { flex: 0 0 15px; }
@@ -1201,7 +1201,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 #fleet-tbody .crew-b:hover { border-color: #ccc; }
 #fleet-tbody .crew-b.crew-man { border-color: #9aa5b1; border-style: dashed; }
 #fleet-tbody .crew-b.crew-warn { background: #fff3c4; color: #8a6200; font-weight: 600; }
-#fleet-tbody .crew-b.crew-red { background: #fde2e1; color: #b42318; font-weight: 600; }
+#fleet-tbody .crew-b.crew-red { background: #fde2e1; color: #a12622; font-weight: 600; }
 #fleet-tbody .crew-b.crew-nocard { opacity: .45; }   /* v3.29: Mapon не видит карт — по истории недели */
 
 /* v3.15: пустой фильтр «мои», нет в листе «Диспетчеры» */
@@ -1235,19 +1235,19 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 #fleet-tbody .disp-row > .blink-ico { flex: none; }
 #fleet-tbody .disp-row .disp-lbl, #fleet-tbody .disp-row .disp-sel { margin-top: 0; min-width: 0; }
 #fleet-tbody .disp-row .chg-badge { margin: 0; flex: none; }
-#fleet-tbody .chg-badge { display: inline-block; margin: 2px 0 0 3px; padding: 0 4px; font-size: 8.5px; line-height: 13px;
-  border: 1px solid #e04b3c; border-radius: 6px; background: #fff1ef; color: #b42318; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#fleet-tbody .chg-badge { display: inline-block; margin: 2px 0 0 3px; padding: 0 4px; font-size: 9px; line-height: 13px;
+  border: 1px solid #e04b3c; border-radius: 6px; background: #fff1ef; color: #a12622; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .bar-refresh.busy { color: #2f6fd6; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- v3.22: «✓ Завершён» трипа ---------- */
 .cmpl-btn { display: block; margin-top: 2px; padding: 1px 5px; border: 1px solid #94c9ab; border-radius: 8px;
-  background: #e2f3ea; color: #1f7a4d; font-size: 9px; line-height: 13px; white-space: nowrap; cursor: pointer; }
-.cmpl-btn:hover { background: #cfeadb; border-color: #1f7a4d; }
+  background: #e2f3ea; color: #2d6b3c; font-size: 9px; line-height: 13px; white-space: nowrap; cursor: pointer; }
+.cmpl-btn:hover { background: #cfeadb; border-color: #2d6b3c; }
 .cmpl-btn[hidden], .row-menu button[hidden] { display: none !important; }
 #fleet-tbody tr.row-done .cmpl-btn { opacity: 1; }
 /* v3.25: «✓ Завершить?» — отдельной второй строкой под кнопками строки, по центру */
 #fleet-tbody .row-actions > .cmpl-btn { display: block; margin: 3px auto 0; max-width: calc(100% + 13px); box-sizing: border-box;
-  padding: 1px 3px; font-size: 8px; letter-spacing: -.1px; overflow: hidden; text-overflow: clip; }
+  padding: 1px 3px; font-size: 9px; letter-spacing: -.1px; overflow: hidden; text-overflow: clip; }
 @media (min-width: 1100px) { #fleet-tbody .row-actions > .cmpl-btn { padding: 1px 5px; font-size: 9px; letter-spacing: 0; } }
 /* v3.95: «✓ Завершить» — в ячейке машины, под диспетчером (слева) */
 /* v3.96: третья строка ячейки — значки и «✓ Завершить», одна высота и один синий стиль (вариант D в синем) */
@@ -1295,7 +1295,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
     font-size: 13px; line-height: 1; cursor: pointer; opacity: .85;
     transition: right .25s ease, opacity .15s;
   }
-  .map-tab:hover { opacity: 1; background: #f4f4f4; }
+  .map-tab:hover { opacity: 1; background: #f0f0f0; }
   body.map-open .map-tab { right: var(--sidepw, var(--sidew)); opacity: 1; background: #eef3fd; }
   body.map-open .nb-tab { right: var(--sidepw, var(--sidew)); }   /* v3.51: панели сдвигают любую вкладку */
   body.nb-open .map-tab { right: var(--sidepw, var(--sidew)); }
@@ -1412,8 +1412,8 @@ body:not(.sort-manual) .acts-br { display: none; }
 .ul-lab.ul-std { border-color: #E24B4A; }
 /* v3.39: From → To — ETD → ETA при выезде сейчас */
 .route-eta { color: #333; }
-.route-eta-wk { color: #b42318; font-weight: 600; cursor: help; }
-#fleet-tbody .x10-chip { font-size: 8px; font-weight: 600; color: #2f6fd6; border: 1px solid #c9d6ee; border-radius: 3px; padding: 0 2px; margin-right: 2px; }
+.route-eta-wk { color: #a12622; font-weight: 600; cursor: help; }
+#fleet-tbody .x10-chip { font-size: 9px; font-weight: 600; color: #2f6fd6; border: 1px solid #c9d6ee; border-radius: 3px; padding: 0 2px; margin-right: 2px; }
 
 /* v3.48: значок страны во Флоте кликабелен — открывает ⏱ калькулятор */
 #fleet-tbody .cc-badge:not([hidden]) { cursor: pointer; }
@@ -1448,7 +1448,7 @@ body.left-open .left-panel { left: 0; }
   background: #fff; box-shadow: 2px 1px 5px rgba(0,0,0,.10); font-size: 13px; line-height: 1; cursor: pointer; opacity: .85;
   transition: left .25s ease, opacity .15s;
 }
-.left-tab:hover { opacity: 1; background: #f4f4f4; }
+.left-tab:hover { opacity: 1; background: #f0f0f0; }
 body.left-open .left-tab { left: var(--sidew); opacity: 1; }
 @media (max-width: 767px) {
   .left-panel { width: 100vw; left: -100vw; }
@@ -1520,14 +1520,14 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .left-panel:has(#lp-links:not([hidden])) .left-head { margin: 0 -10px; padding: 8px 10px; border-bottom: 1px solid #e0e0e0; font-size: 11.5px; }
 #lp-links { margin: 0 -10px; }
 .links-root { display: block; }
-.links-group { padding: 8px 10px 6px; background: #fff; border-bottom: 1px solid #e6e6e6; }
+.links-group { padding: 8px 10px 6px; background: #fff; border-bottom: 1px solid #e0e0e0; }
 .links-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin: 0 0 5px; font-size: 9.5px; color: #666; }
 .links-h span:last-child { color: #767676; font-size: 9px; }
 .links-root .lnk { display: grid; grid-template-columns: 21px minmax(0, 1fr) auto; align-items: center; gap: 8px;
   padding: 4px 6px; margin: 0 -6px; border-radius: 5px; color: #1a1a1a; text-decoration: none; font-size: 10.5px; }
 .links-root .lnk:hover { background: #eef3fd; text-decoration: none; }
 .links-root .lnk-ico { width: 21px; height: 21px; flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid #e6e6e6; border-radius: 5px; background: #fafafa; font-size: 10.5px; line-height: 1; color: #666; }
+  border: 1px solid #e0e0e0; border-radius: 5px; background: #fafafa; font-size: 10.5px; line-height: 1; color: #666; }
 .links-root .lnk:hover .lnk-ico { border-color: #c9d8f3; background: #fff; }
 .links-root .lnk-ico img { display: block; width: 13px; height: 13px; }
 .links-root .lnk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1543,7 +1543,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .links-refresh:hover:not(:disabled) { background: #eef3fd; }
 .links-refresh:disabled { opacity: .6; cursor: default; }
 .links-stat { color: #767676; font-size: 9px; }
-.links-stat.bad { color: #a2342a; }
+.links-stat.bad { color: #a12622; }
 
 /* v3.88: вкладка «Как работает» (❔) — третий язычок левой выезжалки, тот же синий стиль калькулятора */
 #left-tab-help { top: calc(50% + 42px); }
@@ -1552,7 +1552,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .left-panel:has(#lp-help:not([hidden])) .left-head { margin: 0 -10px; padding: 8px 10px; border-bottom: 1px solid #e0e0e0; font-size: 11.5px; }
 #lp-help { margin: 0 -10px; }
 .help-root { display: flex; flex-direction: column; }
-.help-group { padding: 8px 10px; background: #fff; border-bottom: 1px solid #e6e6e6; }
+.help-group { padding: 8px 10px; background: #fff; border-bottom: 1px solid #e0e0e0; }
 .help-group:last-child { border-bottom: 0; }
 .help-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin: 0 0 6px; font-size: 10.5px; font-weight: 600; color: #1a1a1a; }
 .help-h span:last-child { color: #767676; font-size: 9px; font-weight: 400; }
@@ -1589,11 +1589,11 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .mdf .mdf-pop:hover { background: #f0f4fb; }
 
 /* v3.143: «лок.» — время в ETA / ✓ показано в местном поясе страны точки */
-.tz-loc { font-size: 7.5px; font-weight: 400; color: #8a8f98; margin-left: 2px; letter-spacing: .2px; }
+.tz-loc { font-size: 9px; font-weight: 400; color: #8a8f98; margin-left: 2px; letter-spacing: .2px; }
 
 /* v3.144: фильтр-календарь по TimeSlot (slot-filter.js) — Синий Кальк */
 #fleet-table thead th.th-slot { cursor: pointer; user-select: none; }
-#fleet-table thead th.th-slot::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 7.5px; line-height: 11px; text-align: center; }
+#fleet-table thead th.th-slot::after { content: "▼"; display: inline-block; box-sizing: border-box; width: 15px; height: 13px; margin-left: 5px; vertical-align: middle; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 9px; line-height: 11px; text-align: center; }
 #fleet-table thead th.th-slot.slot-on { background: #2f6fd6; color: #fff; }
 #fleet-table thead th.th-slot.slot-on::after { background: #fff; color: #2f6fd6; }
 .slot-flt-pop { position: fixed; z-index: 1200; width: 217px; background: #fff; border: 1px solid #d5d8dd; border-radius: 6px;
@@ -1608,7 +1608,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
   border: 1px solid transparent; border-radius: 5px; background: #fff; cursor: pointer; font: inherit; }
 .slot-flt-pop .sf-e { cursor: default; }
 .slot-flt-pop .sf-c b { font-weight: 500; line-height: 1.1; }
-.slot-flt-pop .sf-c i { font-style: normal; font-size: 8px; line-height: 1.1; color: #2f6fd6; min-height: 9px; }
+.slot-flt-pop .sf-c i { font-style: normal; font-size: 9px; line-height: 1.1; color: #2f6fd6; min-height: 9px; }
 .slot-flt-pop button.sf-c:hover { background: #eef3fd; border-color: #c9d6ee; }
 .slot-flt-pop .sf-today { border-color: #c9d6ee; }
 .slot-flt-pop .sf-on, .slot-flt-pop button.sf-on:hover { background: #2f6fd6; color: #fff; border-color: #2f6fd6; }
@@ -1686,7 +1686,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 #fleet-table thead th { height: 31px; padding-top: 0; padding-bottom: 0; vertical-align: middle; line-height: 16px; }
 #fleet-table thead th.th-client::after,
 #fleet-table thead th.th-unit::after,
-#fleet-table thead th.th-slot::after { border: 0; border-radius: 0; background: transparent; width: 13px; height: 16px; margin-left: 3px; font-size: 8px; line-height: 16px; }
+#fleet-table thead th.th-slot::after { border: 0; border-radius: 0; background: transparent; width: 13px; height: 16px; margin-left: 3px; font-size: 9px; line-height: 16px; }
 #fleet-table thead th.th-client.client-on::after,
 #fleet-table thead th.th-unit.unit-on::after,
 #fleet-table thead th.th-slot.slot-on::after { background: transparent; color: #fff; }
@@ -1771,7 +1771,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .tp-gps.ok b { color: var(--tp-ok); }
 .tp-gps.warn { background: var(--tp-warn-bg); color: #6f5600; }
 .tp-gps.warn b { color: var(--tp-warn); }
-.tp-ex { margin-left: auto; flex: none; padding: 0 5px; border-radius: 6px; background: #fff; border: 1px solid #d8c27a; color: #8a6200; font-size: 8.5px; line-height: 12px; }
+.tp-ex { margin-left: auto; flex: none; padding: 0 5px; border-radius: 6px; background: #fff; border: 1px solid #d8c27a; color: #8a6200; font-size: 9px; line-height: 12px; }
 .tp-f { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 6px 10px 7px; border-top: 1px solid var(--tp-line); background: var(--tp-soft); }
 .tp-f b { font-size: 12px; }
 .tp-f span:last-child { color: var(--tp-mute); font-size: 9px; }
@@ -1784,25 +1784,25 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .mp-tab { flex: 1; min-width: 0; margin-bottom: -1px; padding: 6px 3px 5px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; text-align: center; cursor: pointer; }
 .mp-tab.on { border-bottom-color: #437a15; }
 .mp-n { display: block; font-size: 10px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mp-c { display: block; font-size: 8px; letter-spacing: .02em; color: #437a15; }
+.mp-c { display: block; font-size: 9px; letter-spacing: .02em; color: #437a15; }
 .mp-c.no { color: #767676; }
 .mp-g { display: grid; grid-template-columns: repeat(3, 1fr); }
-.mp-t { min-width: 0; padding: 6px 3px 7px; border-right: 1px solid #e6e6e6; border-bottom: 1px solid #e6e6e6; text-align: center; }
+.mp-t { min-width: 0; padding: 6px 3px 7px; border-right: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; text-align: center; }
 .mp-t:nth-child(3n) { border-right: 0; }
-.mp-l { color: #8a8a8a; font-size: 9px; }
+.mp-l { color: #888; font-size: 9px; }
 .mp-v { margin-top: 2px; font-size: 11.5px; line-height: 1.25; }
 .mp-i { display: inline-block; margin-right: 3px; color: #777; vertical-align: -2px; }
-.mp-s { min-height: 11px; color: #8a8a8a; font-size: 9px; }
+.mp-s { min-height: 11px; color: #888; font-size: 9px; }
 .mp-b { height: 2px; margin: 2px 6px 0; background: #e4e4e4; }
 .mp-b i { display: block; height: 100%; background: #437a15; }
 .mp-lk { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 6px; text-align: left; }
-.mp-a { display: flex; align-items: center; gap: 3px; min-width: 0; color: #2b7bd0; font-size: 9.5px; }
+.mp-a { display: flex; align-items: center; gap: 3px; min-width: 0; color: #2f6fd6; font-size: 9.5px; }
 .mp-a svg { flex: none; color: #5d8fcb; }
 .mp-a span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mp-a { text-decoration: none; cursor: pointer; }
 .mp-a:hover { text-decoration: underline; }
 .mp-unit { font-weight: 700; margin-left: 3px; }
-.mp-at { margin-left: auto; color: #8a8a8a; font-size: 9px; }
+.mp-at { margin-left: auto; color: #888; font-size: 9px; }
 .mp-h .tp-x { margin-left: 5px; }
 .tp-fold > summary { padding: 6px 10px; border-top: 1px solid var(--tp-line); font-size: 9.5px; color: var(--tp-mute); cursor: pointer; user-select: none; }
 .tp-fold > summary:hover { color: #2f6fd6; }
@@ -1825,26 +1825,26 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .ti-hist { max-width: 340px; margin: 6px 0; border: 1px solid #c4cddd; border-radius: 5px; box-shadow: 0 3px 11px rgba(20, 35, 60, .12);
   font-family: "Open Sans", -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; color: #333; font-variant-numeric: tabular-nums; }
 .ti-hist th { padding: 7px 10px 6px; font-size: 10.5px; font-weight: 600; color: #333; border-bottom: 1px solid #dcdcdc; }
-.ti-hist td { padding: 5px 6px; border-bottom: 1px solid #e6e6e6; white-space: nowrap; }
+.ti-hist td { padding: 5px 6px; border-bottom: 1px solid #e0e0e0; white-space: nowrap; }
 .ti-hist tr:last-child td { border-bottom: 0; }
 .ti-hist td:first-child { border-left: 2px solid #cfcfcf; padding-left: 8px; }
 .ti-hist tr.ti-a-drv td:first-child { border-left-color: #437a15; }
 .ti-hist tr.ti-a-wrk td:first-child { border-left-color: #d89a00; }
 .ti-hist tr.ti-a-rst td:first-child { border-left-color: #9a9a9a; }
-.ti-hist tr.ti-a-av td:first-child { border-left-color: #2b7bd0; }
-.ti-hist td:nth-child(3) { color: #8a8a8a; text-align: right; }
+.ti-hist tr.ti-a-av td:first-child { border-left-color: #2f6fd6; }
+.ti-hist td:nth-child(3) { color: #888; text-align: right; }
 .ti-tag.ti-a-drv { background: #e4f1d8; color: #437a15; }
 .ti-tag.ti-a-wrk { background: #fff6dc; color: #8a6200; }
 .ti-tag.ti-a-rst { background: #ececec; color: #666; }
-.ti-tag.ti-a-av { background: #e3eefb; color: #2b7bd0; }
-.ti-hist tr.ti-h-card td { background: #f5f7fb; color: #2b7bd0; font-size: 9.5px; border-left: 2px solid #2b7bd0; padding-left: 8px; }
-.ti-hist tr.ti-h-card td:first-child { color: #8a8a8a; }
+.ti-tag.ti-a-av { background: #e3eefb; color: #2f6fd6; }
+.ti-hist tr.ti-h-card td { background: #f5f7fb; color: #2f6fd6; font-size: 9.5px; border-left: 2px solid #2f6fd6; padding-left: 8px; }
+.ti-hist tr.ti-h-card td:first-child { color: #888; }
 .ti-find { display: flex; flex-direction: column; max-width: 340px; border: 1px solid #c4cddd; border-radius: 5px; background: #fff; }
-.ti-pick { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; border-bottom: 1px solid #e6e6e6; background: #fff;
+.ti-pick { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; border-bottom: 1px solid #e0e0e0; background: #fff;
   font: 10.5px "Open Sans", -apple-system, "Segoe UI", Roboto, sans-serif; color: #333; text-align: left; cursor: pointer; }
 .ti-pick:last-child { border-bottom: 0; }
 .ti-pick:hover { background: #f5f7fb; }
-.ti-pick b { margin-left: auto; color: #2b7bd0; font-weight: 700; }
+.ti-pick b { margin-left: auto; color: #2f6fd6; font-weight: 700; }
 
 /* v3.221: плашка номера привязанного прицепа — клик копирует номер */
 .trl-copy { cursor: pointer; }
@@ -1853,9 +1853,9 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .tp-rf .mp-v.bad { color: var(--tp-bad); }
 .tp-rf .mp-t:nth-child(3n) { border-right: 0; }
 /* v3.232: блоки «Temperature 1 / 2» — две плитки в ряд, как в Mapon */
-.tp-rf .mp-sec { padding: 5px 10px 3px; font-size: 9.5px; color: #555; background: #fafafa; border-bottom: 1px solid #e6e6e6; }
+.tp-rf .mp-sec { padding: 5px 10px 3px; font-size: 9.5px; color: #555; background: #fafafa; border-bottom: 1px solid #e0e0e0; }
 .tp-rf .mp-g2 { grid-template-columns: repeat(2, 1fr); }
-.tp-rf .mp-g2 .mp-t:nth-child(3n) { border-right: 1px solid #e6e6e6; }
+.tp-rf .mp-g2 .mp-t:nth-child(3n) { border-right: 1px solid #e0e0e0; }
 .tp-rf .mp-g2 .mp-t:nth-child(2n) { border-right: 0; }
 
 /* v3.223: окно комментария не выше экрана — поле ввода забирает остаток высоты и прокручивается внутри */
@@ -1877,7 +1877,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .addr-card-val.addr-card-empty { color: #9aa3b2; }
 
 /* v3.233: значок недельного отдыха у ETA (24ка / 45ка) */
-.wk-rest { display: inline-block; margin-left: 3px; padding: 0 3px; border: 1px solid #c9d3e3; border-radius: 3px; background: #f4f6fa; color: #5a6a85; font-size: 8px; font-weight: 700; line-height: 11px; vertical-align: middle; cursor: help; }
+.wk-rest { display: inline-block; margin-left: 3px; padding: 0 3px; border: 1px solid #c9d3e3; border-radius: 3px; background: #f4f6fa; color: #5a6a85; font-size: 9px; font-weight: 700; line-height: 11px; vertical-align: middle; cursor: help; }
 .wk-rest.wk-soon { border-color: #f2d48a; background: #fff6dc; color: #9a6a00; }
 .wk-rest.wk-unc { border-style: dashed; }
 
@@ -1924,7 +1924,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .rl-h { margin-bottom: 6px; } .rl-demo { color: #6b7785; font-size: 9px; margin-left: 5px; }
 .rl-sum { display: grid; grid-template-columns: 138px 1fr; gap: 2px 10px; margin-bottom: 8px; } .rl-k { color: #6b7785; }
 .rl-days { border-top: 1px solid #eef3fc; padding-top: 6px; }
-.rl-axis { display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 44px; font-size: 8px; color: #9aa3af; } .rl-axis span:last-child { text-align: right; }
+.rl-axis { display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 44px; font-size: 9px; color: #9aa3af; } .rl-axis span:last-child { text-align: right; }
 .rl-day { display: flex; align-items: center; gap: 5px; margin: 2px 0; } .rl-dl { width: 39px; color: #6b7785; font-size: 9.5px; }
 .rl-bar { position: relative; height: 11px; background: #f3f6fb; border-radius: 2px; }
 .rl-seg { position: absolute; top: 0; height: 100%; border-radius: 2px; display: inline-block; }
@@ -1952,7 +1952,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .choice-it:hover .choice-h, .choice-it.cur .choice-h { color: #dbe7fb; }
 
 /* v3.295: ETA позже срока недельного отдыха — вариант B (Владимир, 09.11): сплошная красная плашка + красный ETA, мягкое мигание */
-.wk-over { display: inline-block; font-size: 8px; font-weight: 600; color: #fff; background: #c0392b; border: 1px solid #c0392b; border-radius: 3px; padding: 0 2px; line-height: 11px; margin-left: 3px; flex: none; animation: wk-blink 1.2s ease-in-out infinite; }
+.wk-over { display: inline-block; font-size: 9px; font-weight: 600; color: #fff; background: #c0392b; border: 1px solid #c0392b; border-radius: 3px; padding: 0 2px; line-height: 11px; margin-left: 3px; flex: none; animation: wk-blink 1.2s ease-in-out infinite; }
 .sl:has(.wk-over) .wk-rest { display: none; }   /* метка ⚠ дублирует плашку и не влезает в узкую колонку ETA */
 .sl:has(.wk-over) { color: #c0392b; }
 .sl:has(.wk-over) .eta-x-t { font-weight: 600; }
@@ -1987,7 +1987,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .kb-th label, .kb-snd { display: flex; align-items: center; gap: 3px; cursor: pointer; font-size: 9.5px; }
 .kb-r { display: flex; align-items: center; gap: 5px; margin: 2px 0 5px; font-size: 9.5px; }
 .kb-dt { flex: 1; min-width: 0; font-size: 9.5px; }
-.kb-dt.kb-bad { border-color: #d33; }
+.kb-dt.kb-bad { border-color: #c0392b; }
 .kb-cal { width: 19px; height: 19px; padding: 0; border: 1px solid #2f6fd6; background: #fff; border-radius: 3px; cursor: pointer; font-size: 9.5px; }
 .kb-cal:hover { background: #2f6fd6; }
 .kb-cl { margin: 0 0 5px; font-size: 9.5px; }
@@ -2076,7 +2076,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .pk-ctl { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
 .pk-ctl button { background: #fff; color: #2f6fd6; border: 1px solid #2f6fd6; border-radius: 5px; padding: 4px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .pk-ctl button:hover, .pk-ctl button.on { background: #2f6fd6; color: #fff; }
-.ti-tag.ti-viol { background: #b3261e; color: #fff; border-color: #b3261e; font-weight: 600; }
+.ti-tag.ti-viol { background: #a12622; color: #fff; border-color: #a12622; font-weight: 600; }
 .ti-table tr.ti-violrow td { padding-top: 0; border-top: 0; }
 
 /* v3.425: плашки 24ка / 45ка (и красная ⚠) — в правом слоте ячейки ETA, у всех строк на одной вертикали */
@@ -2110,6 +2110,8 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .cl-letters button, .sq-btn { margin-left: 0; }
 .cl-letters button + button, .sq-btn + .sq-btn { border-left-width: 0; }
 
+/* v3.448: палитра — основные цвета (новые правила берут отсюда) */
+:root { --blue: #2f6fd6; --blue-line: #c9d6ee; --blue-bg: #eef3fd; --red: #c0392b; --red-dark: #a12622; --green: #2d6b3c; --text: #1a1a1a; --text-2: #666; --text-3: #767676; --line: #e0e0e0; }
 /* v3.448: видимый фокус с клавиатуры (:focus-visible) везде; мелкие кнопки — зона клика ≥ 24 px без смены вида */
 :focus-visible { outline: 2px solid #2f6fd6; outline-offset: 2px; }
 .com-ic, .stop-x, .fold-t, .add-stop, .refresh-row-btn, .more-btn, .lo-btn { position: relative; }
