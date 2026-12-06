@@ -645,6 +645,7 @@ ON_TARGET_EDGE_KM = 0.3     # v3.29: …или край зоны ближе 300 
 
 
 ON_TARGET_RADIUS_KM = 0.3   # без объекта — трак в радиусе 300 м от точки таргета
+ON_TARGET_ZONE_KM = 0.12    # v3.447: трак «на точке» — внутри зоны Mapon таргета или не дальше 120 м от её края (было: только полигон)
 
 
 DONE_IN_ZONE_KM = 0.1       # v3.29: стоянка «в зоне» — внутри полигона или не дальше 100 м (шум GPS)
@@ -691,7 +692,8 @@ def on_target(tlat, tlng, glat, glng):
     if o:
         b = o["bbox"]
         near_box = b[0] - 0.002 <= tlat <= b[1] + 0.002 and b[2] - 0.003 <= tlng <= b[3] + 0.003
-        if near_box and (_point_in_poly(tlat, tlng, o["poly"]) or haversine_km(tlat, tlng, glat, glng) <= 0.1):
+        # v3.447: в полигоне или у его края (ON_TARGET_ZONE_KM) — машина на границе зоны тоже «на точке» (OI-4307)
+        if near_box and (poly_dist_km(tlat, tlng, o["poly"]) <= ON_TARGET_ZONE_KM or haversine_km(tlat, tlng, glat, glng) <= 0.1):
             return {"how": "object", "name": o["name"]}
         return None
     if haversine_km(tlat, tlng, glat, glng) <= ON_TARGET_RADIUS_KM:

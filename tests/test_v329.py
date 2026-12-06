@@ -61,6 +61,16 @@ class ZoneDoneTest(unittest.TestCase):
     def test_on_target_long_zone(self):
         self.assertEqual(A.on_target(WAIT_SPOT[0], WAIT_SPOT[1], 59.11189, 11.26705)["how"], "object")
 
+    def test_on_target_near_zone_edge(self):
+        """v3.447: машина снаружи полигона у края (≤120 м) и дальше 100 м от точки — «на точке»; дальше 120 м — нет (OI-4307)."""
+        from fetat.utils.geo import poly_dist_km
+        near = (59.1040, 11.2630 - 0.0014)      # ~80 м западнее западного края зоны, ~1 км от точки
+        far = (59.1040, 11.2630 - 0.0045)       # ~260 м
+        self.assertTrue(0.05 < poly_dist_km(near[0], near[1], SVINESUND_ZONE["poly"]) < 0.12)
+        self.assertGreater(poly_dist_km(far[0], far[1], SVINESUND_ZONE["poly"]), 0.12)
+        self.assertEqual(A.on_target(near[0], near[1], 59.11189, 11.26705)["how"], "object")
+        self.assertIsNone(A.on_target(far[0], far[1], 59.11189, 11.26705))
+
 
 class CascadeDoneTest(unittest.TestCase):
     def setUp(self):
