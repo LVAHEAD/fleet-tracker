@@ -32,7 +32,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-sec { padding: 8px 10px; border-bottom: 1px solid #e6e6e6; background: #fff; }
 .ec-sec:last-child { border-bottom: 0; }
 .ec-lb { font-size: 9.5px; color: #666; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 6px; }
-.ec-lb span:last-child:not(:first-child) { color: #999; }
+.ec-lb span:last-child:not(:first-child) { color: #767676; }
 .ec-ln { display: grid; grid-template-columns: 63px minmax(0, 1fr); gap: 8px; align-items: center; }
 .ec-panel input[type="number"], .ec-panel input.ec-hm { font: inherit; height: 24px; padding: 0 5px; text-align: right; border: 1px solid #ccc;
   border-radius: 5px; background: #fff; color: #1a1a1a; width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
@@ -45,7 +45,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
   line-height: 1; cursor: pointer; }
 .ec-spin button + button { border-top: 1px solid #e6e6e6; }
 .ec-spin button:hover { background: #2f6fd6; color: #fff; }   /* v3.147: наведение — синий фон, белый текст */
-.ec-panel input[type="number"]:focus, .ec-panel input.ec-hm:focus { outline: none; border-color: #888; }
+.ec-panel input[type="number"]:focus, .ec-panel input.ec-hm:focus { border-color: #888; }
 .ec-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }   /* v3.149: три поля в одну строку, ползунков нет */
 /* v3.150: три колонки — одинаковая высота подписи, поля на одной линии */
 .ec-three > div { min-width: 0; }
@@ -58,7 +58,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-ftk { font-size: 9.5px; color: #666; }
 .ec-panel .ec-ftg input { font: inherit; height: 24px; padding: 0 6px; border: 1px solid #ccc; border-radius: 5px; background: #fff;
   color: #1a1a1a; width: 100%; box-sizing: border-box; }
-.ec-panel .ec-ftg input:focus { outline: none; border-color: #888; }
+.ec-panel .ec-ftg input:focus { border-color: #888; }
 .ec-ftst.bad { color: #a2342a !important; }
 .ec-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 11px; }
 .ec-two .ec-ln { grid-template-columns: 57px minmax(0, 1fr); gap: 6px; }
@@ -70,7 +70,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-wk { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; color: #666; }
 .ec-wk[hidden] { display: none; }
 .ec-panel .ec-wk input[type="number"] { width: 47px; height: 19px; font-size: 9.5px; }
-.ec-mut { color: #999; font-size: 9px; }
+.ec-mut { color: #767676; font-size: 9px; }
 .ec-mut2 { color: #666; font-size: 9.5px; }
 
 /* переключатели-сегменты: выбранное закрашено */
@@ -132,7 +132,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-dgrid { display: grid; grid-template-columns: 41px minmax(0, 1fr) auto auto; gap: 3px 6px; align-items: center;
   font-size: 9px; font-variant-numeric: tabular-nums; }
 .ec-hr { position: relative; height: 13px; }
-.ec-hr span { position: absolute; top: 0; transform: translateX(-50%); font-size: 8px; color: #999; }
+.ec-hr span { position: absolute; top: 0; transform: translateX(-50%); font-size: 8px; color: #767676; }
 .ec-hr i { position: absolute; bottom: 0; width: 1px; height: 2px; background: #ccc; }
 .ec-hr i.e { height: 4px; background: #999; }
 .ec-dl { color: #666; white-space: nowrap; }

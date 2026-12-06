@@ -87,7 +87,7 @@
   /* подписи полей */
   #fleet-tbody td.delivery-td::before,
   #fleet-tbody td.dist-cell::before,
-  #fleet-tbody td.eta-cell::before { display: block; font-size: 9px; color: #999; font-weight: 400; margin-bottom: 1px; }
+  #fleet-tbody td.eta-cell::before { display: block; font-size: 9px; color: #767676; font-weight: 400; margin-bottom: 1px; }
   #fleet-tbody td.delivery-td::before { content: "Delivery"; }
   #fleet-tbody td.dist-cell::before { content: "Осталось"; }
   #fleet-tbody td.eta-cell::before { content: "ETA"; }
