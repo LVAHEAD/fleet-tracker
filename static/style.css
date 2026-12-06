@@ -1244,10 +1244,10 @@ body.sort-manual #fleet-table .col-unit { width: 128px; }
 /* ---------- v3.18 ---------- */
 /* серое простое ETA убрано — место отдаём колонке «Статус» (вторая строка не переносится на третью) */
 #fleet-table .col-status { width: 283px; }
-#fleet-table .col-eta    { width: 160px; }
+#fleet-table .col-eta    { width: 224px; }   /* v3.431: слоты строки ETA (кнопка 32 + дата/«лок.» 128 + плашка 52) — было 160 / 175, не хватало */
 @media (min-width: 1500px) and (max-width: 1799px) {
   #fleet-table .col-status { width: 232px; }
-  #fleet-table .col-eta    { width: 175px; }
+  #fleet-table .col-eta    { width: 224px; }
 }
 .status-cell .status-line2 { flex-wrap: nowrap; }
 /* цвет диспетчера — только плашка (👤 VL); цвет задаёт лист «Диспетчеры» */
@@ -1385,7 +1385,7 @@ body.map-resizing .map-panel .w-label, body.ec-resizing .w-label { display: bloc
   #fleet-table .col-target   { width: 390px; }
   #fleet-table .col-delivery { width: 140px; }
   #fleet-table .col-dist     { width: 55px; }
-  #fleet-table .col-eta      { width: 175px; }
+  #fleet-table .col-eta      { width: 224px; }
   #fleet-table .col-note     { width: auto; }
   #fleet-table .col-actions  { width: 70px; }
   body.sort-manual #fleet-table .col-actions { width: 110px; }
