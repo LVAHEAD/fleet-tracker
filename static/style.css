@@ -7,14 +7,14 @@ body { font-size: 13px; }
 :where(input[type="checkbox"]) { width: 11px; height: 11px; margin: 2px 2px 2px 3px; }
 :where(input[type="radio"]) { width: 11px; height: 11px; margin: 2px 2px 0 4px; }
 :where(ul, ol) { padding-inline-start: 32px; }
-/* внутри карт масштаб раньше компенсировался (zoom 1.2346) — там прежние размеры */
+/* внутри карт масштаб раньше компенсировался (zoom 1.2346) — там прежние размеры; v3.445: копии button / table / th / td / h1 для карт — только отличия от общих правил */
 :where(#map, #route-map, #locatorMap, .ec-map) { font-size: 16px; }
 :where(#map, #route-map, #locatorMap, .ec-map) :where(button, input, select, textarea, input[type="checkbox"], input[type="radio"], ul, ol) {
   font-size: revert; width: revert; height: revert; margin: revert; padding-inline-start: revert; }
 
 body {
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-  max-width: 1069px;   /* v1.43: шире — место для Примечания */
+     /* v1.43: шире — место для Примечания */
   margin: 0 auto;
   padding: 19px 13px;
   color: #1a1a1a;
@@ -29,7 +29,7 @@ body {
 }
 
 h1 { font-size: 16px; font-weight: 500; margin: 0; }
-:where(#map, #route-map, #locatorMap, .ec-map) h1 { font-size: 20px; font-weight: 500; margin: 0; }   /* без масштаба — внутри карт */
+:where(#map, #route-map, #locatorMap, .ec-map) h1 { font-size: 20px; }   /* без масштаба — внутри карт */
 
 button {
   border: 1px solid #ccc;
@@ -39,14 +39,7 @@ button {
   font-size: 10.5px;
   cursor: pointer;
 }
-:where(#map, #route-map, #locatorMap, .ec-map) button {
-  border: 1px solid #ccc;
-  background: #fff;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 13px;
-  cursor: pointer;
-}   /* без масштаба — внутри карт */
+:where(#map, #route-map, #locatorMap, .ec-map) button { border-radius: 6px; padding: 6px 12px; font-size: 13px; }   /* без масштаба — внутри карт */
 button:hover { background: #f0f0f0; }
 
 table {
@@ -57,14 +50,7 @@ table {
   border-radius: 6px;
   overflow: hidden;
 }
-:where(#map, #route-map, #locatorMap, .ec-map) table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  background: #fff;
-  border-radius: 8px;
-  overflow: hidden;
-}   /* без масштаба — внутри карт */
+:where(#map, #route-map, #locatorMap, .ec-map) table { font-size: 13px; border-radius: 8px; }   /* без масштаба — внутри карт */
 
 th {
   text-align: left;
@@ -74,25 +60,14 @@ th {
   color: #555;
   border-bottom: 1px solid #e0e0e0;
 }
-:where(#map, #route-map, #locatorMap, .ec-map) th {
-  text-align: left;
-  padding: 8px 10px;
-  background: #f5f5f5;
-  font-weight: 500;
-  color: #555;
-  border-bottom: 1px solid #e0e0e0;
-}   /* без масштаба — внутри карт */
+:where(#map, #route-map, #locatorMap, .ec-map) th { padding: 8px 10px; }   /* без масштаба — внутри карт */
 
 td {
   padding: 5px 6px;
   border-bottom: 1px solid #eee;
   vertical-align: middle;
 }
-:where(#map, #route-map, #locatorMap, .ec-map) td {
-  padding: 6px 8px;
-  border-bottom: 1px solid #eee;
-  vertical-align: middle;
-}   /* без масштаба — внутри карт */
+:where(#map, #route-map, #locatorMap, .ec-map) td { padding: 6px 8px; }   /* без масштаба — внутри карт */
 
 #fleet-tbody tr { cursor: pointer; }
 #fleet-tbody tr:hover { background: #f7f7fb; }
@@ -289,25 +264,16 @@ td input::placeholder { color: #9aa5b5; }
 .route-waypoint-note { color: #7a5c00; font-size: 9.5px; margin-top: 3px; }
 
 /* ---------- v1.21: фиксированные ширины колонок таблицы "Флот" ---------- */
-#fleet-table { table-layout: fixed; }
-#fleet-table .col-unit     { width: 81px; }
-#fleet-table .col-status   { width: 122px; }
-#fleet-table .col-target   { width: 194px; }
-#fleet-table .col-delivery { width: 138px; }
-#fleet-table .col-dist     { width: 61px; }
-#fleet-table .col-eta      { width: 91px; }
 /* .col-note — без ширины: получает всё оставшееся место */
-#fleet-table .col-actions  { width: 107px; }
 #fleet-table td input { min-width: 0; }
 
 /* Статус — строго две строки: "едет 2ч 24мин" не переносится, скорость — второй строкой */
 .status-line { white-space: nowrap; }
 
 /* ---------- v1.21: кнопка L/O (погрузка / выгрузка) перед полем Таргет ---------- */
-.target-wrap { display: flex; align-items: center; gap: 3px; }
 .target-wrap .target-input { flex: 1; }
 /* v3.211: цепочка перецепа — серый хвост поверх пустой части поля пройденной точки (swap-chain.js), размеры строки не меняет */
-.target-wrap { position: relative; }
+.target-wrap { position: relative; display: flex; align-items: center; gap: 3px; }
 .chain-tail { position: absolute; top: 50%; transform: translateY(-50%); color: #5b6472; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; line-height: 1; }
 .lo-btn {
   flex: 0 0 24px;
@@ -508,7 +474,6 @@ td input::placeholder { color: #9aa5b5; }
 .cc-badge.cc-pt-flag:hover::before { opacity: .10; }
 .cc-badge.cc-flag { color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .7); border-color: transparent; box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, .4); }   /* v3.167: плашка страны — цвета флага; v3.168: белая вуаль — приглушить */
 .status-cell .cc-badge { margin-right: 3px; height: 15px; min-width: 16px; padding: 0 2px; font-size: 7.5px; }   /* v3.173: плашка страны машины −30 % (коды в Таргете не трогаем) */
-.target-wrap .cc-badge { flex: 0 0 auto; }
 .frt-contract { background: #EEE; color: #555; border-radius: 2px; padding: 0 3px; }
 .frt-row-contract td { color: #888; }
 
@@ -652,13 +617,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 @media (max-width: 600px) { .ti-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- v1.43: Флот, вариант A — компактная таблица ---------- */
-#fleet-table .col-unit     { width: 81px; }
-#fleet-table .col-status   { width: 154px; }
-#fleet-table .col-target   { width: 219px; }
 #fleet-table .col-delivery { width: 101px; }
-#fleet-table .col-dist     { width: 68px; }
-#fleet-table .col-eta      { width: 204px; }
-#fleet-table .col-actions  { width: 62px; }
 /* L/O — полоска слева + (v1.48) снова бледная заливка всей строки */
 #fleet-tbody tr.lo-row-L td { background: #F0F6FD; }
 #fleet-tbody tr.lo-row-O td { background: #FFFBE6; }
@@ -792,25 +751,24 @@ body.sort-manual .manual-only { display: block; }
 .com-tri { position: absolute; top: 6px; right: 7px; width: 0; height: 0; border-top: 7px solid #e8a317; border-left: 7px solid transparent; cursor: pointer; }
 .com-tri:hover { filter: brightness(0.9); }
 .com-pop {
-  position: fixed; z-index: 1100; width: 275px; max-height: 211px; overflow: auto; background: #fffdf5;
+  position: fixed; z-index: 1100; overflow: auto; background: #fffdf5;
   border: 1px solid #e0e0e0; border-left: 2px solid #e8a317; border-radius: 5px; box-shadow: 0 5px 19px rgba(0,0,0,.16);
   padding: 6px 8px; white-space: pre-wrap; font-size: 10px; line-height: 1.45; cursor: pointer;
 }
 .com-hd { font-size: 9px; color: #888; margin-bottom: 3px; white-space: normal; }
 .com-ed {
-  position: fixed; z-index: 1200; width: 356px; max-width: calc(100vw - 13px); background: #fff; border: 1px solid #ddd;
+  position: fixed; z-index: 1200; max-width: calc(100vw - 13px); background: #fff; border: 1px solid #ddd;
   border-radius: 6px; box-shadow: 0 6px 23px rgba(0,0,0,.2); padding: 8px; display: flex; flex-direction: column; gap: 6px;
 }
 .com-ed-hd { font-weight: 600; font-size: 10.5px; }
 .com-ed-hd span { color: #888; font-weight: 400; }
 .com-ed .com-body {
-  width: 100%; box-sizing: border-box; min-height: 162px; resize: vertical; border: 1px solid #ddd; border-radius: 5px;
+  width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid #ddd; border-radius: 5px;
   padding: 6px; font: 10.5px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: #fafafa;
 }
 .com-ed .com-body:focus { outline: 2px solid #7f77dd; outline-offset: -1px; }
 .com-ed-row { display: flex; gap: 5px; align-items: center; }
 .com-ed-row button { padding: 3px 8px; }
-.com-sp { flex: 1; }
 .com-hint { font-size: 9px; color: #999; }
 .com-del { color: #c0392b; }
 .com-ok { background: #fff; border-color: #2f6fd6; color: #2f6fd6; }   /* v3.147 */
@@ -855,14 +813,11 @@ body.sort-manual .manual-only { display: block; }
 /* v3.130: чужие строки — без мигания; классы мигания остаются, поэтому значок алерта в ячейке машины виден */
 #fleet-tbody tr.row-quiet td { animation: none !important; }
 .tf-pill { margin-left: 3px; padding: 0 4px; border-radius: 6px; background: #fde2e1; color: #b42318; font-size: 9px; font-weight: 600; white-space: nowrap; }
-.ot-pill { margin-left: 5px; padding: 0 4px; border-radius: 6px; background: #e3f1e6; color: #2d6b3c; font-size: 9px; font-weight: 600; white-space: nowrap; }
+.ot-pill { border-radius: 6px; background: #e3f1e6; color: #2d6b3c; font-weight: 600; white-space: nowrap; }
 .delivery-input.del-suspect { background: #fff8dc; border-color: #e8d79a; }
-#fleet-table .col-status { width: 185px; }
-#fleet-table .col-target { width: 203px; }
 .ot-pill { font-size: 8.5px; padding: 0 3px; margin-left: 4px; }
 
 /* ---------- v1.60: режим "руками" — номер трака не обрезается ручкой ⠿ ---------- */
-body.sort-manual #fleet-table .col-unit { width: 96px; }
 
 /* ---------- v1.61: разделы в разработке, заголовок ETA ---------- */
 .wip-ic { display: inline-block; width: 11px; height: 11px; margin-right: 4px; color: #8a8a8a; vertical-align: -2px; }
@@ -876,12 +831,11 @@ body.sort-manual #fleet-table .col-unit { width: 96px; }
 
 /* ---------- v1.63: вкладки и шапка Флота прилипают к верху ---------- */
 .main-tabs { position: sticky; top: 0; z-index: 900; background: #fafafa; }
-#fleet-table { overflow: visible; }
+#fleet-table { overflow: visible; table-layout: fixed; }
 #fleet-table thead th { position: sticky; top: var(--tabs-h, 34px); z-index: 800; box-shadow: inset 0 -1px 0 #e0e0e0; }
 
 /* ---------- v1.64: ширина 95% экрана; Таргет и Примечание делят остаток поровну ---------- */
 body { max-width: 77vw; }
-#fleet-table .col-target { width: 243px; }   /* ноут: как было; на большом экране — пополам с Примечанием (ниже) */
 .auto-lbl select { font: inherit; font-size: 9.5px; color: #444; padding: 1px 3px; border: 1px solid #ddd; border-radius: 3px; background: #fff; cursor: pointer; }
 
 /* комментарий — иконка справа от Примечания */
@@ -905,10 +859,9 @@ body { max-width: 77vw; }
 .add-stop.add-mid:hover { opacity: 1; }
 .stop-x { flex: 0 0 auto; width: 15px; height: 18px; padding: 0; border: none; background: transparent; color: #b0b5bb; font-size: 12px; cursor: pointer; }
 .stop-x:hover { color: #c0392b; }
-.stop-n { flex: 0 0 auto; width: 13px; text-align: center; color: #2f6fd6; font-size: 11.5px; line-height: 1; }
+.stop-n { text-align: center; color: #2f6fd6; }
 .x-stop { margin-top: 3px; }
 /* v3.81: единая высота подстроки во всех колонках (точка, Delivery, км, ETA, заметка) — без накопления сдвига */
-:root { --stop-h: 18px; }   /* v3.173: «Микс» — строка точки 22 px (было 28) */
 @media (min-width: 768px) {
   #fleet-tbody tr.multi .target-wrap, #fleet-tbody tr.multi .note-wrap { height: var(--stop-h); box-sizing: border-box; }
   #fleet-tbody tr.multi .delivery-input, #fleet-tbody tr.multi .xd-input { height: var(--stop-h); box-sizing: border-box; }
@@ -919,7 +872,6 @@ body { max-width: 77vw; }
 #fleet-tbody tr.multi .delivery-input { display: block; width: 100%; box-sizing: border-box; }
 .sl { display: flex; align-items: center; justify-content: inherit; height: var(--stop-h, 23px); white-space: nowrap; overflow: hidden; }
 .sl + .sl { margin-top: 3px; }
-.dist-cell .sl { justify-content: flex-end; }
 .eta-nb-sp { flex: 0 0 auto; display: inline-block; width: 21px; margin-right: 5px; }
 .eta-x-t { font-weight: 600; }
 .eta-x-err { color: #c0392b; font-size: 9.5px; white-space: normal; }
@@ -937,7 +889,6 @@ body { max-width: 77vw; }
 @media (min-width: 1100px) {
   .wide-acts { display: inline-flex; align-items: center; gap: 2px; }
   .hdr-txt { display: inline; }
-  #fleet-table .col-actions { width: 96px; }
   .row-menu-wrap { display: none; }
   .row-actions { white-space: nowrap; }
   .row-actions button { margin: 0; }
@@ -949,8 +900,6 @@ body { max-width: 77vw; }
   body.sort-manual #fleet-tbody td[data-ci="0"] .drag-h { display: none; }   /* v3.174: привязка к колонке «Машина», а не к первой по порядку */
   body.sort-manual #fleet-table .col-unit { width: 81px; }
   body.sort-manual #fleet-tbody td:first-child .unit-input { width: 100%; }
-  body.sort-manual #fleet-table .col-actions { width: 175px; }
-  #fleet-table .col-target { width: auto; }
 }
 .lead { flex: 0 0 15px; width: 15px; display: inline-grid; place-items: center; }
 .fold-t { width: 15px; height: 15px; padding: 0; border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 9.5px; font-weight: 700; line-height: 1; cursor: pointer; }
@@ -963,7 +912,7 @@ body { max-width: 77vw; }
 .fold-eta { color: #888; font-size: 9.5px; }
 
 /* ---------- v1.67: свёрнутые точки — 2 строки, "+N" вместо сводки ---------- */
-.fold-more { flex: 0 0 18px; width: 18px; height: 18px; padding: 0; border: 1px solid #b9cdf2; border-radius: 3px;
+.fold-more { height: 18px; border: 1px solid #b9cdf2; border-radius: 3px;
   background: #e8f0fd; color: #2f6fd6; font-size: 8px; font-weight: 700; line-height: 1; cursor: pointer; }
 .fold-more:hover { border-color: #2f6fd6; }
 
@@ -979,9 +928,8 @@ body { max-width: 77vw; }
 .rf-fuel { margin-left: 4px; font-weight: 500; opacity: .8; }
 .hitch-pill { padding: 0 4px; border-radius: 6px; background: #f1eee6; color: #5c4a1e; font-size: 9px; font-weight: 600; white-space: nowrap; cursor: default; }
 .hitch-maybe { opacity: .7; font-weight: 500; }
-.mk-badge.mk-trailer { border-style: dashed; }
 .hitch-ic { margin-left: 4px; font-size: 9px; cursor: default; }
-.mk-badge.mk-trailer { box-shadow: inset 4px 0 0 #7b4fc0; }
+.mk-badge.mk-trailer { box-shadow: inset 4px 0 0 #7b4fc0; border-style: dashed; }
 
 /* ---------- v1.71: привязка прицепа к тягачу ---------- */
 button.hitch-pill, button.hitch-ic { border: 0; font-family: inherit; line-height: 13px; cursor: pointer; }
@@ -993,7 +941,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .trl-far { padding: 0 4px; border-radius: 6px; background: #fff1d6; color: #8a5a00; font-size: 9px; font-weight: 600; white-space: nowrap; }
 .trl-unlink { border: 0; background: none; color: #999; font-size: 10.5px; line-height: 13px; padding: 0 2px; cursor: pointer; }
 .trl-unlink:hover { color: #a12622; }
-.trl-ed { position: fixed; z-index: 1600; background: #fff; border: 1px solid #d0d0d0; border-radius: 6px; box-shadow: 0 5px 16px rgba(0,0,0,.15); padding: 8px; width: 178px; }
+.trl-ed { position: fixed; z-index: 1600; background: #fff; border: 1px solid #d0d0d0; border-radius: 6px; box-shadow: 0 5px 16px rgba(0,0,0,.15); padding: 8px; }
 .trl-ed-t { font-size: 9.5px; color: #666; margin-bottom: 5px; }
 .trl-ed-in { width: 100%; box-sizing: border-box; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 10.5px; }
 .trl-ed-err { color: #a12622; font-size: 9.5px; margin-top: 3px; }
@@ -1001,7 +949,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .trl-ed-b button { font-size: 9.5px; padding: 2px 7px; border-radius: 4px; border: 1px solid #ccc; background: #f6f6f6; cursor: pointer; }
 .trl-ed-b .trl-ed-ok { background: #fff; border-color: #2f6fd6; color: #2f6fd6; }   /* v3.147: обычная — белая, синий текст */
 .trl-ed-b .trl-ed-ok:hover { background: #2f6fd6; color: #fff; border-color: #2f6fd6; }
-.status-cell .status-line2 { flex-wrap: wrap; row-gap: 2px; }
+.status-cell .status-line2 { row-gap: 2px; }
 .trl-ed-near { font-size: 9px; color: #777; margin-top: 4px; line-height: 16px; }
 .trl-ed-pick { font-size: 9px; padding: 0 4px; margin: 0 2px 2px 0; border: 1px solid #d8cfb8; background: #f1eee6; color: #5c4a1e; border-radius: 6px; cursor: pointer; }
 .trl-ed-pick:hover { background: #e6dfcc; }
@@ -1013,9 +961,6 @@ button.hitch-ic:hover { background: #e6dfcc; }
   border-radius: 7px; text-align: center; font-size: 9.5px; font-weight: 700; color: #fff; background: #4B5058; vertical-align: middle; }
 :where(#map, #route-map, #locatorMap, .ec-map) .pn-chip { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; box-sizing: border-box;
   border-radius: 9px; text-align: center; font-size: 11.5px; font-weight: 700; color: #fff; background: #4B5058; vertical-align: middle; }   /* без масштаба — внутри карт */
-.pn-chip.pn-L { background: #1F5A99; }
-.pn-chip.pn-O { background: #9a7400; }
-.pn-chip.pn-x { background: #6b7078; }
 .stop-n { flex: 0 0 18px; width: 18px; font-size: inherit; line-height: 1; display: inline-grid; place-items: center; }
 .mk-tbadge .pn-chip { margin-left: 3px; }
 .mk-tbadge .tb-ic { font-size: 13px; }
@@ -1028,20 +973,12 @@ button.hitch-ic:hover { background: #e6dfcc; }
   .target-input, .xt-input { min-width: 122px !important; }
   .note-wrap .note-input, .xn-input { min-width: 0; }
 }
-@media (min-width: 1100px) {
-  #fleet-table .col-target { width: auto; }
-  #fleet-table .col-note { width: 17%; }   /* v3.426: было 22% */
-}
 /* примечания следующих точек — на линии своих точек */
 .xn-wrap { margin-top: 3px; height: var(--stop-h, 23px); }
 .xn-input { flex: 1; min-width: 0; border-style: dashed; background: #fbfcfe; }
 .xn-input:focus, .xn-input:not(:placeholder-shown) { border-style: solid; background: #fff; }
 .com-sp { flex: 0 0 21px; }
 #fleet-tbody tr.multi .note-cell { vertical-align: top; }
-@media (min-width: 1100px) {
-  #fleet-table .col-actions { width: 115px; }            /* v1.74: + кнопка 🔗 (v1.71) не влезала */
-  body.sort-manual #fleet-table .col-actions { width: 191px; }
-}
 
 /* ---------- v1.75: колонка KM уже, кнопка режима таргетов на карте ---------- */
 #fleet-table .col-dist { width: 50px; }
@@ -1081,8 +1018,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 .cl-letters { display: inline-flex; vertical-align: middle; }
 .cl-letters button { min-width: 21px; height: 18px; margin: 0 0 0 -1px; padding: 0 6px; border: 1px solid #2f6fd6; background: #fff; color: #2f6fd6;
   font-family: inherit; font-size: 9.5px; font-weight: 600; line-height: 16px; cursor: pointer; }
-.cl-letters button:first-child { margin-left: 0; border-radius: 5px 0 0 5px; }
-.cl-letters button:last-child { border-radius: 0 5px 5px 0; }
+.cl-letters button:first-child { margin-left: 0; }
 .cl-letters button:hover, .cl-letters button:active, .cl-letters button.on { background: #2f6fd6; color: #fff; }
 .cl-letters button:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 2px; }
 /* v3.204: фильтр по машинам (static/unit-filter.js) — заголовок как у «Клиент», окно — то же .client-flt-pop */
@@ -1122,9 +1058,6 @@ button.hitch-ic:hover { background: #e6dfcc; }
 #fleet-tbody tr.row-done td { background: #f1f2f3 !important; }
 #fleet-tbody tr.row-done .target-input, #fleet-tbody tr.row-done .xt-input { color: #888; }
 /* v1.79: экран 1500–1799 px — Примечание уже, чтобы поле таргета не наезжало на Delivery */
-@media (min-width: 1500px) and (max-width: 1799px) {
-  #fleet-table .col-note { width: 162px; }
-}
 
 /* ---------- выравнивание заголовков, разделители ---------- */
 /* v3.437: масштаб body { zoom: 0.81 } (v3.413) убран — все размеры пересчитаны в px × 0,81 (целые, шрифты до 0,5);
@@ -1133,8 +1066,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 #fleet-tbody td.dist-cell { text-align: center; }
 .dist-cell .sl { justify-content: center; }
 /* разделитель между машинами — заметнее */
-#fleet-tbody > tr > td { border-bottom: 2px solid #d3d9e0; }
-#fleet-tbody > tr > td { padding-top: 3px; padding-bottom: 3px; }   /* v3.173: «Микс» — между трипами компактнее */
+#fleet-tbody > tr > td { padding-top: 3px; padding-bottom: 3px; border-bottom: 2px solid #d3d9e0; }   /* v3.173: «Микс» — между трипами компактнее */
 /* у пройденной точки код региона читается */
 .target-wrap.pt-done .cc-badge { opacity: .8; }
 
@@ -1146,8 +1078,6 @@ input.pt-here { background: #f3fbf4 !important; box-shadow: 0 0 0 2px #dff3e3; }
 
 /* ---------- v1.82: ноутбук (1500–1799 px, интерфейс 90%) — Таргету больше места ---------- */
 @media (min-width: 1500px) and (max-width: 1799px) {
-  #fleet-table .col-status { width: 146px; }
-  #fleet-table .col-eta    { width: 191px; }   /* v3.426: ETA шире (слот плашки 52 px), Примечание уже */
   #fleet-table .col-note   { width: 104px; }
   #fleet-table .col-delivery { width: 89px; }
   body.sort-manual #fleet-table .col-actions { width: 162px; }
@@ -1171,7 +1101,7 @@ input.pt-here { background: #f3fbf4 !important; box-shadow: 0 0 0 2px #dff3e3; }
 .sort-bar .own-flt { display: none; }
 .sort-bar.has-own .own-flt { display: inline-flex; align-items: center; gap: 3px; }
 #fleet-tbody .disp-sel { display: block; margin-top: 2px; max-width: 100%; font-size: 9px; color: #888; border: 1px solid transparent;
-  background: transparent; padding: 0 2px; border-radius: 3px; cursor: pointer;
+  background: transparent; border-radius: 3px; cursor: pointer;
   -webkit-appearance: none; appearance: none; }
 #fleet-tbody .disp-sel:hover { border-color: #ccc; }
 #fleet-tbody .disp-sel.other { color: #2b6cb0; font-weight: 600; }
@@ -1251,8 +1181,8 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 #fleet-tbody .disp-lbl { display: block; margin-top: 2px; font-size: 9px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #fleet-tbody .disp-lbl.other { color: #2b6cb0; font-weight: 600; }
 /* v3.11: «свернуть / развернуть все» — значок в шапке «Таргет», над построчными ▸ */
-.fold-all-th { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; padding: 0;
-  border: 1px solid #2f6fd6; border-radius: 3px; background: #fff; color: #2f6fd6; font-size: 10.5px; font-weight: 700; line-height: 1; cursor: pointer; }
+.fold-all-th { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); padding: 0;
+  border: 1px solid #2f6fd6; background: #fff; color: #2f6fd6; font-weight: 700; cursor: pointer; }
 .fold-all-th:hover:not(:disabled) { background: #2f6fd6; color: #fff; }
 .fold-all-th:disabled { opacity: .35; cursor: default; }
 /* v3.11: «✓N · +M» — свёрнутые точки; жёлтый уголок — у спрятанных точек есть комментарии */
@@ -1297,7 +1227,6 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 /* попап комментария шире и прокручивается бегунком; редактор шире и выше */
 .com-pop { width: 421px; max-width: calc(100vw - 13px); max-height: 49vh; overflow-y: auto; overscroll-behavior: contain; }
 .com-ed { width: 502px; }
-.com-ed .com-body { min-height: min(454px, 61vh); max-height: 61vh; overflow-y: auto; }   /* v3.214 */
 
 /* ---------- v3.20: чужая правка — красная рамка до клика хозяина трипа ---------- */
 #fleet-tbody .chg-mark { outline: 2px solid #e04b3c !important; outline-offset: -1px; background-color: #fff1ef !important; }
@@ -1343,7 +1272,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
   border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
 
 /* v3.31: общая ширина боковых панелей (карта, Блокнот, калькулятор) по умолчанию и резерв под таблицу */
-:root { --sidew: 405px; }
+:root { --sidew: 405px; --stop-h: 18px; }   /* --stop-h — v3.173: «Микс», строка точки 22 px (было 28) */
 
 /* ---------- v3.26: «Карта 2.0» — панель карты справа, кружки машин, кластеры ---------- */
 @media (min-width: 768px) {
@@ -1376,12 +1305,11 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
   /* v3.32: левый край не двигается — левый отступ тот же, что без панели (--side-ml замеряет sideMarginFix
      в app.js перед открытием), ширину забирает только правый край */
   body { transition: margin-right .25s ease; }
-  body.map-open, body.nb-open, body.calc-open, body.bell-open { --side-res: var(--sidew); }
   body.map-open, body.nb-open, body.calc-open, body.bell-open {
     margin-left: var(--side-ml, 0px);
     margin-right: calc(var(--side-res) + 6px);
     max-width: none;
-  }
+   --side-res: var(--sidew); }
   body.map-resizing, body.ec-resizing { transition: none; }
   body.map-resizing .map-tab, body.map-resizing .nb-tab { transition: none; }
 }
@@ -1510,7 +1438,7 @@ body:not(.sort-manual) .acts-br { display: none; }
   transition: left .25s ease; overflow-y: auto; box-sizing: border-box; padding: 0 10px 10px;
 }
 body.left-open .left-panel { left: 0; }
-.left-head { display: flex; justify-content: flex-end; position: sticky; top: 0; background: #fff; padding: 5px 0; }
+.left-head { position: sticky; top: 0; background: #fff; padding: 5px 0; }
 .left-close { border: 0; background: none; font-size: 14.5px; cursor: pointer; padding: 3px 6px; }
 .left-sec { border-top: 1px solid #e5e5e5; padding-top: 6px; margin-top: 6px; }
 .left-sec-title { font-size: 11.5px; margin: 0 0 5px; }
@@ -1569,12 +1497,8 @@ body.left-open .left-tab.on { background: #eef3fd; opacity: 1; }
 
 /* v3.85: язычки выезжалок — активный как сегмент калькулятора (синий, значок белым силуэтом) */
 @media (min-width: 768px) {
-  html body.map-open .map-tab, html body.calc-open .calc-tab, html body .nb-tab.open, html body.left-open .left-tab.on, html body.bell-open .bell-tab {
-    background: #2f6fd6; border-color: #2f6fd6; opacity: 1;
-    filter: none;
-  }
   /* эмодзи → белый силуэт (текст прозрачный, цвет даёт тень) */
-  html body.map-open .map-tab, html body.calc-open .calc-tab, html body .nb-tab.open, html body.left-open .left-tab.on, html body.bell-open .bell-tab { color: transparent; text-shadow: 0 0 0 #fff; }
+  html body.map-open .map-tab, html body.calc-open .calc-tab, html body .nb-tab.open, html body.left-open .left-tab.on, html body.bell-open .bell-tab { color: transparent; text-shadow: 0 0 0 #fff; background: #2f6fd6; border-color: #2f6fd6; opacity: 1; filter: none; }
 }
 /* v3.85: «Руками» — плашка диспетчера отдельной строкой под номером, а не рядом */
 body.sort-manual #fleet-tbody td:first-child .disp-lbl,
@@ -1749,10 +1673,10 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 /* v3.180: быстрые кнопки «T» / «+1» / «+2» в заголовке TimeSlot (до v3.205 только VL, теперь все), схема «Синий Кальк»; при них текст заголовка — влево */
 /* v3.183: position: sticky у шапки (строка 781) уже даёт контейнер для .sq-wrap; «relative» здесь отключал прилипание и сдвигал заголовок вниз */
 #fleet-table thead th.th-slot.sq-vl { text-align: left; padding-left: 6px; }
-.sq-wrap { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; }
+.sq-wrap { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); display: inline-flex; }
 .sq-wrap[hidden] { display: none; }
-.sq-btn { padding: 0 3px; height: 13px; min-width: 13px; box-sizing: border-box; font-size: 8px; line-height: 11px; cursor: pointer;
-  background: #fff; color: #2f6fd6; border: 1px solid #2f6fd6; border-radius: 3px; }
+.sq-btn { box-sizing: border-box; cursor: pointer;
+  background: #fff; color: #2f6fd6; border: 1px solid #2f6fd6; }
 .sq-btn:hover, .sq-btn:active, .sq-btn.on { background: #2f6fd6; color: #fff; }
 #fleet-table thead th.th-slot.slot-on .sq-btn { background: #fff; color: #2f6fd6; }
 #fleet-table thead th.th-slot.slot-on .sq-btn.on { background: #2f6fd6; color: #fff; border-color: #fff; }
@@ -1766,7 +1690,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 #fleet-table thead th.th-client.client-on::after,
 #fleet-table thead th.th-unit.unit-on::after,
 #fleet-table thead th.th-slot.slot-on::after { background: transparent; color: #fff; }
-.fold-all-th { width: 21px; height: 21px; border-radius: 4px; font-size: 13px; }
+.fold-all-th { height: 21px; }
 .sq-wrap { gap: 0; }
 .sq-btn { position: relative; min-width: 18px; height: 16px; padding: 0 5px; font-size: 9px; line-height: 15px; border-radius: 0; margin-left: -1px; }
 .sq-btn:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
@@ -1818,7 +1742,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .chain-cb:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 2px; }
 
 /* v3.215: редактор комментария — панель Ж / К / цвета / ↶ ↷, поле contenteditable («Синий Кальк») */
-.com-ed .com-body { white-space: pre-wrap; word-break: break-word; overflow-y: auto; cursor: text; }
+.com-ed .com-body { white-space: pre-wrap; word-break: break-word; cursor: text; }
 .com-ed .com-body:empty::before { content: attr(data-ph); color: #999; }
 .com-tb { display: flex; gap: 3px; align-items: center; margin: 3px 0; }
 .com-tb button { min-width: 23px; padding: 2px 6px; background: #fff; color: #2f6fd6; border: 1px solid #2f6fd6; border-radius: 5px; cursor: pointer; font-size: 10.5px; }
@@ -1836,7 +1760,6 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
   box-shadow: 0 8px 24px rgba(20, 35, 60, .22);
   font: 10px/1.35 -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums;
 }
-.tp[hidden] { display: none; }
 .tp[hidden] { display: none; }
 .tp.tp-static { position: static; z-index: auto; max-height: none; box-shadow: none; flex: none; align-self: flex-start; }
 .tp.tp-static .tp-x { display: none !important; }
@@ -1873,7 +1796,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .mp-b { height: 2px; margin: 2px 6px 0; background: #e4e4e4; }
 .mp-b i { display: block; height: 100%; background: #437a15; }
 .mp-lk { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 6px; text-align: left; }
-.mp-a { display: flex; align-items: center; gap: 3px; min-width: 0; color: #2b7bd0; font-size: 9.5px; cursor: default; }
+.mp-a { display: flex; align-items: center; gap: 3px; min-width: 0; color: #2b7bd0; font-size: 9.5px; }
 .mp-a svg { flex: none; color: #5d8fcb; }
 .mp-a span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mp-a { text-decoration: none; cursor: pointer; }
@@ -1954,7 +1877,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .addr-card-val.addr-card-empty { color: #9aa3b2; }
 
 /* v3.233: значок недельного отдыха у ETA (24ка / 45ка) */
-.wk-rest { cursor: pointer; display: inline-block; margin-left: 3px; padding: 0 3px; border: 1px solid #c9d3e3; border-radius: 3px; background: #f4f6fa; color: #5a6a85; font-size: 8px; font-weight: 700; line-height: 11px; vertical-align: middle; cursor: help; }
+.wk-rest { display: inline-block; margin-left: 3px; padding: 0 3px; border: 1px solid #c9d3e3; border-radius: 3px; background: #f4f6fa; color: #5a6a85; font-size: 8px; font-weight: 700; line-height: 11px; vertical-align: middle; cursor: help; }
 .wk-rest.wk-soon { border-color: #f2d48a; background: #fff6dc; color: #9a6a00; }
 .wk-rest.wk-unc { border-style: dashed; }
 
@@ -1997,13 +1920,13 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 #fleet-tbody .unit-cell .mt-pair { display: inline-block; margin-left: 3px; padding: 0 4px; border: 1px solid #2f6fd6; border-radius: 5px; color: #2f6fd6; background: #fff; font-size: 9px; line-height: 13px; font-weight: 600; vertical-align: middle; }
 
 /* v3.258: лог рефа прицепа в Truck Info (полоса по суткам) */
-.rl-card { background: #fff; border: 1px solid #d6e4f7; border-radius: 6px; padding: 8px 11px; margin: 8px 0; max-width: 616px; font-size: 10.5px; line-height: 1.5; color: #1b2230; }
+.rl-card { background: #fff; border: 1px solid #d6e4f7; border-radius: 6px; padding: 8px 11px; margin: 8px 0; font-size: 10.5px; line-height: 1.5; color: #1b2230; }
 .rl-h { margin-bottom: 6px; } .rl-demo { color: #6b7785; font-size: 9px; margin-left: 5px; }
 .rl-sum { display: grid; grid-template-columns: 138px 1fr; gap: 2px 10px; margin-bottom: 8px; } .rl-k { color: #6b7785; }
 .rl-days { border-top: 1px solid #eef3fc; padding-top: 6px; }
 .rl-axis { display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 44px; font-size: 8px; color: #9aa3af; } .rl-axis span:last-child { text-align: right; }
 .rl-day { display: flex; align-items: center; gap: 5px; margin: 2px 0; } .rl-dl { width: 39px; color: #6b7785; font-size: 9.5px; }
-.rl-bar { position: relative; flex: 1; height: 11px; background: #f3f6fb; border-radius: 2px; }
+.rl-bar { position: relative; height: 11px; background: #f3f6fb; border-radius: 2px; }
 .rl-seg { position: absolute; top: 0; height: 100%; border-radius: 2px; display: inline-block; }
 .rl-leg .rl-seg { position: static; width: 11px; height: 8px; margin: 0 2px 0 8px; vertical-align: middle; }
 .rl-s-low { background: #b6bdc8; } .rl-s-ok { background: #79c58f; } .rl-s-good { background: #2e9a52; }
@@ -2174,7 +2097,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .cl-letters button, .sq-btn, .fold-all-th { box-sizing: border-box; height: 18px; min-width: 21px; padding: 0 5px; font-size: 9px; font-weight: 400; line-height: 16px; }
 .cl-letters button:first-child, .sq-btn:first-child { border-radius: 3px 0 0 3px; }
 .cl-letters button:last-child, .sq-btn:last-child { border-radius: 0 3px 3px 0; }
-.fold-all-th { width: 21px; border-radius: 3px; font-size: 9.5px; }
+.fold-all-th { width: 21px; border-radius: 3px; }
 
 /* v3.433: добивка — у средней кнопки B G K не было radius 0 (брауэрное скругление, кнопки выглядели «отдельными»); один шрифт; ▸ крупнее */
 .cl-letters button, .sq-btn, .fold-all-th { font-family: inherit; }
