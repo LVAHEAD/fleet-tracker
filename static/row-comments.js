@@ -1,7 +1,7 @@
 /*
 row-comments.js — комментарий строки и точек (жёлтый уголок, всплывашка, редактор) (v3.75, вынесено из app.js).
 comBtnHtml / comOf / comHead, placeFloat, showComPop / hideComPop, openComEditor / closeComEditor и слушатели таблицы и страницы.
-Опирается на глобалы app.js (rows, STOP_NUM, escapeHtml, uiZoom, saveRows, renderRows…), вызываемые во время работы.
+Опирается на глобалы app.js (rows, STOP_NUM, escapeHtml, saveRows, renderRows…), вызываемые во время работы.
 Грузится ДО app.js (таблица #fleet-tbody к этому моменту уже в DOM). «Чужая правка» (chgSel…markForeign) осталась в app.js.
 */
 
@@ -89,13 +89,12 @@ function comEditorToMd(ed) {
 
 function placeFloat(el, anchor, dx) {
   const a = anchor.getBoundingClientRect();
-  const z = uiZoom();
-  if (el.classList.contains("com-ed")) el.style.maxHeight = Math.max(162, Math.floor(window.innerHeight / z) - 13) + "px";   // v3.223: окно целиком в экране, поле ввода прокручивается
+  if (el.classList.contains("com-ed")) el.style.maxHeight = Math.max(162, Math.floor(window.innerHeight) - 13) + "px";   // v3.223: окно целиком в экране, поле ввода прокручивается
   const w = el.offsetWidth, h = el.offsetHeight;
-  const W = w * z, H = h * z;
-  el.style.left = Math.max(40, Math.min(window.innerWidth - W - 8, a.right - W + (dx || 0))) / z + "px";   // v3.419: слева 40 px — не под боковыми вкладками (🚫 🔗 ? 📍)
+  const W = w, H = h;
+  el.style.left = Math.max(40, Math.min(window.innerWidth - W - 8, a.right - W + (dx || 0))) + "px";   // v3.419: слева 40 px — не под боковыми вкладками (🚫 🔗 ? 📍)
   const top = a.bottom + 6 + H < window.innerHeight ? a.bottom + 6 : Math.max(8, a.top - 6 - H);
-  el.style.top = Math.max(8, Math.min(top, window.innerHeight - H - 8)) / z + "px";   // v3.223: нижний край не уходит за экран
+  el.style.top = Math.max(8, Math.min(top, window.innerHeight - H - 8)) + "px";   // v3.223: нижний край не уходит за экран
 }
 
 function hideComPop() {

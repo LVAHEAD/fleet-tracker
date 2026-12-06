@@ -169,10 +169,9 @@ function markMultiTrips() {
       mtGapLoad(g.dataset.a, g.dataset.b).then((v) => { if (g.isConnected) g.textContent = mtGapText(g.dataset.n, v); });
     });
     const r = inp.getBoundingClientRect();
-    const z = typeof uiZoom === "function" ? uiZoom() : 1;
-    const top = r.bottom + card.offsetHeight * z + 8 > window.innerHeight ? Math.max(8, r.top - card.offsetHeight * z - 4) : r.bottom + 4;
-    card.style.left = Math.max(8, Math.min(r.left, window.innerWidth - card.offsetWidth * z - 8)) / z + "px";
-    card.style.top = top / z + "px";
+    const top = r.bottom + card.offsetHeight + 8 > window.innerHeight ? Math.max(8, r.top - card.offsetHeight - 4) : r.bottom + 4;
+    card.style.left = Math.max(8, Math.min(r.left, window.innerWidth - card.offsetWidth - 8)) + "px";
+    card.style.top = top + "px";
     card.addEventListener("mouseenter", () => clearTimeout(tHide));
     card.addEventListener("mouseleave", () => { tHide = setTimeout(hide, 250); });
     card.addEventListener("click", (ev) => {

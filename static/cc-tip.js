@@ -50,10 +50,10 @@
     card.className = "mt-card tt-card cc-tip";
     card.innerHTML = inner;
     document.body.appendChild(card);
-    const r = b.getBoundingClientRect(), z = typeof uiZoom === "function" ? uiZoom() : 1;
-    const top = r.bottom + card.offsetHeight * z + 8 > window.innerHeight ? Math.max(8, r.top - card.offsetHeight * z - 4) : r.bottom + 4;
-    card.style.left = Math.max(8, Math.min(r.left, window.innerWidth - card.offsetWidth * z - 8)) / z + "px";
-    card.style.top = top / z + "px";
+    const r = b.getBoundingClientRect();
+    const top = r.bottom + card.offsetHeight + 8 > window.innerHeight ? Math.max(8, r.top - card.offsetHeight - 4) : r.bottom + 4;
+    card.style.left = Math.max(8, Math.min(r.left, window.innerWidth - card.offsetWidth - 8)) + "px";
+    card.style.top = top + "px";
     card.addEventListener("mouseenter", () => clearTimeout(tHide));
     card.addEventListener("mouseleave", () => { tHide = setTimeout(hide, 250); });
     card.addEventListener("click", (ev) => {

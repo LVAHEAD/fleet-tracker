@@ -224,10 +224,10 @@ function openDonePop(chip, id, k) {
   swapPop.innerHTML = `<div class="trl-ed-t">Точка ${STOP_NUM[k + 1]}</div>` + items.map((it, i) =>
     `<button type="button" class="choice-it${it.v === m ? " cur" : ""}" data-i="${i}"><span>${it.text}</span><span class="choice-h">${it.hint}</span></button>`).join("");
   document.body.appendChild(swapPop);
-  const r = chip.getBoundingClientRect(), z = uiZoom();
+  const r = chip.getBoundingClientRect();
   swapPop.style.width = "194px";
-  swapPop.style.top = Math.min(window.innerHeight - swapPop.offsetHeight * z - 8, r.bottom + 4) / z + "px";
-  swapPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - swapPop.offsetWidth * z - 8)) / z + "px";
+  swapPop.style.top = Math.min(window.innerHeight - swapPop.offsetHeight - 8, r.bottom + 4) + "px";
+  swapPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - swapPop.offsetWidth - 8)) + "px";
   swapPop.querySelectorAll(".choice-it").forEach((b) => b.addEventListener("click", () => {
     const it = items[Number(b.dataset.i)];
     closeSwapPop();

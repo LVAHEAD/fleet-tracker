@@ -7,7 +7,7 @@ km-bell.js — напоминание «до точки осталось N км�
 Когда КМ до точки (по расчёту строки) упал до порога — всплывающая карточка в углу: «Ок» / «Отложить на 15 мин», звук и системное
 уведомление (вкладка в фоне). Видит только хозяин трипа (`rowIsMine`); при смене хозяина «уже показано» не считается.
 Если вкладка была закрыта — карточка покажется после первого расчёта при открытии. Опирается на глобалы app.js:
-rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
+rows, lastCalcText, saveRows, STOP_NUM, escapeHtml, rowIsMine, rowDisp.
 */
 (function () {
   if (typeof document === "undefined") return;
@@ -97,10 +97,10 @@ rows, lastCalcText, saveRows, STOP_NUM, uiZoom, escapeHtml, rowIsMine, rowDisp.
       + `<label class="kb-snd"><input type="checkbox" class="kb-s"${bl.sound === false ? "" : " checked"}> звук и уведомление браузера</label>`
       + `<div class="trl-ed-b"><button class="trl-ed-cancel" data-a="off">Снять</button><button class="trl-ed-ok" data-a="ok">Сохранить</button></div>`;
     document.body.appendChild(pop);
-    const r = anchor.getBoundingClientRect(), z = typeof uiZoom === "function" ? uiZoom() : 1;
+    const r = anchor.getBoundingClientRect();
     pop.style.width = "219px";
-    pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight * z - 8, r.bottom + 4)) / z + "px";
-    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth * z - 8)) / z + "px";
+    pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, r.bottom + 4)) + "px";
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
     pop.addEventListener("mousedown", (e) => e.stopPropagation());
     // --- дата-время: текст + календарь с понедельника; клик по пустому полю подставляет дату-время из «Даты» ---
     const inp = pop.querySelector(".kb-dt"), cal = pop.querySelector(".kb-cl");

@@ -270,7 +270,7 @@ td input::placeholder { color: #9aa5b5; }
   .rt-resize { display: block; flex: 0 0 10px; align-self: stretch; cursor: ew-resize; position: relative; }
   .rt-resize::after { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: transparent; }
   .rt-resize:hover::after, body.rt-resizing .rt-resize::after { background: rgba(47, 111, 214, .45); }
-  .rt-right { flex: 0 0 var(--rtmap); min-width: 0; position: sticky; top: 6px; height: var(--rtH, calc((100vh - 13px) / var(--uiz, 1))); }
+  .rt-right { flex: 0 0 var(--rtmap); min-width: 0; position: sticky; top: 6px; height: var(--rtH, calc(100vh - 13px)); }
   #route-map { height: 100%; }
   /* «Похожие рейсы» в узкой колонке — две строки: маршрут и цена, ниже мелким клиент · €/км · дата · метки */
   #route-freights .frt-table, #route-freights .frt-table tbody { display: block; width: 100%; }
@@ -1387,7 +1387,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 }
 @media (min-width: 1100px) {
   .map-panel { height: 100vh; }
-  /* карта без масштаба body (зум .9), иначе клики мимо. v3.32: размер — 100 %: новый Chrome проценты на zoom
+  /* v3.32: размер — 100 %: новый Chrome проценты на zoom
      не умножает, «100 % / 1.11» давало карту на 90 % панели (серая полоса справа и снизу) */
   .map-panel #map { width: 100%; height: 100%; }
 }

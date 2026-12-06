@@ -33,12 +33,6 @@ let lastGoodCalc = {};   // v3.298: последний удачный расчё
 let lastCalcText = {}; // rowId -> {status, statusClass, dist, eta} — чтобы renderRows не стирал уже посчитанное
 
 // v1.24: несколько вкладок могут ждать загрузки Google Maps — очередь вместо одного колбэка
-// v1.80: масштаб интерфейса (body { zoom: .9 } на большом экране)
-function uiZoom() {
-  const z = parseFloat(getComputedStyle(document.body).zoom);
-  return z > 0 ? z : 1;
-}
-
 // v3.34: одна ширина всех боковых панелей (🗺, 📓, ⏱): потянул одну — такими же стали остальные.
 // --sidepw — ширина панелей (помнит браузер, "side-w2"); --sidew (405, v3.437; было 500 при zoom 0,81) — резерв, на который сужается таблица, не меняется.
 window.sidePanelW = (() => {
@@ -46,7 +40,7 @@ window.sidePanelW = (() => {
   const KEY = "side-w2", OLD_KEY = "side-w", DEF = 405, MIN = 308;
   const root = document.documentElement;
   let cur = DEF;
-  const clamp = (w) => Math.max(MIN, Math.min(Math.round((window.innerWidth / uiZoom()) * 0.85), Math.round(w)));
+  const clamp = (w) => Math.max(MIN, Math.min(Math.round(window.innerWidth * 0.85), Math.round(w)));
   function set(w) {
     cur = clamp(w);
     root.style.setProperty("--sidepw", cur + "px");
@@ -61,8 +55,7 @@ window.sidePanelW = (() => {
   function drag(e, bodyCls, onEnd) {
     e.preventDefault();
     document.body.classList.add(bodyCls);
-    const z = uiZoom();
-    const move = (ev) => set((window.innerWidth - ev.clientX) / z);
+    const move = (ev) => set((window.innerWidth - ev.clientX));
     const up = () => {
       document.removeEventListener("mousemove", move);
       document.removeEventListener("mouseup", up);
@@ -96,7 +89,7 @@ function sideMarginFix() {
 function sideMarginApply() {
   if (sideMlFrac == null) return;
   const frac = window.innerWidth >= 1100 ? sideMlFrac : 0;   // v3.35: страница во всю ширину — отступ 0, без подстановки 2,5 %
-  document.documentElement.style.setProperty("--side-ml", Math.round(frac * window.innerWidth / uiZoom()) + "px");
+  document.documentElement.style.setProperty("--side-ml", Math.round(frac * window.innerWidth) + "px");
 }
 window.addEventListener("resize", sideMarginApply);
 
@@ -876,9 +869,8 @@ function attachRowHandlers(one) {
       const r = e.currentTarget.getBoundingClientRect();
       const h = menu.offsetHeight, w = menu.offsetWidth;
       const up = r.bottom + 4 + h > window.innerHeight;
-      const z = uiZoom();   // v1.80: страница в масштабе 90% — координаты окна делим на масштаб
-      menu.style.top = (up ? r.top - 4 - h * z : r.bottom + 4) / z + "px";
-      menu.style.left = Math.max(8, r.right - w * z) / z + "px";
+      menu.style.top = (up ? r.top - 4 - h : r.bottom + 4) + "px";
+      menu.style.left = Math.max(8, r.right - w) + "px";
     });
 
     // v3.22: «✓ Завершён» — кнопка у строки, где все точки пройдены, и пункт меню ⋯ (хозяин и назначающие)

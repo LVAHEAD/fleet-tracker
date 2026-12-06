@@ -1,6 +1,6 @@
 /*
 ferry-menu.js — меню выбора линии парома у ETA точки после порта (v3.193). ferryMenu(anchor, ferry, current, onPick).
-Опирается на глобалы app.js (escapeHtml, uiZoom); стили — .cor-pop / .cor-o (как у коридора). Грузится ДО app.js.
+Опирается на глобалы app.js (escapeHtml); стили — .cor-pop / .cor-o (как у коридора). Грузится ДО app.js.
 */
 let ferPop = null;
 function closeFerryMenu() { if (ferPop) { ferPop.remove(); ferPop = null; } }
@@ -18,9 +18,9 @@ function ferryMenu(anchor, ferry, current, onPick) {
     `<div class="cor-f">часы в пути + Gate-In 2 ч; отход — из «Даты» точки-порта</div>`;
   document.body.appendChild(pop);
   ferPop = pop;
-  const r = anchor.getBoundingClientRect(), z = uiZoom();
-  pop.style.left = Math.round((r.left + window.scrollX) / z) + "px";
-  pop.style.top = Math.round((r.bottom + window.scrollY + 4) / z) + "px";
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.round((r.left + window.scrollX)) + "px";
+  pop.style.top = Math.round((r.bottom + window.scrollY + 4)) + "px";
   pop.addEventListener("click", (e) => {
     const b = e.target.closest(".cor-o");
     if (!b) return;

@@ -31,8 +31,7 @@ function fitRouteMapHeight() {
   if (getComputedStyle(right).position !== "sticky") { right.style.removeProperty("--rtH"); return; }   // одна колонка
   const top = right.getBoundingClientRect().top;
   if (!top && !right.offsetHeight) return;                                                             // вкладка скрыта
-  const uiz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--uiz")) || 1;
-  const h = Math.max(243, (window.innerHeight - Math.max(top, 8) - 8) / uiz);   // v3.437: 300 → 243 (без zoom 0,81)
+  const h = Math.max(243, window.innerHeight - Math.max(top, 8) - 8);
   right.style.setProperty("--rtH", Math.round(h) + "px");
 }
 

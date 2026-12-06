@@ -1,7 +1,7 @@
 /*
 corridor-menu.js — коридор ИТ ↔ Бенелюкс / восток FR: плашка ⛰ и меню выбора коридора (Флот и From → To) (v3.77, вынесено из app.js).
 COR_TUNNEL, corridorChip, corridorMenu, closeCorridorMenu и слушатели страницы (клик мимо / Esc закрывают меню).
-Опирается на глобалы app.js (escapeHtml, fmtKm, uiZoom), вызываемые во время работы. Используется в app.js и route-tab.js. Грузится ДО app.js.
+Опирается на глобалы app.js (escapeHtml, fmtKm), вызываемые во время работы. Используется в app.js и route-tab.js. Грузится ДО app.js.
 */
 
 // ---------- v3.32: коридор ИТ ↔ Бенелюкс / восток FR — плашка и меню выбора (Флот и From → To) ----------
@@ -38,9 +38,9 @@ function corridorMenu(anchor, info, current, onPick) {
       `<div class="cor-f">${state === "load" ? "Считаю км через каждый коридор…" : state === "err" ? "Км не посчитать — выбор всё равно работает" : "км по дорогам от машины / точки до цели"}</div>`;
   };
   draw();
-  const r = anchor.getBoundingClientRect(), z = uiZoom();
-  pop.style.left = Math.round((r.left + window.scrollX) / z) + "px";
-  pop.style.top = Math.round((r.bottom + window.scrollY + 4) / z) + "px";
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.round((r.left + window.scrollX)) + "px";
+  pop.style.top = Math.round((r.bottom + window.scrollY + 4)) + "px";
   pop.addEventListener("click", (e) => {
     const b = e.target.closest(".cor-o");
     if (!b) return;

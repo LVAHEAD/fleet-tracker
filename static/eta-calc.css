@@ -172,7 +172,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-mbox.empty .ec-mempty { display: flex; }
 .ec-mbox.empty .ec-map { visibility: hidden; }
 
-/* большой экран: body { zoom: .9 } — панель на всю высоту; карта без масштаба, иначе клики мимо */
+/* большой экран: панель на всю высоту */
 @media (min-width: 1100px) {
   .ec-panel { height: 100vh; }
 }

@@ -76,12 +76,11 @@ function openTrailerEditor(id, anchor) {
   // v3.364: строка могла перерисоваться, пока была открыта карточка «не хватает данных» — старый якорь отцеплен (rect = 0,0, окно улетало в угол)
   if (!anchor || !anchor.isConnected) anchor = document.querySelector(`#fleet-tbody tr[data-id="${id}"] .unit-input`) || document.querySelector(`#fleet-tbody tr[data-id="${id}"]`) || document.body;
   const r = anchor.getBoundingClientRect();
-  const z = uiZoom();
   // v3.128: позицию пересчитываем и после появления «ближайших» / ошибки — иначе кнопки уезжают за низ экрана
   const place = () => {
     if (!trlEd) return;
-    trlEd.style.top = Math.max(8, Math.min(window.innerHeight - trlEd.offsetHeight * z - 8, r.bottom + 4)) / z + "px";
-    trlEd.style.left = Math.max(8, Math.min(window.innerWidth - trlEd.offsetWidth * z - 8, r.left)) / z + "px";   // v3.389: от левого края номера, не уезжает влево под панель
+    trlEd.style.top = Math.max(8, Math.min(window.innerHeight - trlEd.offsetHeight - 8, r.bottom + 4)) + "px";
+    trlEd.style.left = Math.max(8, Math.min(window.innerWidth - trlEd.offsetWidth - 8, r.left)) + "px";   // v3.389: от левого края номера, не уезжает влево под панель
   };
   place();
   const inp = trlEd.querySelector(".trl-ed-in");

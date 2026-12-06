@@ -5,7 +5,7 @@ trailer-swap.js — перецеп: смена тягача у прицепа (v
 (у ① — row.swap), точка ✓ вручную, вместо буквы L/O — значок ⇄; «Нет» — обычный ✓. Повторный клик по номеру такой точки — отмена перецепа.
 До ✓ у точки с траком в цели тип нейтральный «L/O» (ptLo), на сортировку L→O, фильтр и цвет строки она не влияет.
 Опирается на глобалы trailer-link.js и app.js (rows, findUnitNo, normNo, saveRows, renderRows, calcRow, dropRow, removeMarker, toggleDone,
-lastCalcText, loText / loClass / loTitle, escapeHtml, uiZoom), вызываемые во время работы. Грузится ДО app.js.
+lastCalcText, loText / loClass / loTitle, escapeHtml), вызываемые во время работы. Грузится ДО app.js.
 */
 
 // ---------- чистые функции (без DOM — их гоняет tests/test_v3108.py через node) ----------
@@ -158,10 +158,9 @@ function openSwapPop(anchor, title, note, buttons, chk) {
     <div class="trl-ed-b">${buttons.map((b, i) => `<button data-i="${i}" class="${b.ok ? "trl-ed-ok" : "trl-ed-cancel"}">${b.text}</button>`).join("")}</div>`;
   document.body.appendChild(swapPop);
   const r = anchor.getBoundingClientRect();
-  const z = uiZoom();
   swapPop.style.width = "227px";
-  swapPop.style.top = Math.min(window.innerHeight - swapPop.offsetHeight * z - 8, r.bottom + 4) / z + "px";
-  swapPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - swapPop.offsetWidth * z - 8)) / z + "px";
+  swapPop.style.top = Math.min(window.innerHeight - swapPop.offsetHeight - 8, r.bottom + 4) + "px";
+  swapPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - swapPop.offsetWidth - 8)) + "px";
   swapPop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     const fn = buttons[Number(b.dataset.i)].fn;
     const box = swapPop.querySelector(".swap-chk-in");
