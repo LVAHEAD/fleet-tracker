@@ -2118,14 +2118,14 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 
 /* v3.425: плашки 24ка / 45ка (и красная ⚠) — в правом слоте ячейки ETA, у всех строк на одной вертикали */
 /* v3.427: слот плашки закреплён у правого края .sl (absolute) — не зависит от длины текста ETA; справа под него зарезервировано место */
-.eta-cell .sl { position: relative; padding-right: 58px; }
-.eta-cell .sl > .wk-rest, .eta-cell .sl > .wk-over { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); margin: 0; width: 52px; height: 18px; padding: 0; box-sizing: border-box; text-align: center; line-height: 16px; white-space: nowrap; }   /* одна высота у серой и красной */
+.eta-cell .sl { padding-right: 0; }   /* v3.431: плашка снова в потоке (margin-left: auto), текст сжимается и не лезет под неё */
+.eta-cell .sl > .wk-rest, .eta-cell .sl > .wk-over { position: static; transform: none; margin: 0 2px 0 auto; flex: none; width: 52px; height: 18px; padding: 0; box-sizing: border-box; text-align: center; line-height: 16px; white-space: nowrap; }   /* одна высота у серой и красной */
 
 /* v3.429: кнопка ⊘/🚫/NB в строке ETA не сжимается (после резерва 58 px под плашку flex ужимал её до полоски) */
 .eta-cell .sl > .eta-nb { flex: none; }
 
 /* v3.430: ЕТА — строгая сетка. Колонки строки: кнопка (26+6) · значок (15) · дата · «лок.» (слот 26) · пометки (56 / ⛴ / ⚠) · плашка (52, справа) */
 .eta-cell { font-variant-numeric: tabular-nums; }
-.eta-cell .sl > .eta-x-t, .eta-cell .sl > .eta-tacho, .eta-cell .sl > .done-eta { display: inline-block; min-width: 128px; flex: none; }   /* значок 15 + дата ~80 + «лок.» 30 */
+.eta-cell .sl > .eta-x-t, .eta-cell .sl > .eta-tacho, .eta-cell .sl > .done-eta { display: inline-block; flex: 0 1 128px; min-width: 0; overflow: hidden; }   /* слот 128, но при нехватке места сжимается — плашка не наезжает на время (v3.431) */   /* значок 15 + дата ~80 + «лок.» 30 */
 .eta-cell .sl .tz-loc { display: inline-block; width: 26px; margin-left: 4px; white-space: nowrap; }
 .eta-cell .sl > .eta-nb { height: 20px; }   /* строка точки 22 px (--stop-h): кнопка 24 px резалась по рамке сверху и снизу */
