@@ -1316,7 +1316,7 @@ function etaCellHtml(row, c, composed) {
     } else if (ce && (ce.eta_tacho || ce.eta_local)) {
       const wk = ce.tacho_weeklimit ? '<span class="wk-mark" title="Недельный лимит вождения кончится по пути">56</span>' : "";
       const fb = ce.ferry ? `<button type="button" class="fer-b${ce.ferry.manual ? " fer-man" : ""}${ce.ferry.late ? " fer-late" : ""}" data-i="${i}" title="Паром: ${escapeHtml(ce.ferry.label)}${ce.ferry.manual ? " (выбран вручную)" : " (авто)"}. Клик — выбрать другую линию">⛴${ce.ferry.late ? "⚠" : ""}</button>` : "";   // v3.193
-      inner = `${wk}<span class="eta-x-t"><span class="eta-ic">⏱${c.etaGps ? "≈" : ""}</span>${escapeHtml(ce.eta_tacho || ce.eta_local)}${tzBadge(ce.eta_tz)}</span>${weeklyOverHtml(c.weekly, ce.eta_tacho || ce.eta_local, x.delivery)}${fb}`;
+      inner = `<span class="eta-x-t"><span class="eta-ic">⏱${c.etaGps ? "≈" : ""}</span>${escapeHtml(ce.eta_tacho || ce.eta_local)}${tzBadge(ce.eta_tz)}</span>${wk}${weeklyOverHtml(c.weekly, ce.eta_tacho || ce.eta_local, x.delivery)}${fb}`;
       const fv = fixViewAllowed() ? fixVerdict(x.delivery, ce.eta_tacho || ce.eta_local, ce.tacho_left) : null;   // v3.229
       if (fv && !(nbAt === i && c.onArr)) { inner = fixRollHtml(inner, fv); chk.lines.unshift("🎯 " + fv.text); }
       tip = [`Точка ${STOP_NUM[i + 2]}: ${x.target}`,
@@ -1704,7 +1704,7 @@ async function calcRow(id, why, pre) {
         : `<span class="eta-tacho eta-only">${escapeHtml(data.eta_local)}${tzBadge(data.eta_tz)}</span>`;
       // v1.46: "56" — одиночка упирается в недельный лимит вождения, стоп до пн 00:00 UTC
       if (data.tacho_weeklimit) {
-        etaText = `<span class="wk-mark" title="Недельный лимит вождения кончится по пути — стоп до пн 00:00 UTC (02:00 CEST), учтено в ⏱ ETA">56</span>` + etaText;
+        etaText = etaText + `<span class="wk-mark" title="Недельный лимит вождения кончится по пути — стоп до пн 00:00 UTC (02:00 CEST), учтено в ⏱ ETA">56</span>`;   // v3.430: пометка «56» — после даты, в слоте пометок
       }
       const osa = onSiteArr(row, data, 0);
       if (osa) { etaText = osa.html; onArr = osa.arr; }
@@ -1750,7 +1750,7 @@ async function calcRow(id, why, pre) {
         const wk = data.tacho_weeklimit ? '<span class="wk-mark" title="Недельный лимит вождения кончится по пути">56</span>' : "";
         const osa = onSiteArr(row, data, act0);
         if (osa) onArr = osa.arr;
-        etaCore = osa ? osa.html : `${wk}<span class="eta-x-t"><span class="eta-ic">⏱${data.eta_gps ? "≈" : ""}</span>${escapeHtml(et || "—")}${tzBadge(data.eta_tz)}</span>`;
+        etaCore = osa ? osa.html : `<span class="eta-x-t"><span class="eta-ic">⏱${data.eta_gps ? "≈" : ""}</span>${escapeHtml(et || "—")}${tzBadge(data.eta_tz)}</span>${wk}`;
         const delA = act0 === 0 ? row.delivery : ((row.extra || [])[act0 - 1] || {}).delivery;   // v3.229: фикс у первой непройденной
         const fvA = !osa && fixViewAllowed() ? fixVerdict(delA, et, data.tacho_left) : null;
         if (fvA) etaCore = fixRollHtml(etaCore, fvA);

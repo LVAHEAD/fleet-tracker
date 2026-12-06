@@ -615,7 +615,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 #fleet-table .col-target   { width: 270px; }
 #fleet-table .col-delivery { width: 125px; }
 #fleet-table .col-dist     { width: 84px; }
-#fleet-table .col-eta      { width: 232px; }
+#fleet-table .col-eta      { width: 252px; }
 #fleet-table .col-actions  { width: 76px; }
 /* L/O — полоска слева + (v1.48) снова бледная заливка всей строки */
 #fleet-tbody tr.lo-row-L td { background: #F0F6FD; }
@@ -674,7 +674,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 .route-bans[hidden] { display: none; }
 
 /* ---------- v1.46: недельный лимит вождения ---------- */
-.wk-mark { display: inline-block; margin-right: 4px; padding: 0 4px; border-radius: 3px; background: #c0392b; color: #fff; font-size: 10px; font-weight: 700; line-height: 15px; cursor: help; }
+.wk-mark { display: inline-block; margin: 0 0 0 4px; padding: 0 4px; border-radius: 3px; background: #c0392b; color: #fff; font-size: 10px; font-weight: 700; line-height: 15px; cursor: help; }
 
 /* ---------- v1.48: NoBan — кнопка в начале ETA ---------- */
 .eta-nb {
@@ -1108,7 +1108,7 @@ input.pt-here { background: #f3fbf4 !important; box-shadow: 0 0 0 3px #dff3e3; }
 /* ---------- v1.82: ноутбук (1500–1799 px, интерфейс 90%) — Таргету больше места ---------- */
 @media (min-width: 1500px) and (max-width: 1799px) {
   #fleet-table .col-status { width: 180px; }
-  #fleet-table .col-eta    { width: 214px; }   /* v3.426: ETA шире (слот плашки 52 px), Примечание уже */
+  #fleet-table .col-eta    { width: 236px; }   /* v3.426: ETA шире (слот плашки 52 px), Примечание уже */
   #fleet-table .col-note   { width: 128px; }
   #fleet-table .col-delivery { width: 110px; }
   body.sort-manual #fleet-table .col-actions { width: 200px; }
@@ -2123,3 +2123,9 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 
 /* v3.429: кнопка ⊘/🚫/NB в строке ETA не сжимается (после резерва 58 px под плашку flex ужимал её до полоски) */
 .eta-cell .sl > .eta-nb { flex: none; }
+
+/* v3.430: ЕТА — строгая сетка. Колонки строки: кнопка (26+6) · значок (15) · дата · «лок.» (слот 26) · пометки (56 / ⛴ / ⚠) · плашка (52, справа) */
+.eta-cell { font-variant-numeric: tabular-nums; }
+.eta-cell .sl > .eta-x-t, .eta-cell .sl > .eta-tacho, .eta-cell .sl > .done-eta { display: inline-block; min-width: 128px; flex: none; }   /* значок 15 + дата ~80 + «лок.» 30 */
+.eta-cell .sl .tz-loc { display: inline-block; width: 26px; margin-left: 4px; white-space: nowrap; }
+.eta-cell .sl > .eta-nb { height: 20px; }   /* строка точки 22 px (--stop-h): кнопка 24 px резалась по рамке сверху и снизу */
