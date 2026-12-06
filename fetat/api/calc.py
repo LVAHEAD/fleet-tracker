@@ -85,6 +85,8 @@ def api_calc_batch():
     if not isinstance(items, list) or not 1 <= len(items) <= CALC_BATCH_MAX:
         return jsonify({"error": f"Нужен список items (1–{CALC_BATCH_MAX} строк)"}), 400
     user = current_user_email()
+    if request.args.get("profile") == "1":
+        return _profile_batch(items, user)
     t0 = time.perf_counter()
     stats = []   # v3.439: по строке — (ожидание в пуле, время строки, замер по сервисам)
 
@@ -105,6 +107,42 @@ def api_calc_batch():
     resp = jsonify({"results": list(_calc_pool.map(one, items))})
     resp.headers["Server-Timing"] = _server_timing(stats, time.perf_counter() - t0)
     return resp
+
+
+def _profile_batch(items, user):
+    """v3.440: ?profile=1 (только админы) — пачка в одном потоке под cProfile, без кеша результата;
+    ответ — время по строкам и топ функций по собственному (tottime) и полному (cumtime) времени. Расчёт тот же."""
+    import cProfile
+    import os
+    import io
+    import pstats
+
+    from fetat.config import FLEET_ADMINS
+    from fetat.utils.text import canon_email
+
+    if not user or canon_email(user) not in FLEET_ADMINS:
+        return jsonify({"error": "только для админов"}), 403
+    prof, rows = cProfile.Profile(), []
+    for p in items:
+        if not isinstance(p, dict):
+            continue
+        timing.start()
+        t = time.perf_counter()
+        prof.enable()
+        try:
+            calc_row(dict(p))
+        except Exception as e:
+            warn("calc-profile", e)
+        finally:
+            prof.disable()
+        rows.append({"unit": p.get("unit"), "ms": round((time.perf_counter() - t) * 1000),
+                     "net": {k: [n, round(s * 1000)] for k, (n, s) in timing.stop().items()}})
+    out = {"rows": rows}
+    for key in ("tottime", "cumulative"):
+        buf = io.StringIO()
+        pstats.Stats(prof, stream=buf).sort_stats(key).print_stats(30)
+        out[key] = [ln.replace(os.getcwd() + "/", "") for ln in buf.getvalue().split("\n")[6:40]]
+    return jsonify(out)
 
 
 def _server_timing(stats, total):
