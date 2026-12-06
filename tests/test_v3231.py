@@ -23,7 +23,7 @@ class ObjectAtTest(unittest.TestCase):
 
     def test_endpoint(self):
         from fetat import create_app
-        from fetat.api import mapon as api
+        from fetat.api import mapon_objects as api   # v3.446: /api/mapon-object-at — в mapon_objects.py
         c = create_app().test_client()
         self.assertEqual(c.get("/api/mapon-object-at").status_code, 400)
         with mock.patch.object(api, "MAPON_API_KEY", "k"), \

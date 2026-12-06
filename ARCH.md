@@ -35,7 +35,7 @@
 | `fetat/services/route_calc.py` | From → To: `route_calc(payload) -> (ответ, код)`, мультимаршрут с паромами |
 | `fetat/store/fleet_store.py` | общий Флот: Firestore / память, права на удаление, 🔒, корзина 7 дней, проверка полей; архив завершённых трипов `fleet_done` (навсегда) |
 | `fetat/api/meta.py` | `/`, `/api/me`, `/api/changelog`, `/api/google-usage`, `/gusage`, `/api/google-usage/log`; `current_user_email` (IAP) |
-| `fetat/api/mapon.py` | `/api/units` (v3.38: у тягачей — координаты, едет / стоит, курс — слой `static/units-layer.js`), `/api/truck-info`, `/api/nearest-units`, `/api/mapon-units`, `/api/mapon-objects`, `/api/mapon-check` |
+| `fetat/api/mapon.py` | `/api/units` (v3.38: у тягачей — координаты, едет / стоит, курс — слой `static/units-layer.js`), `/api/truck-info`, `/api/nearest-units`, `/api/mapon-units`, `/api/mapon-objects`, `/api/mapon-check` ; v3.446: разбит — `mapon_objects.py` (выгрузки юнитов / объектов, объект у точки), `mapon_rating.py` (подписки тахографа, рейтинг экипажей), `mapon_reefer.py`, `mapon_check.py`, `mapon_stops.py` (стоянки, паркинги); тот же `bp`, подключаются в конце `mapon.py` |
 | `fetat/api/calc.py` | `/api/calc`, `/api/route` → services; `/api/eta-plan` — расклад калькулятора (v3.39) |
 | `fetat/api/reference.py` | `/api/region-codes`, `/api/locate`, `/api/addresses`, `/api/freights`, `/api/bans` |
 | `fetat/api/fleet.py` | `/api/fleet*`: чтение, sync (смена `disp` — только назначающий), 🔒, корзина, восстановление, импорт; завершить / вернуть / список завершённых (`complete`, `reopen`, `done` — хозяин или назначающий); `/api/dispatchers` |
