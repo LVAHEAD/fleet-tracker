@@ -56,7 +56,7 @@ class V3233(unittest.TestCase):
 
     def test_front(self):
         js = rd("static", "app.js")
-        self.assertIn("weeklyChipHtml(c.weekly)", js)
+        self.assertIn("function weeklyChipHtml(", js)   # v3.431: вызов из ячейки ETA убран (серая плашка), функция осталась
         self.assertIn("weekly: data.weekly_rest", js)
         self.assertIn(".wk-rest", rd("static", "style.css"))
 
