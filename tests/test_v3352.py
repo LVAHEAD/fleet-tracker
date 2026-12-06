@@ -1,4 +1,5 @@
 """v3.352: режим наблюдения ✓ по прицепу (fetat/domain/trailer_done.py) и попап «нет прицепа / даты ①» (static/trailer-link.js)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -55,8 +56,8 @@ class WiringTest(unittest.TestCase):
         self.assertIn("lt[\"done_cmp\"]", s)
 
     def test_front(self):
-        self.assertIn("lt.done_cmp.text", self.read("static", "app.js"))
-        self.assertIn("tripBasicsPopup(id)", self.read("static", "app.js"))
+        self.assertIn("lt.done_cmp.text", APP_JS)
+        self.assertIn("tripBasicsPopup(id)", APP_JS)
         t = self.read("static", "trailer-link.js")
         self.assertIn("function tripBasicsPopup", t)
         self.assertIn("openSwapPop", t)

@@ -1,4 +1,5 @@
 """v3.233: срок и тип недельного отдыха (24ка / 45ка) у ETA, история водителя 28 суток."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from unittest import mock
@@ -55,7 +56,7 @@ class V3233(unittest.TestCase):
         self.assertEqual(len(ddd["weekly"]), 1)
 
     def test_front(self):
-        js = rd("static", "app.js")
+        js = APP_JS
         self.assertIn("function weeklyChipHtml(", js)   # v3.431: вызов из ячейки ETA убран (серая плашка), функция осталась
         self.assertIn("weekly: data.weekly_rest", js)
         self.assertIn(".wk-rest", rd("static", "style.css"))

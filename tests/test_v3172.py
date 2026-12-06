@@ -1,4 +1,5 @@
 """v3.172: время ручной ✓ — отъезд с ближайшей стоянки Mapon в 100 м, иначе время нажатия."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -116,7 +117,7 @@ console.log(JSON.stringify({
         self.assertNotIn("лок.", d["plain"])
 
     def test_payload_has_done_click(self):
-        with open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8") as f:
+        with appjs_io() as f:
             self.assertIn("done_click: doneClickArray(row)", f.read())
 
 

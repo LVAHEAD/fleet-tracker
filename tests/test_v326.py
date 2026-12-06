@@ -1,5 +1,6 @@
 """v3.26: Италия ↔ Бенелюкс / восток Франции в обход Швейцарии (Инсбрук / Монблан / Фрежюс);
 «впритык» — решает Google; подпись правила во From → To; «Карта 2.0»; «Для Claude» — текст заранее."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from unittest import mock
@@ -171,7 +172,7 @@ class MapPanelTest(unittest.TestCase):
         self.assertLess(html.index("app.js"), html.index("map-panel.js"))
 
     def test_mechanics_present(self):
-        js = self.read("static/app.js") + self.read("static/map-core.js")   # v3.71: блок карты — в map-core.js
+        js = APP_JS + self.read("static/map-core.js")   # v3.71: блок карты — в map-core.js
         for name in ("function recluster", "function syncMapVisibility", "function selectFromMap",
                      "function truckIcon", 'localStorage.getItem("fleet-target-v326")', "rowFilteredOut(rid)"):
             self.assertIn(name, js, name)

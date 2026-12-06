@@ -1,6 +1,7 @@
 """v3.136: «+» / «×» у точки не прячут трип фильтром L / O (NP-7454 при фильтре O).
 Причина: lastCalcText сбрасывался, авто-✓ пропадали, пройденная ① считалась открытой, тип строки менялся на L.
 Гоняет настоящий static/fleet-sort-filter.js через node (нет node — пропуск)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -93,7 +94,7 @@ class AddStopKeepsRowType(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_app_uses_shift(self):
-        with open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8") as f:
+        with appjs_io() as f:
             src = f.read()
         self.assertIn("shiftDoneFlags(id, k + 1, 1)", src)
         self.assertIn("shiftDoneFlags(id, k, -1)", src)

@@ -1,4 +1,5 @@
 """v3.226: яркая «C» (NO / 200 км от Стокгольма), км пройденных точек только из кеша, строка «сегодня» в калькуляторе."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from unittest import mock
@@ -29,7 +30,7 @@ class V3226(unittest.TestCase):
             g.assert_not_called()
 
     def test_front(self):
-        app = rd("static", "app.js")
+        app = APP_JS
         self.assertIn("done_leg_km: x.done_leg_km", app)          # extraCalc больше не теряет км пройденной точки
         self.assertIn("chain-hi", app)
         self.assertIn(".chain-cell.chain-hi .chain-cb:not(:checked)", rd("static", "style.css"))

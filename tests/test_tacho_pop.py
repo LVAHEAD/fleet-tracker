@@ -1,4 +1,5 @@
 """v3.217: всплывашка статуса — числа tacho_panel и подключение клиентской части."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -41,5 +42,5 @@ class PanelTest(unittest.TestCase):
 
     def test_client_wired(self):
         self.assertIn("tacho-pop.js", rd("templates", "index.html"))
-        self.assertIn("data-tp", rd("static", "app.js"))
+        self.assertIn("data-tp", APP_JS)
         self.assertIn("Europe/Riga", rd("static", "tacho-pop.js"))

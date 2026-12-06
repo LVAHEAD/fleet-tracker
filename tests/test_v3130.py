@@ -1,4 +1,5 @@
 """v3.130: чужие алерты без мигания (тихий значок), значки по центру плашки, клик по плашке «на точке» — зум 17."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import re
@@ -49,7 +50,7 @@ class V3130(unittest.TestCase):
         self.assertNotIn('data-k="fuel"] { display: inline-block; }', css)
 
     def test_pill_click_zoom(self):
-        app = read("static", "app.js")
+        app = APP_JS
         self.assertIn('e.target.closest(".ot-pill")) { otPillClick(id); return; }', app)
         self.assertIn("function otPillClick(id)", app)
         self.assertIn("map.setZoom(17)", app)

@@ -1,4 +1,5 @@
 """v3.191: паромы Германия ↔ Финляндия — выбор линии (fetat/domain/ferries.py)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import unittest
 
 from fetat.domain.ferries import find_ferry, GATE_IN_H, LINES, PORTS
@@ -113,8 +114,8 @@ class FerryDepartureTest(unittest.TestCase):
         import os
         r = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         rd = lambda *p: open(os.path.join(r, *p), encoding="utf-8").read()
-        self.assertIn("ferry: x.ferry || null", rd("static", "app.js"))      # иначе ⛴ не дойдёт до подсказки
-        self.assertIn("ferryDeps(row)", rd("static", "app.js"))
+        self.assertIn("ferry: x.ferry || null", APP_JS)      # иначе ⛴ не дойдёт до подсказки
+        self.assertIn("ferryDeps(row)", APP_JS)
         self.assertIn("pos.ferries", rd("static", "map-core.js"))
 
 
@@ -135,8 +136,8 @@ class FerryMenuTest(unittest.TestCase):
         rd = lambda *p: open(os.path.join(r, *p), encoding="utf-8").read()
         html = rd("templates", "index.html")
         self.assertLess(html.index("ferry-menu.js"), html.index("filename='app.js'"))
-        self.assertIn("ferryMenu(b,", rd("static", "app.js"))
-        self.assertIn("row.ferry ? { ferry: row.ferry }", rd("static", "app.js"))
+        self.assertIn("ferryMenu(b,", APP_JS)
+        self.assertIn("row.ferry ? { ferry: row.ferry }", APP_JS)
 
 
 class TerminalCoordsSyncTest(unittest.TestCase):

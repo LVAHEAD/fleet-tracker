@@ -1,4 +1,5 @@
 """v3.221: «off» в /gusage по расстоянию до линии; всплывашка тахографа — над флагом / значком экипажа; копирование номера прицепа."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import pathlib
 import time
 import unittest
@@ -40,7 +41,7 @@ class FrontTest(unittest.TestCase):
         self.assertIn("!t.closest(AREA)", js)
 
     def test_copy_trailer_number(self):
-        js = rd("static", "app.js")
+        js = APP_JS
         self.assertIn('class="hitch-pill trl-copy"', js)
         self.assertIn("navigator.clipboard.writeText", js)
         self.assertIn(".trl-copy", rd("static", "style.css"))

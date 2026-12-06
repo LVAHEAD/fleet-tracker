@@ -1,4 +1,5 @@
 """Обновление Флота: старый статус не затирается «…» (calc-busy), 16 потоков, подробный замер шага route."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -12,7 +13,7 @@ def read(*p):
 
 class CalcBusy(unittest.TestCase):
     def test_busy_class_instead_of_blanking(self):
-        s = read("static", "app.js")
+        s = APP_JS
         self.assertIn('tr.classList.add("calc-busy")', s)
         self.assertIn('tr.classList.remove("calc-busy")', s)        # снимается при любом исходе (finally)
         self.assertIn("calc-busy", read("static", "style.css"))

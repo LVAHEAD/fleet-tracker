@@ -1,6 +1,7 @@
 """v3.229: фикс-время точки — парсер FIX / F, раньше слота можно до 1 ч, вердикт (опоздает / нет 2 ч после слота / ждёт),
 ожидание у фикс-точки сдвигает ETA следующих точек (calc_extra_stops), остаток смены и вождения на приезде (plan).
 Клиентские чистые функции — через node (нет node — пропуск)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -165,7 +166,7 @@ class FixPayloadTest(unittest.TestCase):
 
 class FixSourceTest(unittest.TestCase):
     def test_fix_view_for_everyone(self):
-        app = _read("static", "app.js")
+        app = APP_JS
         self.assertIn("function fixViewAllowed", app)
         self.assertNotIn('dispTag(fleetMe()) === "VL"', app)    # v3.384: фикс-вердикт у всех, не пилот VL
         self.assertIn("fix_at", app)

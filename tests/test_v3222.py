@@ -1,4 +1,5 @@
 """v3.222: всплывашка рефа «как Freezer в Mapon» — моточасы и режим работы в reefer_summary, модуль static/reefer-pop.js."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -65,7 +66,7 @@ class V3222(unittest.TestCase):
             self.assertIn(s, js)
         self.assertNotIn("Battery voltage", js)             # в ответе Mapon этого поля нет — плитку не рисуем
         self.assertIn("reefer-pop.js", rd("templates", "index.html"))
-        app = rd("static", "app.js")
+        app = APP_JS
         self.assertEqual(app.count("${rp} title="), 2)       # обе плашки (Temp и NoTemp) несут data-rp
 
 

@@ -1,4 +1,5 @@
 """v3.122: км плеча у пройденных точек ②③… (у ① остаётся ✓)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from unittest import mock
@@ -46,7 +47,7 @@ class V3122(unittest.TestCase):
 
     def test_client_shows_km(self):
         self.assertIn("done_leg_km", read("static", "done-marks.js"))
-        s = read("static", "app.js")
+        s = APP_JS
         self.assertIn("done-km done-km-n", s)
         self.assertIn("done-km-n", read("static", "style.css"))
 

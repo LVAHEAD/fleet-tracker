@@ -1,4 +1,5 @@
 """v3.105: память режима «экипаж» — две карты видели раньше, Mapon потерял вторую (OI-3194: два дня 👥, потом «соло»)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import time
 import unittest
 
@@ -98,7 +99,7 @@ class FrontMemoryTest(unittest.TestCase):
     def test_frontend_and_autofield_wired(self):
         import os
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(root, "static", "app.js"), encoding="utf-8") as f:
+        with appjs_io() as f:
             js = f.read()
         self.assertIn("keepCrewSeen(row, data)", js)
         self.assertIn("crew_seen: Math.floor(row.crewSeen.t / 1000)", js)

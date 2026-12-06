@@ -1,5 +1,6 @@
 """v3.228: кнопка «B G K» в шапке Флота (только VL, фильтр по началу названия клиента, static/client-filter.js — через node)
 и переключение разделов левой панели как у правых (призрак уезжает, новая выезжает, ярлыки на месте)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -74,7 +75,7 @@ class WiringTest(unittest.TestCase):
         html = _read("templates", "index.html")
         self.assertIn('id="status-th"', html)
         self.assertIn('class="st-lbl"', html)
-        self.assertIn("clientLetters.render()", _read("static", "app.js"))
+        self.assertIn("clientLetters.render()", APP_JS)
 
     def test_left_panel_ghost_swap(self):
         js, css = _read("static", "left-panel.js"), _read("static", "style.css")

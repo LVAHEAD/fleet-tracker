@@ -1,4 +1,5 @@
 """v3.195: именные плашки — pointKind (static/point-kind.js): граница → B, База → home, порт → port, брокер (customs) → cust. Гоняет настоящий файл через node."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -53,7 +54,7 @@ class PointKindTest(unittest.TestCase):
         idx = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
         self.assertIn("point-kind.js", idx)
         self.assertIn('id="addrBaseRefresh"', idx)
-        app = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
+        app = APP_JS
         self.assertEqual(app.count("pointKind("), 4)
 
 

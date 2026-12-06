@@ -1,4 +1,5 @@
 """v3.152: вкладка «Адреса» — поиск, карточка, проверка дубля и форма (без отправки на аппрув)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -15,7 +16,7 @@ class AddrTab(unittest.TestCase):
         from fetat import APP_VERSION
         top = [ln for ln in read("CHANGELOG.md").splitlines() if ln[:1].isdigit()][0]
         self.assertTrue(top.startswith(APP_VERSION + " ("))
-        self.assertIn("ГПС, название, машина, код, город", read("static", "app.js"))
+        self.assertIn("ГПС, название, машина, код, город", APP_JS)
 
     def test_markup(self):
         html = read("templates", "index.html")

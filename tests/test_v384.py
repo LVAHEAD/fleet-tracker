@@ -1,3 +1,4 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from unittest import mock
@@ -49,7 +50,7 @@ class FrontSourceTest(unittest.TestCase):
         rd = lambda *p: open(os.path.join(root, *p), encoding="utf-8").read()
         self.assertIn("function refreshRoute(rowId)", rd("static", "map-core.js"))
         self.assertIn("drawRoute(id, isSelected(id))", rd("static", "map-core.js"))
-        self.assertIn("refreshRoute(id)", rd("static", "app.js"))
+        self.assertIn("refreshRoute(id)", APP_JS)
         self.assertIn("cor-warn", rd("static", "corridor-menu.js"))
 
 

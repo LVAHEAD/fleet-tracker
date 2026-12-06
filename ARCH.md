@@ -39,6 +39,7 @@
 | `fetat/api/calc.py` | `/api/calc`, `/api/route` → services; `/api/eta-plan` — расклад калькулятора (v3.39) |
 | `fetat/api/reference.py` | `/api/region-codes`, `/api/locate`, `/api/addresses`, `/api/freights`, `/api/bans` |
 | `fetat/api/fleet.py` | `/api/fleet*`: чтение, sync (смена `disp` — только назначающий), 🔒, корзина, восстановление, импорт; завершить / вернуть / список завершённых (`complete`, `reopen`, `done` — хозяин или назначающий); `/api/dispatchers` |
+| `static/fleet-data.js`, `side-panels.js`, `fleet-rows.js`, `row-calc.js`, `app.js` | фронтенд Флота (v3.444: бывший один `app.js`, части грузятся по порядку, общие глобальные): данные строк и списки → правые панели → отрисовка строк и обработчики → расчёт и автообновление → запуск и вкладки. Код, который при загрузке вызывает функцию, должен стоять не раньше её части. Тесты ищут текст во всех частях — `tests/appjs.py` |
 | `static/map-core.js` | карта Флота (v3.71, вынесено из app.js): `initMap`, машины, таргеты, плашки, кластеры, `drawRoute`; грузится до `app.js` |
 | `static/dispatchers.js` | диспетчер строки и фильтр «Мои / Все» (v3.80, вынесено из app.js): `ownFilter`, `fleetMe`, `rowDisp`, `rowPassesOwn`, `DISP_LIST`, `loadDispatchers`, `dispHtml`; грузится до `app.js` |
 | `static/fleet-sort-filter.js` | сортировка Флота и фильтр L/O (v3.79, вынесено из app.js): `sortMode`, `manualOrder`, `displayOrder`, `loFilter`, `computeOrder`, `orderedRows`, `rowLoKind`, `stripeRow`, `rowPassesFilter`; переменные присваиваются и из `app.js`; грузится до `app.js` |

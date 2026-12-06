@@ -1,5 +1,6 @@
 """v3.25: разбивка счёта Google (ключи, методы, ошибки), «час ещё идёт», прогноз по последним суткам,
 отправка счётчика при остановке, фильтр «Все + диспетчеры», «✓ Завершить?» второй строкой."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 from datetime import datetime, timezone
@@ -164,7 +165,7 @@ class FrontendTest(unittest.TestCase):
         self.assertNotIn("own-sel", html)
 
     def test_complete_button_after_controls(self):
-        js = self.read("static/app.js")
+        js = APP_JS
         i_menu = js.index('<button class="del-btn">✕ удалить строку</button>')
         i_cmpl = js.index('<button class="cmpl-btn" hidden')
         # v3.95: «✓ Завершить» перенесена в ячейку машины (слева, под диспетчером) — до меню строки

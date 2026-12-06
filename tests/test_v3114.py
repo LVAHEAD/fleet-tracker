@@ -1,5 +1,6 @@
 """v3.114: ⏱ калькулятор подтягивает данные машины (общий сбор seed как у строки Флота, /api/unit-seed)
 и фильтр по клиентам во Флоте (static/client-filter.js, чистые функции — через node; нет node — пропуск)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -135,7 +136,7 @@ class WiringTest(unittest.TestCase):
         self.assertEqual(js.count("applySeed("), 3)    # объявление, fromRow, ftSeed
         self.assertEqual(js.count("fleetCrewFor(from)"), 2)       # v3.115: ручной 👤 / 👥 из строки Флота — и в /api/route, и в /api/unit-seed
         self.assertIn("fleetCrewFor(froms[0])", _read("static", "route-tab.js"))
-        self.assertIn("function fleetCrewFor(", _read("static", "app.js"))
+        self.assertIn("function fleetCrewFor(", APP_JS)
 
     def test_client_filter_wiring(self):
         self.assertIn("rowPassesClient(row)", _read("static", "fleet-sort-filter.js"))

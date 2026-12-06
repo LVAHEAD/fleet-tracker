@@ -1,3 +1,4 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import time
 import unittest
 from unittest import mock
@@ -34,7 +35,7 @@ class FrontSourceTest(unittest.TestCase):
     def test_markers(self):
         import os
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        app = open(os.path.join(root, "static", "app.js"), encoding="utf-8").read()
+        app = APP_JS
         self.assertIn("function onSiteArr(row, data, k)", app)
         css = open(os.path.join(root, "static", "style.css"), encoding="utf-8").read()
         self.assertIn(".eta-arr.eta-arr-late", css)

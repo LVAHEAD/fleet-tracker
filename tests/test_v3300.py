@@ -1,7 +1,8 @@
 """v3.300: подсказки целей и машин — только по набранному тексту, пустое поле без списка."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import pathlib
 
-S = (pathlib.Path(__file__).resolve().parents[1] / "static" / "app.js").read_text(encoding="utf-8")
+S = APP_JS
 
 
 def test_points_empty_has_no_list():

@@ -1,4 +1,5 @@
 """v3.119: Temp / NoTemp на плашке рефа (поле строки noTemp)."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -17,7 +18,7 @@ class V3119(unittest.TestCase):
         self.assertIn("comps.some((c) => c.on)) {", s)
 
     def test_pill_toggle(self):
-        s = read("static", "app.js")
+        s = APP_JS
         self.assertIn("rf-nt rf-tog", s)
         self.assertIn("${un}${reeferPillHtml(lt, row)}${far}", s)
         self.assertIn("toggleNoTemp", read("static", "trailer-link.js"))

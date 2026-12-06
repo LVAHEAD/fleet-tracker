@@ -1,4 +1,5 @@
 """v3.34: тревоги рефа — порог по уставке (заморозка 5°, охлаждёнка 3°), вес состава с CAN тягача."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import unittest
 
 from tests import A
@@ -88,7 +89,7 @@ class SidePanelWidthTest(unittest.TestCase):
     """v3.34: одна ширина всех боковых панелей; резерв таблицы прежний."""
 
     def test_one_width(self):
-        js = read("static/app.js")
+        js = APP_JS
         self.assertIn("window.sidePanelW", js)
         self.assertIn('"side-w"', js)
         for f in ("static/map-panel.js", "static/eta-calc.js", "static/notebook.js"):

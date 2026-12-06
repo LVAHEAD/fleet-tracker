@@ -1,4 +1,5 @@
 """v3.236: подсказка у открытой точки (holdHtml), done_hint в ответе строки."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import unittest
 
@@ -12,7 +13,7 @@ def rd(*p):
 
 class V3236(unittest.TestCase):
     def test_front(self):
-        js = rd("static", "app.js")
+        js = APP_JS
         self.assertIn("function holdHtml(c, j)", js)
         self.assertIn("holdHtml(c, i + 1)", js)
         self.assertIn("hold: data.done_hint", js)

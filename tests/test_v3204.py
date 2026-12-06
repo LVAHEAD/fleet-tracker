@@ -1,5 +1,6 @@
 """v3.204: фильтр по машинам во Флоте (static/unit-filter.js, чистые функции — через node; нет node — пропуск),
 столбец «C» (цепи), сортировка «загрузка», розовое «C» (SE / NO), метка под клиентом."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import json
 import os
 import shutil
@@ -104,7 +105,7 @@ class WiringTest(unittest.TestCase):
         self.assertLess(sf.index("rowPassesClient(row)"), sf.index("rowPassesUnit(row)"))
         css = _read("static", "style.css")
         self.assertIn("th.th-unit.unit-on", css)
-        self.assertIn("unitFilterMark()", _read("static", "app.js"))   # заголовок обновляется при смене L / O
+        self.assertIn("unitFilterMark()", APP_JS)   # заголовок обновляется при смене L / O
 
     def test_chain_column(self):
         html = _read("templates", "index.html")
@@ -112,7 +113,7 @@ class WiringTest(unittest.TestCase):
         self.assertLess(html.index("col-chain"), html.index("col-status"))
         self.assertIn(">C</th>", html)
         self.assertIn('"chain"', _read("fetat", "store", "fleet_store.py"))
-        js = _read("static", "app.js")
+        js = APP_JS
         self.assertIn('class="chain-cell"', js)
         self.assertIn('setRowField(id, "chain"', js)
         self.assertIn("chain-need", js)
@@ -123,7 +124,7 @@ class WiringTest(unittest.TestCase):
         self.assertIn('"load"', sf)
         self.assertIn("function loadKey", sf)
         self.assertIn('data-sort="load"', _read("templates", "index.html"))
-        app = _read("static", "app.js")
+        app = APP_JS
         self.assertIn("markDateText", app)
         self.assertIn('"красный"', app)
         self.assertIn("seg-open", app)

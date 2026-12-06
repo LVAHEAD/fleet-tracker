@@ -1,4 +1,5 @@
 """v3.126: статистика рефрешей, список эндпоинтов, ↻ сначала видимые строки."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import re
 import unittest
 
@@ -30,7 +31,7 @@ class V3126(unittest.TestCase):
         self.assertIn("/api/warm", [e["path"] for e in eps])
 
     def test_calc_all_rows_visible_first(self):
-        js = open("static/app.js", encoding="utf-8").read()
+        js = APP_JS
         self.assertIn("rowPassesFilter", js[js.index("function calcAllRows"):js.index("// ---------- v1.59: автообновление")])
         self.assertIn("/api/refresh-stat", js)
 

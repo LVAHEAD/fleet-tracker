@@ -1,4 +1,5 @@
 """v3.132: тихое обновление (версия в /api/presence, peek не продлевает онлайн) и пустая строка только у своего диспетчера."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from appjs import APP_JS, appjs_io  # noqa: E402  v3.444
 import os
 import re
 import unittest
@@ -45,7 +46,7 @@ class FrontendSourceTest(unittest.TestCase):
         self.assertIn("rowPassesFilterWith(row, rowPassesOwn)", src)
 
     def test_add_row_switches_filter_to_self(self):
-        src = _read("static/app.js")
+        src = APP_JS
         self.assertRegex(src, r"if \(!rowPassesOwn\(nr\)\)")
 
     def test_update_pill_wired(self):
