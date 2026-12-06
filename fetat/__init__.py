@@ -1,6 +1,6 @@
 """F.ETA.T — пакет приложения. Структура и правила — CLAUDE.md, история рефакторинга — REFACTOR.md."""
 
-APP_VERSION = "3.441"
+APP_VERSION = "3.442"
 
 
 def create_app():
@@ -21,6 +21,9 @@ def create_app():
 
         if os.environ.get("K_SERVICE") and not meta.current_user_email():
             abort(403)
+        if os.environ.get("K_SERVICE"):
+            from fetat.services.warm import warm_on_start
+            warm_on_start()   # v3.442: первый запрос нового инстанса — прогрев Mapon для всего Флота в фоне
 
     @app.after_request
     def _cache_static(resp):

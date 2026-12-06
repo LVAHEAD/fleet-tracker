@@ -252,33 +252,14 @@ _warm_last = {"at": 0.0}
 def api_warm():
     """v3.124: прогрев кешей Mapon (тахограф, история водителей) для машин, которые открыты в таблице.
     Зовёт сама страница раз в ~4 мин, пока вкладка видна, — к ↻ данные уже свежие. Ничего не пишет."""
-    from concurrent.futures import ThreadPoolExecutor
-    from fetat.clients.mapon import fetch_units, get_driver_rests, get_tacho
-    from fetat.config import MAPON_API_KEY
-    from fetat.services.fleet_calc import _find_unit
+    from fetat.services.warm import warm_units
     import time as _t
     if _t.time() - _warm_last["at"] < WARM_MIN_GAP:
         return jsonify({"ok": True, "warmed": 0, "skipped": True})
     _warm_last["at"] = _t.time()
     body = request.get_json(force=True, silent=True) or {}
     names = [str(x) for x in (body.get("units") or [])][:60]
-    units = fetch_units(MAPON_API_KEY)
-
-    def one(q):
-        try:
-            unit, err = _find_unit(units, q)
-            if err or not unit or not unit.get("unit_id"):
-                return 0
-            tacho, _e = get_tacho(unit["unit_id"], max_age=150)
-            for d in (tacho or {}).get("drivers") or []:
-                if d.get("driver_id"):
-                    get_driver_rests(d["driver_id"], max_age=1500)
-            return 1
-        except Exception as e:
-            warn("warm", e)
-            return 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        n = sum(ex.map(one, names))
+    n = warm_units(names, workers=6)   # v3.442: то же, что прогрев при старте инстанса (fetat/services/warm.py)
     return jsonify({"ok": True, "warmed": n})
 
 
