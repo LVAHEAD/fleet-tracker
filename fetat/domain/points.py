@@ -84,10 +84,25 @@ def find_unit_exact(units, query):
     q = normalize(query)
     if not q:
         return None
-    for u in units:
-        if q == normalize(u.get("number")) or q == normalize(u.get("label")):
-            return u
-    return None
+    return _unit_index(units).get(q)
+
+
+_unit_idx = (None, 0, {})
+
+
+def _unit_index(units):
+    """v3.441: номер / название → машина для того же списка units (раньше — перебор с normalize на каждый вызов,
+    профиль v3.440: ~0,7 с на 8 строк). Первая машина в порядке списка, как у перебора."""
+    global _unit_idx
+    src, n, idx = _unit_idx
+    if src is not units or n != len(units):
+        idx = {}
+        for u in units:
+            for k in (normalize(u.get("number")), normalize(u.get("label"))):
+                if k and k not in idx:
+                    idx[k] = u
+        _unit_idx = (units, len(units), idx)
+    return idx
 
 
 def is_gps_text(s):
@@ -338,8 +353,9 @@ def _auto_done(tstr, t, lat, lng, unit, stops_box, since=None):
                 left = haversine_km(unit["lat"], unit["lng"], lat, lng) > DONE_LEFT_KM
                 near = lambda a, b: haversine_km(a, b, lat, lng) <= DONE_RADIUS_KM
             if left and is_transit(tstr):          # v3.49: проезд — трек / короткие стоянки в зоне
+                dlat = TRANSIT_NEAR_KM / 111.19 + 1e-9   # v3.441: дальше по широте — заведомо дальше (haversine ≥ R·|Δφ|)
                 for p in recent_passes(unit.get("unit_id")) or []:
-                    if any(haversine_km(a, b, lat, lng) <= TRANSIT_NEAR_KM and near(a, b) for a, b in p["pts"]):
+                    if any(abs(a - lat) <= dlat and haversine_km(a, b, lat, lng) <= TRANSIT_NEAR_KM and near(a, b) for a, b in p["pts"]):
                         if p["end"] >= since and p["end"] > (auto_at or 0):
                             auto_at, auto_arr = p["end"], None   # проезд: приезда по треку нет
             if left and not auto_at:
