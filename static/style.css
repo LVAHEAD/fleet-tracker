@@ -2142,3 +2142,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .cl-letters button:first-child { border-radius: 4px 0 0 4px; }
 .cl-letters button:last-child { border-radius: 0 4px 4px 0; }
 .fold-all-th { font-size: 15px; line-height: 18px; }
+
+/* v3.436: склейка кнопок без отрицательного margin — при zoom .9 (дробные пиксели) средняя кнопка (G) округлялась на 1 px выше соседних; вместо margin -1px у второй и третьей убирается левая рамка */
+.cl-letters button, .sq-btn { margin-left: 0; }
+.cl-letters button + button, .sq-btn + .sq-btn { border-left-width: 0; }
