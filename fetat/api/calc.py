@@ -14,6 +14,7 @@ from fetat.services.corridors import corridor_options
 from fetat.services.fleet_calc import calc_row
 from fetat.services.route_calc import from_crew, route_calc, unit_seed
 from fetat.services.trip_gap import trip_gap, trip_gap_line
+from fetat.utils import timing
 from fetat.utils.log import warn
 
 bp = Blueprint("calc", __name__)
@@ -84,17 +85,47 @@ def api_calc_batch():
     if not isinstance(items, list) or not 1 <= len(items) <= CALC_BATCH_MAX:
         return jsonify({"error": f"Нужен список items (1–{CALC_BATCH_MAX} строк)"}), 400
     user = current_user_email()
+    t0 = time.perf_counter()
+    stats = []   # v3.439: по строке — (ожидание в пуле, время строки, замер по сервисам)
 
     def one(p):
-        if not isinstance(p, dict):
-            return {"error": "Плохие данные строки"}
+        t1 = time.perf_counter()
+        timing.start()
         try:
-            return _calc_one(p, user)[0]
-        except Exception as e:
-            warn("calc-batch", e)
-            return {"error": "Ошибка расчёта"}
+            if not isinstance(p, dict):
+                return {"error": "Плохие данные строки"}
+            try:
+                return _calc_one(p, user)[0]
+            except Exception as e:
+                warn("calc-batch", e)
+                return {"error": "Ошибка расчёта"}
+        finally:
+            stats.append((t1 - t0, time.perf_counter() - t1, timing.stop()))
 
-    return jsonify({"results": list(_calc_pool.map(one, items))})
+    resp = jsonify({"results": list(_calc_pool.map(one, items))})
+    resp.headers["Server-Timing"] = _server_timing(stats, time.perf_counter() - t0)
+    return resp
+
+
+def _server_timing(stats, total):
+    """v3.439: Server-Timing для calc-batch: total — весь запрос; row — самая долгая строка; wait — самое долгое
+    ожидание свободного потока; mapon / routes / firestore / http — сумма по строкам (строки идут параллельно)."""
+    ms = lambda s: round(s * 1000)
+    parts = [f'total;dur={ms(total)};desc="{len(stats)} rows"']
+    if stats:
+        parts.append(f"row;dur={ms(max(s[1] for s in stats))}")
+        parts.append(f"wait;dur={ms(max(s[0] for s in stats))}")
+        fresh = sum(1 for s in stats if s[2])
+        parts.append(f'net;dur=0;desc="{fresh} of {len(stats)} rows called APIs"')
+        agg = {}
+        for _w, _d, acc in stats:
+            for k, (n, sec) in acc.items():
+                a = agg.setdefault(k, [0, 0.0])
+                a[0] += n
+                a[1] += sec
+        for k, (n, sec) in sorted(agg.items()):
+            parts.append(f'{k};dur={ms(sec)};desc="{n} calls"')
+    return ", ".join(parts)
 
 
 @bp.route("/api/route", methods=["POST"])

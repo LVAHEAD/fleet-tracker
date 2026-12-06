@@ -2,11 +2,14 @@
 Mapon, Firestore, Google Routes — каждый вызов без пула открывал соединение заново (~50–150 мс).
 Если requests.get / post / patch / delete подменены (тесты, replay), идём через подмену."""
 import threading
+import time
 
 import requests
 from requests.adapters import HTTPAdapter
 
 import requests.api
+
+from fetat.utils import timing
 
 # оригиналы — из requests.api: подмена requests.get (до или после импорта этого модуля) их не трогает
 _ORIG = {m: getattr(requests.api, m) for m in ("get", "post", "patch", "delete")}
@@ -29,9 +32,13 @@ def _get_session():
 
 def call(method, url, **kw):
     fn = getattr(requests, method)
-    if fn is not _ORIG[method]:
-        return fn(url, **kw)
-    return getattr(_get_session(), method)(url, **kw)
+    t = time.perf_counter()
+    try:
+        if fn is not _ORIG[method]:
+            return fn(url, **kw)
+        return getattr(_get_session(), method)(url, **kw)
+    finally:
+        timing.add(timing.kind_of(url), time.perf_counter() - t)   # v3.439: замер calc-batch (Server-Timing)
 
 
 def get(url, **kw):
