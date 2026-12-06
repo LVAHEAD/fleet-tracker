@@ -147,8 +147,9 @@ function rowPassesClient(row) {
       + '<button type="button" class="cf-reset">Сбросить</button></div><div class="cf-list"></div>';
     document.body.appendChild(pop);
     const r = th.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
-    pop.style.top = (r.bottom + 4) + "px";
+    const z = typeof uiZoom === "function" ? uiZoom() : 1;   // v3.434: при body { zoom: .9 } fixed-координаты масштабируются — окно вставало выше заголовка
+    pop.style.left = Math.max(8, Math.min(r.left / z, window.innerWidth / z - pop.offsetWidth - 8)) + "px";
+    pop.style.top = (r.bottom / z + 4) + "px";
     fillList();
     pop.querySelector(".cf-search").addEventListener("input", fillList);
     pop.querySelector(".cf-list").addEventListener("change", (e) => {
