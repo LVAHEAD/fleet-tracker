@@ -1274,13 +1274,29 @@ function holdHtml(c, j) {
   if (!h || h.open !== j) return "";
   return ` <span class="hold-mark" title="${escapeHtml(`После этой точки уже была стоянка на точке ${STOP_NUM[h.later + 1]}. Авто-✓ ${STOP_NUM[h.later + 1]} не ставим, пока эта не пройдена — если проехали, отметьте ✓ вручную`)}">⚠</span>`;
 }
+// v3.425: свёрнутый трип — плашка недельного отдыха (24ка / 45ка) не должна пропадать вместе со скрытыми строками:
+// если она была только на скрытых точках — ставим её на первую видимую строку
+function foldWeeklyFix(row, c, lines) {
+  if (!folded(row) || !c.weekly || !c.weekly.need) return;
+  const v0 = foldVisible(row)[0], h = Math.round(c.weekly.need / 3600);
+  const has = (k, cls) => lines[k].includes('class="' + cls);
+  const idx = lines.map((_, k) => k);
+  const hidOver = idx.filter((k) => hideK(row, k) && has(k, "wk-over"));
+  let add = "";
+  if (hidOver.length && !idx.some((k) => !hideK(row, k) && has(k, "wk-over"))) {
+    add = ` <span class="wk-over" title="${escapeHtml(`Свёрнутые точки ${hidOver.map((k) => STOP_NUM[k + 1]).join(", ")}: ETA позже срока недельного отдыха (${h}ка) — раскройте трип, чтобы увидеть, на какой точке`)}">⚠ ${h}ка</span>`;
+  } else if (hideK(row, 0) && has(0, "wk-rest") && !idx.some((k) => !hideK(row, k) && has(k, "wk-rest") ) && !idx.some((k) => !hideK(row, k) && has(k, "wk-over"))) {
+    add = weeklyChipHtml(c.weekly);
+  }
+  if (add) lines[v0] = lines[v0].replace(/<\/div>$/, add + "</div>");
+}
 function etaCellHtml(row, c, composed) {
   // v1.82: ① пройдена — кнопка NB/🚫 на строке первой непройденной точки (c.nbAt — её индекс в extra)
   const nbAt = c.nbAt != null ? c.nbAt : null;
   const firstEta = c.eta_tacho || c.eta_local || c.eta;
   const first = (composed && nbAt == null ? composed.html : (c.eta || "—")) + weeklyChipHtml(c.weekly)
     + (c.eta && !c.done && !/✓|пройден/.test(c.eta) ? weeklyOverHtml(c.weekly, firstEta, row.delivery) : "") + holdHtml(c, 0);
-  if (!row.extra || !row.extra.length) return first;
+  if (!row.extra || !row.extra.length) return `<div class="sl">${first}</div>`;   // v3.425: в .sl — плашка 24ка/45ка встаёт в правый слот, как у трипов
   const lines = [`<div class="sl${hideK(row, 0) ? " fold-hide" : ""}">${first}</div>`];
   row.extra.forEach((x, i) => {
     const ce = c.extra && c.extra[i];
@@ -1319,6 +1335,7 @@ function etaCellHtml(row, c, composed) {
     }
     lines.push(`<div class="sl${lateCls}${hideK(row, i + 1) ? " fold-hide" : ""}" title="${escapeHtml(tip)}"><span class="eta-nb-sp"></span>${inner}${holdHtml(c, i + 1)}</div>`);
   });
+  foldWeeklyFix(row, c, lines);
   return lines.join("");
 }
 
