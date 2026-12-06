@@ -2129,3 +2129,9 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .eta-cell .sl > .eta-x-t, .eta-cell .sl > .eta-tacho, .eta-cell .sl > .done-eta { display: inline-block; flex: 0 1 128px; min-width: 0; overflow: hidden; }   /* слот 128, но при нехватке места сжимается — плашка не наезжает на время (v3.431) */   /* значок 15 + дата ~80 + «лок.» 30 */
 .eta-cell .sl .tz-loc { display: inline-block; width: 26px; margin-left: 4px; white-space: nowrap; }
 .eta-cell .sl > .eta-nb { height: 20px; }   /* строка точки 22 px (--stop-h): кнопка 24 px резалась по рамке сверху и снизу */
+
+/* v3.432: кнопки шапки — один размер и стиль. Стиль — как у T / +1 / +2 (радиус 4, шрифт 11, обычный); размер — как у B G K (высота 22, мин. ширина 26) */
+.cl-letters button, .sq-btn, .fold-all-th { box-sizing: border-box; height: 22px; min-width: 26px; padding: 0 6px; font-size: 11px; font-weight: 400; line-height: 20px; }
+.cl-letters button:first-child, .sq-btn:first-child { border-radius: 4px 0 0 4px; }
+.cl-letters button:last-child, .sq-btn:last-child { border-radius: 0 4px 4px 0; }
+.fold-all-th { width: 26px; border-radius: 4px; font-size: 12px; }
