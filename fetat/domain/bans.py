@@ -166,8 +166,24 @@ COUNTRY_TZ = {"PT": "Europe/Lisbon", "FI": "Europe/Helsinki", "EE": "Europe/Tall
               "LV": "Europe/Riga", "LT": "Europe/Vilnius"}   # остальные наши — CET
 
 
+_rc_cache = {}   # v3.443: (polyline, dist_km) -> результат; один маршрут считается при каждом обновлении строки
+_RC_MAX = 256
+
+
 def route_countries(polyline, dist_km):
-    """Страны по маршруту: [(cc, km_from, km_to)] в км Google-маршрута."""
+    """Страны по маршруту: [(cc, km_from, km_to)] в км Google-маршрута. v3.443: результат запоминается
+    (чистая функция полилинии и км; вызывающие только читают)."""
+    key = (polyline or "", dist_km)
+    hit = _rc_cache.get(key)
+    if hit is None:
+        hit = tuple(tuple(s) for s in _route_countries(polyline, dist_km))
+        if len(_rc_cache) >= _RC_MAX:
+            _rc_cache.clear()
+        _rc_cache[key] = hit
+    return hit
+
+
+def _route_countries(polyline, dist_km):
     pts = _decode_polyline(polyline or "")
     if len(pts) < 2:
         return []

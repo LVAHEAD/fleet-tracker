@@ -2150,7 +2150,7 @@ function calcAllRows(opts) {
   // v3.243: строки — пачками по CALC_BATCH одним запросом /api/calc-batch; счётчик ↻ растёт по пачкам
   const run = (list) => {
     const t1 = performance.now();
-    return Promise.resolve(calcRowsBatch(list.map((r) => r.id), kind === "auto" ? "auto" : "all")).finally(() => {
+    return Promise.resolve(calcRowsBatch(list.map((r) => r.id), kind === "auto" ? "auto" : (kind === "open" ? "open" : "all"))).finally(() => {
       const sec = (performance.now() - t1) / 1000;
       if (sec > slow.sec) slow = { unit: list.map((r) => r.unit).join(", "), sec };
     });

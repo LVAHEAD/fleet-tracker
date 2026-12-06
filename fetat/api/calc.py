@@ -21,8 +21,11 @@ bp = Blueprint("calc", __name__)
 
 # Кеш готового расчёта строки: Флот общий, автообновление идёт из каждой открытой вкладки.
 # Автопроход (why=auto) берёт свежий результат того же запроса, если он моложе CALC_RESULT_TTL;
-# правка, загрузка и ручной ↻ всегда считают заново и кладут результат в кеш.
+# правка и ручной ↻ всегда считают заново и кладут результат в кеш.
 CALC_RESULT_TTL = 180
+# v3.443: открытие страницы (why=open) тоже берёт готовый расчёт, если он моложе CALC_OPEN_TTL: Флот открыт у нескольких
+# диспетчеров, и каждый заход раньше пересчитывал все строки заново. Правка и ручной ↻ по-прежнему считают всегда.
+CALC_OPEN_TTL = 90
 _calc_cache = {}
 _calc_cache_lock = threading.Lock()
 
@@ -32,10 +35,10 @@ def _calc_key(payload):
     return json.dumps(p, sort_keys=True, ensure_ascii=False, default=str)
 
 
-def _calc_cached(key, now):
+def _calc_cached(key, now, ttl=CALC_RESULT_TTL):
     with _calc_cache_lock:
         hit = _calc_cache.get(key)
-    if hit and now - hit[0] < CALC_RESULT_TTL:
+    if hit and now - hit[0] < ttl:
         return hit[1]
     return None
 
@@ -51,8 +54,8 @@ def _calc_one(payload, user):
     """Расчёт одной строки с кешем автопрохода -> (ответ, код). Общий для /api/calc и /api/calc-batch."""
     why = payload.get("why") or "edit"
     key, now = _calc_key(payload), time.time()
-    if why == "auto":
-        hit = _calc_cached(key, now)
+    if why in ("auto", "open"):
+        hit = _calc_cached(key, now, CALC_RESULT_TTL if why == "auto" else CALC_OPEN_TTL)
         if hit is not None:
             return hit, 200
     set_route_ctx(why, user, payload.get("unit"))   # v3.13: разбивка в счётчике
