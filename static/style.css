@@ -2135,3 +2135,10 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .cl-letters button:first-child, .sq-btn:first-child { border-radius: 4px 0 0 4px; }
 .cl-letters button:last-child, .sq-btn:last-child { border-radius: 0 4px 4px 0; }
 .fold-all-th { width: 26px; border-radius: 4px; font-size: 12px; }
+
+/* v3.433: добивка — у средней кнопки B G K не было radius 0 (брауэрное скругление, кнопки выглядели «отдельными»); один шрифт; ▸ крупнее */
+.cl-letters button, .sq-btn, .fold-all-th { font-family: inherit; }
+.cl-letters button { border-radius: 0; }
+.cl-letters button:first-child { border-radius: 4px 0 0 4px; }
+.cl-letters button:last-child { border-radius: 0 4px 4px 0; }
+.fold-all-th { font-size: 15px; line-height: 18px; }
