@@ -84,6 +84,8 @@ function rowPassesClient(row) {
     th.title = n ? `Фильтр по клиентам: выбрано ${n} — клик, чтобы изменить` : "Фильтр по клиентам — клик";
   };
   const rerender = () => { mark(); if (typeof renderRows === "function") renderRows(); };
+  // v3.435: B G K и галочки окна «Клиент» синхронизированы в обе стороны. Клиенты буквы — те, у кого название начинается на неё (в списке окна)
+  const letterKeys = (pre) => clientList(rows.filter((r) => rowPassesOwn(r)), clientFilter, "").filter((it) => it.key.startsWith(pre)).map((it) => it.key);
   (window.fleetFltResets = window.fleetFltResets || []).push(() => {   // правый клик по шапке Флота (slot-filter.js)
     clientFilter = []; clientPrefix = [];
     save(); saveLetters(); if (typeof renderLetters === "function") renderLetters(); mark(); close();
@@ -113,9 +115,18 @@ function rowPassesClient(row) {
         if (!b) return;
         e.stopPropagation();
         const l = b.dataset.l;
-        clientPrefix = clientPrefix.includes(l) ? clientPrefix.filter((x) => x !== l) : [...clientPrefix, l];
+        const keys = letterKeys(CLIENT_LETTERS.find((x) => x[0] === l)[1]);
+        if (clientPrefix.includes(l)) {   // гасим букву — снимаем и галочки её клиентов в окне
+          clientPrefix = clientPrefix.filter((x) => x !== l);
+          clientFilter = clientFilter.filter((k) => !keys.includes(k));
+        } else {                          // включаем букву — отмечаем в окне всех её клиентов
+          clientPrefix = [...clientPrefix, l];
+          clientFilter = [...new Set([...clientFilter, ...keys])];
+        }
+        save();
         saveLetters();
         renderLetters();
+        if (pop) fillList();
         rerender();
       });
       sth.appendChild(box);
@@ -156,6 +167,14 @@ function rowPassesClient(row) {
       const k = e.target && e.target.dataset && e.target.dataset.k;
       if (!k) return;
       clientFilter = e.target.checked ? [...new Set([...clientFilter, k])] : clientFilter.filter((x) => x !== k);
+      if (clientLettersAllowed()) {   // v3.435: буква горит, пока отмечены все её клиенты
+        CLIENT_LETTERS.filter((l) => k.startsWith(l[1])).forEach((l) => {
+          const on = e.target.checked && letterKeys(l[1]).every((x) => clientFilter.includes(x));
+          clientPrefix = on ? [...new Set([...clientPrefix, l[0]])] : clientPrefix.filter((x) => x !== l[0]);
+        });
+        saveLetters();
+        renderLetters();
+      }
       save();
       rerender();
     });
