@@ -1408,7 +1408,7 @@ function onSiteArr(row, data, k) {
   const chk = slotCheck(pt.delivery, ot.arr);
   const tip = `📍 Приехал ${ot.arr}, стоит на объекте${data.duration_str ? " " + data.duration_str : ""}. Уедет — здесь будет время отъезда`;
   return { arr: ot.arr, late: chk.late, lines: chk.lines, tip,
-           html: `<span class="eta-x-t eta-arr${chk.late ? " eta-arr-late" : ""}" title="${escapeHtml(tip)}">📍 ${escapeHtml(ot.arr)}${tzBadge(data.eta_tz)}</span>` };
+           html: `<span class="eta-x-t eta-arr${chk.late ? " eta-arr-late" : ""}" title="${escapeHtml(tip)}"><span class="eta-pin">📍</span>${escapeHtml(ot.arr)}${tzBadge(data.eta_tz)}</span>` };
 }
 function composeEta(row, c) {
   const bans = c.bansR || [];
