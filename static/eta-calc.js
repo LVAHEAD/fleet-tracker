@@ -231,7 +231,7 @@ const EtaCalc = (() => {
     const kmv = Math.round(r.km);
     $("#ec-km-n").value = kmv;
     const notes = applySeed(r.seed, r.noSeedNote);
-    st.src = { unit: r.unit, point: r.point, label: r.label || "", km: kmv, polyline: r.polyline || null, note: notes.join(" · ") };
+    st.src = { unit: r.unit, point: r.point, label: r.label || "", km: kmv, polyline: r.polyline || null, via: r.via || null, note: notes.join(" · ") };
     st.srcShown = true;
     st.mapFit = true;
     restUI(); srcUI(); calc();
@@ -996,6 +996,12 @@ const EtaCalc = (() => {
       dot(L.path[0], "#1a1a1a", 5, "Старт · ETD " + fdt(new Date(S.etd)), "📍 " + fdt(new Date(S.etd)));
     }
     const etaMk = dot(L.path[L.path.length - 1], "#2f6fd6", 6, "ETA " + etaLoc(S.eta) + " · " + km(S.dist), "🏁 " + etaLoc(S.eta));
+    (st.src.via || []).forEach((v) => {         // v3.450: промежуточные точки — синий кружок с номером, подсказка: таргет и ETA
+      add(new google.maps.Marker({ map: gmap, position: { lat: v.lat, lng: v.lng }, zIndex: 4,
+        title: STOP_NUM[v.n] + " " + v.target + (v.eta ? "\nETA " + v.eta : ""),
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 10, fillColor: "#2f6fd6", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 },
+        label: { text: String(v.n), color: "#fff", fontSize: "12px", fontWeight: "600" } }));
+    });
     etaMk.addListener("click", () => {          // v3.153: клик по плашке таргета на карте — таргет в центре, зум 15
       const tp = L.path[L.path.length - 1];
       focusMap(tp.lat(), tp.lng(), 15);

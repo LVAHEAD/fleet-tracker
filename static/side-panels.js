@@ -105,6 +105,7 @@ function ecFromRow(id, force, k) {
   // v3.52: линия — до той точки, у значка которой кликнули: машина → первая непройденная + плечи extraPolys до точки k
   let poly = (pos && pos.polyline) || null;
   const first = c.ecAt || 0;
+  let via = null;   // v3.450: промежуточные точки до той, у значка которой кликнули — номерные маркеры на карте ⏱ (цель и ETA — в подсказке)
   if (k != null && k !== first) {
     poly = null;
     if (pos && pos.polyline && k > first && window.google && google.maps.geometry) {
@@ -114,6 +115,14 @@ function ecFromRow(id, force, k) {
         const path = [];
         legs.forEach((e) => enc.decodePath(e).forEach((p) => path.push(p)));
         poly = enc.encodePath(path);
+        via = [];
+        for (let j = first; j < k; j++) {          // точка j (0 — основной таргет) лежит в конце плеча j - first
+          const lp = enc.decodePath(legs[j - first]), end = lp[lp.length - 1];
+          const ce = j >= 1 ? (c.extra || [])[j - 1] : null;
+          const tgt = j === 0 ? row.target : ((row.extra || [])[j - 1] || {}).target;
+          const eta = j === 0 ? c.etaStr : (ce && (ce.eta_tacho || ce.eta_local));
+          if (end) via.push({ lat: end.lat(), lng: end.lng(), n: j + 1, target: String(tgt || "").trim(), eta: eta || "" });
+        }
       }
     }
   }
@@ -131,7 +140,7 @@ function ecFromRow(id, force, k) {
   }
   window.etaCalc.fromRow({
     unit: row.unit || "", point: ((STOP_NUM[at + 1] || "") + " " + String(pt || "").trim()).trim(),
-    km, seed: c.ecSeed || null, tz: (k == null || k === first) ? (c.ecTz || null) : null, polyline: poly, pins, weekly: c.weekly || null,   // v3.333: срок недельного отдыха — красные отметки в ⏱
+    km, seed: c.ecSeed || null, tz: (k == null || k === first) ? (c.ecTz || null) : null, polyline: poly, via, pins, weekly: c.weekly || null,   // v3.333: срок недельного отдыха — красные отметки в ⏱
   });
 }
 
