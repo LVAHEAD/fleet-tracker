@@ -5,7 +5,9 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import unittest
+from unittest import mock
 
 from tests import A, ROOT
 
@@ -34,8 +36,12 @@ class _Patch(unittest.TestCase):
         A.unit_driver_names = lambda uid: []
         A.unit_route_segments = lambda uid: []
         A.MAPON_API_KEY = "test-key"
+        # 7.12: время заморожено — seed читает «сейчас» дважды (truck_seed и _add_tacho), на границе секунды start_ts / end_ts расходились на 1 с
+        self._clock = mock.patch("time.time", return_value=float(int(time.time())) + 0.5)
+        self._clock.start()
 
     def tearDown(self):
+        self._clock.stop()
         for k, v in self._saved.items():
             setattr(A, k, v)
 
