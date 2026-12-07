@@ -303,6 +303,17 @@ def _base_idle(uid, rest, dbg=None):
     return res
 
 
+def _base_stay(uid, rest):
+    """v3.449: отдых от 66 ч, в одной из проб (начало / середина) трак был в районе Базы — значок «домик» в Truck Info.
+    Только вид: на каденцию недельного не влияет (её решает _base_idle — все пробы на Базе). Берёт пробы из кеша _base_idle."""
+    try:
+        _base_idle(uid, rest)
+        c = _base_idle_cache.get((uid, int(rest["start"]), int(rest["end"])))
+        return bool(c and any(i.get("idle") for i in c[1]))
+    except Exception:
+        return False
+
+
 @bp.route("/api/truck-info")
 def api_truck_info():
     """Truck Info: данные машины из Mapon (GET, по номеру)."""
@@ -400,6 +411,7 @@ def api_truck_info():
                 for x, src in zip(row["weekly"], wsrc):   # недельный — если лежит внутри выбранного (допуск 1 мин)
                     x["daily"] = not any(d["start"] - 60 <= src["start"] and src["end"] <= d["end"] + 60 for d in desig)
                     x["base_idle"] = any(abs(r["start"] - src["start"]) <= 60 and abs(r["end"] - src["end"]) <= 60 for r in idle)
+                    x["base_stay"] = _base_stay(uid, src)      # v3.449: только вид — домик в строке, если в отдыхе трак стоял на Базе
                     if x["base_idle"]:
                         x["daily"] = False
                 late = weekly_late(desig)
