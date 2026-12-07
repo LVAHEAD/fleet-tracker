@@ -1006,7 +1006,8 @@ const EtaCalc = (() => {
     } else {
       dot(L.path[0], "#1a1a1a", 5, "Старт · ETD " + fdt(new Date(S.etd)), "📍 " + fdt(new Date(S.etd)));
     }
-    const etaMk = dot(L.path[L.path.length - 1], "#2f6fd6", 6, "ETA " + etaLoc(S.eta) + " · " + km(S.dist), "🏁 " + etaLoc(S.eta));
+    const etaMk = dot(L.path[L.path.length - 1], "#2f6fd6", 6, "ETA " + etaLoc(S.eta) + " · " + km(S.dist),
+      ((g) => (typeof STOP_NUM !== "undefined" && g && STOP_NUM.indexOf(g) > 0 ? g : "🏁"))(String((st.src && st.src.point) || "").charAt(0)) + " " + etaLoc(S.eta));   // v3.452: вместо флажка — номер точки, до которой считаем (① … по значку, у которого кликнули)
     vias.forEach((v) => {                       // v3.451: квадрат с номером и пунктирным кольцом; подсказка — таргет и ETA
       const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><circle cx='18' cy='18' r='14' fill='white' fill-opacity='0.55' stroke='#2f6fd6' stroke-width='1.5' stroke-dasharray='3 3'/><rect x='10' y='10' width='16' height='16' rx='3' fill='#2f6fd6' stroke='white' stroke-width='2'/><text x='18' y='22.5' font-family='Arial,sans-serif' font-size='11' font-weight='700' fill='white' text-anchor='middle'>" + v.n + "</text></svg>";
       add(new google.maps.Marker({ map: gmap, position: { lat: v.lat, lng: v.lng }, zIndex: 4,
