@@ -303,13 +303,41 @@ def _base_idle(uid, rest, dbg=None):
     return res
 
 
+BASE_STAY_SEC = 45 * 3600      # v3.449: домик в Truck Info — отдых от 45 ч, где трак стоял на Базе (простой на Базе — по-прежнему от 66 ч)
+_base_stay_cache = {}
+
+
 def _base_stay(uid, rest):
-    """v3.449: отдых от 66 ч, в одной из проб (начало / середина) трак был в районе Базы — значок «домик» в Truck Info.
-    Только вид: на каденцию недельного не влияет (её решает _base_idle — все пробы на Базе). Берёт пробы из кеша _base_idle."""
+    """v3.449: отдых от 45 ч, в одной из проб (начало / середина) трак был в районе Базы — значок «домик» в Truck Info.
+    Только вид: на каденцию недельного не влияет (её решает _base_idle: от 66 ч и все пробы на Базе).
+    От 66 ч берёт пробы из кеша _base_idle, 45–66 ч — свои две пробы Mapon (как в _base_idle)."""
     try:
-        _base_idle(uid, rest)
-        c = _base_idle_cache.get((uid, int(rest["start"]), int(rest["end"])))
-        return bool(c and any(i.get("idle") for i in c[1]))
+        dur = rest["end"] - rest["start"]
+        if dur < BASE_STAY_SEC:
+            return False
+        key = (uid, int(rest["start"]), int(rest["end"]))
+        if dur >= BASE_IDLE_SEC:
+            _base_idle(uid, rest)
+            c = _base_idle_cache.get(key)
+            return bool(c and any(i.get("idle") for i in c[1]))
+        if key in _base_stay_cache:
+            return _base_stay_cache[key]
+        from fetat.domain.addresses import BASE_FALLBACK, base_point
+        blat, blng, _n = base_point()
+        mid = (rest["start"] + rest["end"]) / 2
+        H3 = 3 * 3600
+        res, full = False, True
+        for a, b in ((rest["start"], rest["start"] + H3), (mid - H3 / 2, mid + H3 / 2)):
+            st, err = unit_stop_at(uid, a, b)
+            if not st:
+                full = False                # Mapon не ответил — не кешируем
+                continue
+            km = min(haversine_km(st["lat"], st["lng"], blat, blng),
+                     haversine_km(st["lat"], st["lng"], BASE_FALLBACK[0], BASE_FALLBACK[1]))
+            res = res or km <= BASE_IDLE_KM
+        if full:
+            _base_stay_cache[key] = res
+        return res
     except Exception:
         return False
 
