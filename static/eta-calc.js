@@ -962,11 +962,22 @@ const EtaCalc = (() => {
               labelOrigin: new google.maps.Point(0, -16 / scale) },
       label: label ? { text: label, className: "ul-lab ec-plate", fontSize: "11px", fontWeight: "600", color: "#1a1a1a" } : null,
     }));
+    // v3.451: промежуточные точки (клик по ②…) — квадрат с номером и пунктирным кольцом; после первой из них линия — синий пунктир
+    const viaM = (v) => {                        // метры линии до ближайшей к точке вершины
+      let bi = 0, bd = Infinity;
+      L.path.forEach((p, i) => { const d = google.maps.geometry.spherical.computeDistanceBetween(p, new google.maps.LatLng(v.lat, v.lng)); if (d < bd) { bd = d; bi = i; } });
+      return L.cum[bi];
+    };
+    const vias = (st.src.via || []).map((v) => Object.assign({}, v, { m: viaM(v) }));
+    const cut = vias.length ? Math.min.apply(null, vias.map((v) => v.m)) : Infinity;
     let day = 0;
     S.ev.forEach((e) => {
       if (e.k === "d") {
-        add(new google.maps.Polyline({ map: gmap, path: slice(L, e.km0 * 1000 * k, e.km1 * 1000 * k),
+        const a0 = e.km0 * 1000 * k, a1 = e.km1 * 1000 * k;
+        if (a0 < cut) add(new google.maps.Polyline({ map: gmap, path: slice(L, a0, Math.min(a1, cut)),
           strokeColor: day % 2 ? "#0F6E56" : "#1D9E75", strokeOpacity: 0.95, strokeWeight: 5 }));
+        if (a1 > cut) add(new google.maps.Polyline({ map: gmap, path: slice(L, Math.max(a0, cut), a1), strokeOpacity: 0, clickable: false,
+          icons: [{ icon: { path: google.maps.SymbolPath.CIRCLE, fillColor: "#2f6fd6", fillOpacity: 1, strokeOpacity: 0, scale: 2.5 }, offset: "0", repeat: "9px" }] }));
       } else if (e.k === "b") {
         dot(pointAt(L, e.km0 * 1000 * k), "#EF9F27", 4, "Перерыв " + span(e) + " · 0:45");
       } else {
@@ -996,11 +1007,11 @@ const EtaCalc = (() => {
       dot(L.path[0], "#1a1a1a", 5, "Старт · ETD " + fdt(new Date(S.etd)), "📍 " + fdt(new Date(S.etd)));
     }
     const etaMk = dot(L.path[L.path.length - 1], "#2f6fd6", 6, "ETA " + etaLoc(S.eta) + " · " + km(S.dist), "🏁 " + etaLoc(S.eta));
-    (st.src.via || []).forEach((v) => {         // v3.450: промежуточные точки — синий кружок с номером, подсказка: таргет и ETA
+    vias.forEach((v) => {                       // v3.451: квадрат с номером и пунктирным кольцом; подсказка — таргет и ETA
+      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><circle cx='18' cy='18' r='14' fill='white' fill-opacity='0.55' stroke='#2f6fd6' stroke-width='1.5' stroke-dasharray='3 3'/><rect x='10' y='10' width='16' height='16' rx='3' fill='#2f6fd6' stroke='white' stroke-width='2'/><text x='18' y='22.5' font-family='Arial,sans-serif' font-size='11' font-weight='700' fill='white' text-anchor='middle'>" + v.n + "</text></svg>";
       add(new google.maps.Marker({ map: gmap, position: { lat: v.lat, lng: v.lng }, zIndex: 4,
         title: STOP_NUM[v.n] + " " + v.target + (v.eta ? "\nETA " + v.eta : ""),
-        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 10, fillColor: "#2f6fd6", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 },
-        label: { text: String(v.n), color: "#fff", fontSize: "12px", fontWeight: "600" } }));
+        icon: { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(36, 36), anchor: new google.maps.Point(18, 18) } }));
     });
     etaMk.addListener("click", () => {          // v3.153: клик по плашке таргета на карте — таргет в центре, зум 15
       const tp = L.path[L.path.length - 1];
