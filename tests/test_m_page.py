@@ -63,6 +63,22 @@ class MobilePage(unittest.TestCase):
         ipad = {"User-Agent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)"}
         self.assertEqual(app.test_client().get("/", headers=ipad).status_code, 200)
 
+class MobileDoneTimes(unittest.TestCase):
+    def test_done_point_has_arrival_and_departure(self):
+        """v3.456: у пройденной точки в карточке — когда приехали / уехали; у открытой этих полей нет."""
+        row = {"unit": "A", "target": "P1", "extra": [{"target": "P2"}]}
+        res = {"active_idx": [1], "dist_km": 10, "eta_local": "15/11 09:00",
+               "points_done": [{"done": True, "arr": "14/11 10:00", "at": "14/11 10:40"}, {}]}
+        p = _card("1", row, "VL", res)["pts"]
+        self.assertEqual((p[0]["d_arr"], p[0]["d_at"]), ("14/11 10:00", "14/11 10:40"))
+        self.assertNotIn("d_arr", p[1])
+
+    def test_card_has_no_route_button(self):
+        """v3.456: кнопки «Маршрут» (навигация от текущего положения) в раскрытии больше нет."""
+        js = open("static/m.js", encoding="utf-8").read()
+        self.assertNotIn("Маршрут", js)
+        self.assertIn("data-ref", js)
+
 
 if __name__ == "__main__":
     unittest.main()

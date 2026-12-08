@@ -134,9 +134,18 @@
       const l3 = nxt && !nxt.done ? `<div class="l3"><span class="n3">${NUM[k + 1] || k + 2}</span><span class="t3">${esc(nxt.t)}</span><span class="w3">${win(nxt.w)}${nxt.km != null ? (nxt.w ? " · " : "") + Math.round(nxt.km) + " км" : ""}</span></div>` : "";
       body = l1 + l2 + l3;
     }
-    const rows = pts.map((p, i) => `<div class="pt${p.done ? " done" : ""}"><span class="pt-n">${p.done ? "✓" : NUM[i] || i + 1}</span><span class="pt-t">${esc(p.t)}${p.w ? `<span class="pt-w">${win(p.w)}</span>` : ""}</span><span class="pt-r">${p.done ? "" : (p.arr ? "📍 " + esc(p.arr) : esc(p.eta || ""))}${!p.done && p.km != null && i ? `<br>${Math.round(p.km)} км` : ""}</span></div>`).join("");
-    const dest = nx.t ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(nx.t)}" target="_blank" rel="noopener">🧭 Маршрут</a>` : "";
-    const more = `<div class="mc-more">${rows}${t.trailer ? `<div class="mc-com">Прицеп: ${esc(t.trailer)}</div>` : ""}${t.comment ? `<div class="mc-com">${esc(t.comment)}</div>` : ""}<div class="mc-act">${dest}</div></div>`;
+    // v3.456: раскрытие — таймлайн: пройденные серым (приехал–уехал), текущая «сейчас», у открытых ETA · км · оценка
+    const rng = (p) => { const a = p.d_arr, b = p.d_at; if (a && b) return a.slice(0, 5) === b.slice(0, 5) ? a + "–" + b.slice(6) : a + " – " + b; return a || b || ""; };
+    const vt = (v) => (v.k === "bad" ? v.txt.replace("+", "позже на ") : v.k === "wt" ? v.txt : "");
+    const rows = pts.map((p, i) => {
+      const isCur = !allDone && i === k, v = p.done ? { k: "na", txt: "" } : verdict(p), e = p.arr ? "📍 " + p.arr : (p.eta || "");
+      const right = p.done ? `<div class="pr dn"><span>${esc(rng(p))}</span></div>`
+        : `<div class="pr"><b class="vt-${v.k}">${e ? esc(e) : "—"}</b><span>${p.km != null ? Math.round(p.km) + " км" : ""}${vt(v) ? (p.km != null ? " · " : "") + esc(vt(v)) : ""}</span></div>`;
+      return `<li class="${p.done ? "d" : isCur ? "c" : "f"}"><span class="dot"></span><div class="pn"><b>${p.done ? "✓ " : (NUM[i] || i + 1) + " "}${esc(p.t)}</b><span>${isCur ? '<em class="now">сейчас</em>' : ""}${p.w ? "окно " + win(p.w) : ""}</span></div>${right}</li>`;
+    }).join("");
+    const lg = [approxEta(t) ? "≈ — ETA без учёта окон «Даты» и парома" : "", t.wk ? "56 — недельный лимит вождения кончится по пути" : "", t.out ? "аутсорс — номера нет в Mapon, ETA не считаем" : ""].filter(Boolean);
+    const copy = t.ref ? `<button class="mb" data-ref="${esc(t.ref)}">📋 Реф ${esc(t.ref)}</button>` : "";
+    const more = `<div class="mc-more"><ol class="tlv">${rows}</ol>${lg.length ? `<div class="lg">${lg.join(" · ")}</div>` : ""}${t.trailer ? `<div class="mc-com"><b>Прицеп</b> ${esc(t.trailer)}</div>` : ""}${t.comment ? `<div class="cmt">💬 ${esc(t.comment)}</div>` : ""}${copy ? `<div class="mc-act">${copy}</div>` : ""}</div>`;
     const lk = loKind(t);
     return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main">${body}</div></div>${more}</div>`;
   }
@@ -204,6 +213,14 @@
 
   list.addEventListener("click", (ev) => {
     if (ev.target.closest("a")) return;
+    const cb = ev.target.closest("[data-ref]");
+    if (cb) {   // v3.456: «Реф» — копирование номера
+      const o = cb.textContent;
+      try { navigator.clipboard.writeText(cb.dataset.ref); cb.textContent = "✓ Скопировано"; } catch (e) { cb.textContent = "Не вышло"; }
+      setTimeout(() => { cb.textContent = o; }, 1200);
+      return;
+    }
+    if (ev.target.closest(".mc-more")) return;   // внутри раскрытого блока тап карточку не сворачивает
     const c = ev.target.closest(".mc");
     if (!c) return;
     const id = c.dataset.id;

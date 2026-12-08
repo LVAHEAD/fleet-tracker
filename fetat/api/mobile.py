@@ -96,6 +96,12 @@ def _card(rid, row, owner_tag, res):
                 p["arr"] = ot["arr"]   # машина уже на объекте: как на десктопе — время приезда вместо расчётного ETA
             if j and r.get("error"):
                 p["err"] = r.get("error")
+        elif p["done"] and i < len(dn) and isinstance(dn[i], dict):
+            # v3.456: у пройденной точки — когда приехали / уехали (для раскрытия карточки)
+            if dn[i].get("arr"):
+                p["d_arr"] = dn[i]["arr"]
+            if dn[i].get("at"):
+                p["d_at"] = dn[i]["at"]
         pts.append(p)
     c["pts"] = pts
     return c
