@@ -98,10 +98,13 @@ def _card(rid, row, owner_tag, res):
                 p["err"] = r.get("error")
         elif p["done"] and i < len(dn) and isinstance(dn[i], dict):
             # v3.456: у пройденной точки — когда приехали / уехали (для раскрытия карточки)
-            if dn[i].get("arr"):
-                p["d_arr"] = dn[i]["arr"]
-            if dn[i].get("at"):
-                p["d_at"] = dn[i]["at"]
+            # как на десктопе (done-marks.js): время только у авто-✓ и ручной ✓ с источником (msrc); «✓ по следующей» и ручная без msrc — без времени
+            d = dn[i]
+            _at = d.get("at_loc") or d.get("at")
+            if d.get("by") is None and _at and (d.get("auto") or d.get("msrc")):
+                p["d_at"] = _at
+                if d.get("arr_loc") or d.get("arr"):
+                    p["d_arr"] = d.get("arr_loc") or d.get("arr")
         pts.append(p)
     c["pts"] = pts
     return c

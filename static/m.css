@@ -25,9 +25,9 @@ body { margin: 0; font: 15px/1.35 -apple-system, "Segoe UI", Roboto, sans-serif;
 .tlv li:last-child:before { display: none; }
 .tlv .dot { position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #9aa3b5; background: #fff; }
 .tlv li.d .dot { background: #9aa3b5; }
-.tlv li.c { background: rgba(47,111,214,.08); border-radius: 6px; margin-left: -4px; padding: 3px 0 5px 24px; }
-.tlv li.c .dot { left: 4px; top: 7px; background: #2f6fd6; border-color: #2f6fd6; box-shadow: 0 0 0 3px #cfe0fa; }
-.tlv li.c:before { left: 9px; top: 15px; }
+.tlv li.c { background: #fff; box-shadow: inset 0 0 0 1.5px #2f6fd6; border-radius: 8px; margin: 0 0 6px -4px; padding: 4px 6px 6px 24px; }   /* белая плашка с синим контуром — на цветном фоне L/O читается ярче */
+.tlv li.c .dot { left: 6px; top: 9px; background: #2f6fd6; border-color: #2f6fd6; box-shadow: 0 0 0 3px #cfe0fa; }
+.tlv li.c:before { left: 11px; top: 21px; }
 .tlv .pn { min-width: 0; display: flex; flex-direction: column; }
 .tlv .pn b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tlv li.d .pn b { color: #767676; font-weight: 400; }

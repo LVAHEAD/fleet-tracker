@@ -68,10 +68,22 @@ class MobileDoneTimes(unittest.TestCase):
         """v3.456: у пройденной точки в карточке — когда приехали / уехали; у открытой этих полей нет."""
         row = {"unit": "A", "target": "P1", "extra": [{"target": "P2"}]}
         res = {"active_idx": [1], "dist_km": 10, "eta_local": "15/11 09:00",
-               "points_done": [{"done": True, "arr": "14/11 10:00", "at": "14/11 10:40"}, {}]}
+               "points_done": [{"done": True, "auto": True, "arr": "14/11 10:00", "at": "14/11 10:40"}, {}]}
         p = _card("1", row, "VL", res)["pts"]
         self.assertEqual((p[0]["d_arr"], p[0]["d_at"]), ("14/11 10:00", "14/11 10:40"))
         self.assertNotIn("d_arr", p[1])
+
+    def test_done_time_like_desktop(self):
+        """Время — только у авто-✓ и ручной ✓ с msrc; ручная без источника и «✓ по следующей» — без времени (OI-4305, 8.12)."""
+        row = {"unit": "A", "target": "P1", "extra": [{"target": "P2"}, {"target": "P3"}, {"target": "P4"}]}
+        res = {"active_idx": [3], "dist_km": 1, "eta_local": "15/11 09:00", "points_done": [
+            {"done": True, "manual": True, "msrc": "mapon", "at": "14/11 10:40"},
+            {"done": True, "manual": True, "at": "14/11 11:30"},
+            {"done": True, "by": 3, "at": "14/11 12:00"}, {}]}
+        p = _card("1", row, "VL", res)["pts"]
+        self.assertEqual(p[0].get("d_at"), "14/11 10:40")
+        self.assertNotIn("d_at", p[1])
+        self.assertNotIn("d_at", p[2])
 
     def test_card_has_no_route_button(self):
         """v3.456: кнопки «Маршрут» (навигация от текущего положения) в раскрытии больше нет."""
