@@ -122,3 +122,27 @@ class ClickFloor(unittest.TestCase):
             r = points_done(["A", "B", "C"], [None, True, None], UNIT, {}, None, None, ["", "03/11 05:38", ""])
         self.assertEqual(r[1].get("msrc"), "click")
         self.assertEqual(floors["C"], 1000.0)      # граница — отъезд с ①, а не время нажатия у ②
+
+
+class StaleSeen(unittest.TestCase):
+    """v3.453 (OS-3302): запомненная ✓ старше отъезда с предыдущей точки — прошлый груз, не берём."""
+    def setUp(self):
+        AUTO.clear()
+
+    def test_seen_older_than_previous_departure_dropped(self):
+        import time
+        from datetime import datetime, timezone
+        now = time.time()
+        fmt = lambda ts: points.ts_west(ts).strftime("%d/%m %H:%M")
+        AUTO.update({"A": now - 3600})
+        r = run(["A", "B"], seen=[fmt(now - 3600), fmt(now - 4 * 86400)])
+        self.assertTrue(r[0]["done"])
+        self.assertFalse(r[1]["done"])
+
+    def test_seen_newer_than_previous_departure_kept(self):
+        import time
+        now = time.time()
+        fmt = lambda ts: points.ts_west(ts).strftime("%d/%m %H:%M")
+        AUTO.update({"A": now - 7200})
+        r = run(["A", "B"], seen=[fmt(now - 7200), fmt(now - 1800)])
+        self.assertTrue(r[1]["done"] and r[1]["kept"])

@@ -571,6 +571,10 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
                 warn("points:resolve", e)   # v3.98: раньше молча — точка «не пройдена» без следа
                 t = None
         seen_at = seen[i] if i < len(seen) and isinstance(seen[i], str) and seen[i] else None
+        if seen_at and floor:       # v3.453: запомненная ✓ старше отъезда с предыдущей пройденной точки — прошлый груз (OS-3302, граница 04/12 при ① 08/12)
+            _sf = _parse_west_ts(seen_at)
+            if _sf and _sf < floor:
+                seen_at = None
         seen_arr_at = None
         if seen_arr and i < len(seen_arr) and isinstance(seen_arr[i], str) and seen_arr[i]:
             seen_arr_at = seen_arr[i]
