@@ -1,25 +1,27 @@
 // Лёгкая мобильная страница /m (просмотр). Один запрос /api/m/trips; последний снимок — в localStorage, чтобы карточки были сразу.
 (function () {
   const KEY = "fetat_m_v1", POLL_MS = 60000;
-  const list = document.getElementById("m-list"), updEl = document.getElementById("m-upd");
-  const allBtn = document.getElementById("m-all"), refBtn = document.getElementById("m-ref");
+  const list = document.getElementById("m-list"), cntEl = document.getElementById("m-cnt"), qEl = document.getElementById("m-q");
+  const refBtn = document.getElementById("m-ref"), hdr = document.querySelector(".mh8"), clBox = document.getElementById("m-cl");
   const NUM = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
   let showAll = false, busy = false, openIds = new Set(), cur = null;
-  let loF = "all", days = [];   // фильтр L/O и сдвиги дней (0 = T, 1 = +1, 2 = +2)
+  let loF = "all", days = [];   // фильтр L/O и сдвиги дней (0 = Сег, 1 = Зав, 2 = +2)
+  let clF = [], q = "", stale = false, offline = false;   // v3.455: буквы клиентов B G K, поиск
+  let dispCol = Object.assign({}, M_DISP_COLORS), myTag = "";   // цвета диспетчеров (лист «Диспетчеры», /api/dispatchers) и мой тег
   try {
     showAll = localStorage.getItem(KEY + "_all") === "1";
     loF = localStorage.getItem(KEY + "_lo") || "all";
     days = JSON.parse(localStorage.getItem(KEY + "_days") || "[]");
+    clF = JSON.parse(localStorage.getItem(KEY + "_cl") || "[]");
+    const dc = JSON.parse(localStorage.getItem(KEY + "_disp") || "null");
+    if (dc && dc.col) { Object.assign(dispCol, dc.col); myTag = dc.me || ""; }
   } catch (e) { /* ignore */ }
   if (!["all", "L", "O"].includes(loF)) loF = "all";
   if (!Array.isArray(days)) days = [];
+  if (!Array.isArray(clF)) clF = [];
+  clF = clF.filter((x) => M_LETTERS[x]);
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // опаздывает ли точка: окно Delivery из delivery-check.js против её ETA (на объекте — против времени приезда)
-  function isLate(p) {
-    try { return !!(p.w && (p.arr || p.eta) && !p.done && deliveryCheck({ delivery: p.w }, p.arr || p.eta).late); } catch (e) { return false; }
-  }
 
   // та же логика, что на десктопе (fleet-sort-filter.js): тип строки — L / O первой непройденной точки с отметкой
   const firstOpen = (t) => (t.pts || []).findIndex((p) => !p.done);
@@ -54,6 +56,13 @@
     const x = w ? (w.start || w.end) : null;
     return x ? { day: new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), t: x.getTime() } : null;
   }
+  const lettersOn = () => M_LETTER_TAGS.includes(myTag);
+  const passClient = (t) => !lettersOn() || mClientOk(clF, t.cl);
+  function passQ(t) {   // поиск: машина, клиент, реф, текст точек
+    if (!q) return true;
+    const h = [t.unit, t.cl, t.ref].concat((t.pts || []).map((p) => p.t)).join(" ").toLowerCase();
+    return h.includes(q.toLowerCase());
+  }
   function view(trips) {
     const keyed = trips.map((t, i) => ({ t, i, k: loadKey(t) }));
     keyed.sort((x, y) => {
@@ -64,7 +73,7 @@
       if (x.k && x.k.t !== y.k.t) return x.k.t - y.k.t;
       return x.i - y.i;
     });
-    return keyed.map((x) => x.t).filter((t) => (loF === "all" || loKind(t) === loF) && passDays(t));
+    return keyed.map((x) => x.t).filter((t) => (loF === "all" || loKind(t) === loF) && passDays(t) && passClient(t) && passQ(t));
   }
 
   // v3.317: ETA на /m считается без окон «Даты» и отхода парома (десктоп их учитывает) — помечаем такие трипы значком «≈»
@@ -95,17 +104,18 @@
     } catch (x) { return { k: "na", txt: "" }; }
   }
 
+  const DEF_BG = "#eef0f4";
   function card(t) {
     const pts = t.pts || [];
     let k = pts.findIndex((p) => !p.done);
     const allDone = k < 0;
     if (allDone) k = pts.length - 1;
-    const nx = pts[k] || {};
-    const st = t.st === "driving" ? '<span class="go">▶</span>' : (t.st ? '<span class="stop">■</span>' : "");
-    const km = nx.km != null ? ` · ${Math.round(nx.km)} км` : "";
-    const chips = (t.wk ? '<span class="chip">56</span>' : "") + (t.out ? '<span class="chip">аутсорс</span>' : "") + (approxEta(t) ? '<span class="chip" title="ETA без учёта окна «Даты» и парома — на десктопе может быть позже">≈</span>' : "");
-    // строка 1: машина · диспетчер · клиент · реф · значки · страна / движение / время
-    const head = `<div class="mc-h"><span class="mc-unit">${esc(t.unit)}</span>${t.disp && showAll ? `<span class="mc-disp">${esc(t.disp)}</span>` : ""}<span class="mc-cl">${esc(t.cl || "")}</span>${t.ref ? `<span class="mc-ref">${esc(t.ref)}</span>` : ""}<span class="mc-st">${esc(t.cc || "")} ${st} ${esc(t.dur || "")}</span></div>`;
+    const nx = pts[k] || {}, nxt = allDone ? null : pts[k + 1];
+    const st = t.st === "driving" ? '<i class="go">▶</i>' : (t.st ? '<i class="stop">■</i>' : "");
+    const chips = (t.wk ? '<span class="chip">56</span>' : "") + (t.out ? '<span class="chip">аутсорс</span>' : "") + (approxEta(t) ? '<span class="chip" title="ETA без учёта окон «Даты» и парома — на десктопе может быть позже">≈</span>' : "");
+    // шапка в цвет диспетчера: слева машина · страна · едет/стоит · время, справа клиент · реф · диспетчер
+    const bg = t.disp ? mDeep(dispCol[t.disp] || "") : DEF_BG, tx = mTextOn(bg);
+    const band = `<div class="mc-band${tx === "#fff" ? " dk" : ""}" style="background:${bg};color:${tx}"><span class="bl"><span class="un">${esc(t.unit)}</span><span class="cc">${esc(t.cc || "")}</span>${st}<span class="du">${esc(t.dur || "")}</span></span><span class="br"><span class="cl">${esc(t.cl || "")}</span>${t.ref ? `<span class="rf">${esc(t.ref)}</span>` : ""}${t.disp ? `<b class="dd">${esc(t.disp)}</b>` : ""}</span></div>`;
     // плитка слева: время ETA (или приезда), под ним дата и вердикт
     const v = t.error || allDone ? { k: "na", txt: "" } : verdict(nx);
     const src = nx.arr || nx.eta || "";
@@ -113,41 +123,77 @@
     const tile = t.error ? '<div class="mc-tile v-na"><b>!</b><span>нет расчёта</span></div>'
       : allDone ? '<div class="mc-tile v-na"><b>✓</b><span>все точки</span></div>'
       : `<div class="mc-tile v-${v.k}"><b>${m ? esc(m[2]) : "—"}</b><span>${m ? esc(m[1]) : ""}${nx.arr ? "<br>на объекте" : ""}${v.k === "ok" ? "<br>вовремя" : v.k === "bad" ? `<br>${esc(v.txt)}` : v.k === "wt" ? `<br>ждёт<br>${esc(v.txt.replace(/^ждёт /, ""))}` : ""}</span></div>`;
-    const prev = k > 0 && pts[k - 1].w ? `<s>${esc(pts[k - 1].w)}</s>` : "";
-    const sub = allDone ? "" : `🕓 ${nx.w ? esc(nx.w) : "окна нет"}${prev} · ${NUM[k] || k + 1} из ${pts.length}${km}${t.error ? " · " + esc(t.error) : ""}${chips}`;
-    const main = `<div class="mc-main">${head}${allDone ? "" : `<div class="mc-next">${esc(nx.t)}</div><div class="mc-sub">${sub}</div>`}</div>`;
-    const rows = pts.map((p, i) => `<div class="pt${p.done ? " done" : ""}"><span class="pt-n">${p.done ? "✓" : NUM[i] || i + 1}</span><span class="pt-t">${esc(p.t)}${p.w ? `<span class="pt-w">${esc(p.w)}</span>` : ""}</span><span class="pt-r">${p.done ? "" : (p.arr ? "📍 " + esc(p.arr) : esc(p.eta || ""))}${!p.done && p.km != null && i ? `<br>${Math.round(p.km)} км` : ""}</span></div>`).join("");
+    // основной блок: ① точка — её окно; км до неё · 🕓 ETA; следующая точка мелко
+    const win = (w) => (w ? esc(mFmtWin(w)) : "");
+    let body;
+    if (allDone) body = '<div class="l2">все точки пройдены</div>';
+    else {
+      const km = nx.km != null ? Math.round(nx.km) + " км · " : "";
+      const l1 = `<div class="l1"><span class="n">${NUM[k] || k + 1}</span><span class="tg1">${esc(nx.t)}</span><span class="wd">${nx.w ? win(nx.w) : "окна нет"}</span></div>`;
+      const l2 = `<div class="l2">${km}🕓 ${m ? esc(m[1] + " " + m[2]) : "—"}${chips}${t.error ? `<span class="mc-err"> ${esc(t.error)}</span>` : ""}</div>`;
+      const l3 = nxt && !nxt.done ? `<div class="l3"><span class="n3">${NUM[k + 1] || k + 2}</span><span class="t3">${esc(nxt.t)}</span><span class="w3">${win(nxt.w)}${nxt.km != null ? (nxt.w ? " · " : "") + Math.round(nxt.km) + " км" : ""}</span></div>` : "";
+      body = l1 + l2 + l3;
+    }
+    const rows = pts.map((p, i) => `<div class="pt${p.done ? " done" : ""}"><span class="pt-n">${p.done ? "✓" : NUM[i] || i + 1}</span><span class="pt-t">${esc(p.t)}${p.w ? `<span class="pt-w">${win(p.w)}</span>` : ""}</span><span class="pt-r">${p.done ? "" : (p.arr ? "📍 " + esc(p.arr) : esc(p.eta || ""))}${!p.done && p.km != null && i ? `<br>${Math.round(p.km)} км` : ""}</span></div>`).join("");
     const dest = nx.t ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(nx.t)}" target="_blank" rel="noopener">🧭 Маршрут</a>` : "";
     const more = `<div class="mc-more">${rows}${t.trailer ? `<div class="mc-com">Прицеп: ${esc(t.trailer)}</div>` : ""}${t.comment ? `<div class="mc-com">${esc(t.comment)}</div>` : ""}<div class="mc-act">${dest}</div></div>`;
     const lk = loKind(t);
-    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}"><div class="mc-top">${tile}${main}</div>${more}</div>`;
+    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main">${body}</div></div>${more}</div>`;
   }
 
-  function render(d, stale) {
-    allBtn.textContent = showAll ? "Все" : "Мои";
-    allBtn.classList.toggle("on", showAll);
+  function showTime(txt, cls) {
+    cntEl.querySelector("i").textContent = txt;
+    cntEl.querySelector("i").className = cls || "";
+  }
+  function render(d, isStale) {
+    stale = !!isStale;
     cur = d;
-    document.querySelectorAll("[data-lo]").forEach((b) => b.classList.toggle("on", b.dataset.lo === loF));
-    document.querySelectorAll("[data-day]").forEach((b) => b.classList.toggle("on", days.includes(+b.dataset.day)));
+    hdr.querySelectorAll("[data-all]").forEach((b) => b.classList.toggle("on", (b.dataset.all === "1") === showAll));
+    hdr.querySelectorAll("[data-lo]").forEach((b) => b.classList.toggle("on", b.dataset.lo === loF));
+    hdr.querySelectorAll("[data-day]").forEach((b) => b.classList.toggle("on", days.includes(+b.dataset.day)));
+    clBox.hidden = !lettersOn();
+    hdr.querySelectorAll("[data-cl]").forEach((b) => b.classList.toggle("on", clF.includes(b.dataset.cl)));
     const v = view(d.trips);
     list.innerHTML = v.length ? v.map(card).join("") : '<p class="m-empty">Трипов нет</p>';
+    cntEl.querySelector("b").textContent = v.length + "/" + d.trips.length;
     const t = new Date(d.at || Date.now());
-    updEl.textContent = (stale ? "из памяти · " : "") + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+    const hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+    showTime(offline ? "нет связи" : hm, offline || stale ? "stale" : "");
+    cntEl.title = stale ? "из памяти телефона, обновление идёт" : "обновлено " + hm;
+  }
+
+  // v3.455: цвета диспетчеров из листа «Диспетчеры» (как на десктопе) и мой тег — для шапки карточки и кнопок B G K
+  async function loadDisp() {
+    try {
+      const r = await fetch("/api/dispatchers", { credentials: "same-origin" });
+      const d = await r.json();
+      if (!d || !d.ok || !Array.isArray(d.dispatchers)) return;
+      const col = {};
+      d.dispatchers.forEach((x) => { if (x.tag && x.color) col[x.tag] = x.color; });
+      const me = String(d.user || "").toLowerCase();
+      const mine = d.dispatchers.find((x) => String(x.email || "").toLowerCase() === me);
+      Object.assign(dispCol, col);
+      myTag = mine ? mine.tag || "" : "";
+      try { localStorage.setItem(KEY + "_disp", JSON.stringify({ col, me: myTag })); } catch (e) { /* ignore */ }
+      if (cur) render(cur, stale);
+    } catch (e) { /* остаются запасные цвета */ }
   }
 
   async function load() {
     if (busy) return;
-    busy = true; refBtn.classList.add("on");
+    busy = true; refBtn.classList.add("spin");
     try {
       const r = await fetch("/api/m/trips" + (showAll ? "?all=1" : ""), { credentials: "same-origin" });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || "ошибка");
       d.at = Date.now();
+      offline = false;
       try { localStorage.setItem(KEY + (showAll ? "_a" : "_m"), JSON.stringify(d)); } catch (e) { /* ignore */ }
       render(d, false);
     } catch (e) {
-      updEl.textContent = "нет связи";
-    } finally { busy = false; refBtn.classList.remove("on"); }
+      offline = true;
+      showTime("нет связи", "stale");
+    } finally { busy = false; refBtn.classList.remove("spin"); }
   }
 
   // мгновенно — последний снимок, потом свежие данные
@@ -164,23 +210,29 @@
     c.classList.toggle("open");
     if (c.classList.contains("open")) openIds.add(id); else openIds.delete(id);
   });
-  allBtn.addEventListener("click", () => {
-    showAll = !showAll;
-    try { localStorage.setItem(KEY + "_all", showAll ? "1" : "0"); } catch (e) { /* ignore */ }
-    list.innerHTML = '<p class="m-empty">Загрузка…</p>';
-    load();
-  });
   refBtn.addEventListener("click", load);
-  document.querySelector(".mfl").addEventListener("click", (ev) => {
+  qEl.addEventListener("input", () => { q = qEl.value.trim(); if (cur) render(cur, stale); });
+  hdr.addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
-    if (!b || !cur) return;
-    if (b.dataset.lo) loF = b.dataset.lo;
-    if (b.dataset.day) { const n = +b.dataset.day; days = days.includes(n) ? days.filter((x) => x !== n) : days.concat(n); }
-    try { localStorage.setItem(KEY + "_lo", loF); localStorage.setItem(KEY + "_days", JSON.stringify(days)); } catch (e) { /* ignore */ }
-    render(cur, false);
+    if (!b || b === refBtn) return;
+    const save = (k, v) => { try { localStorage.setItem(KEY + k, v); } catch (e) { /* ignore */ } };
+    if (b.dataset.all != null) {
+      const a = b.dataset.all === "1";
+      if (a === showAll) return;
+      showAll = a; save("_all", a ? "1" : "0");
+      list.innerHTML = '<p class="m-empty">Загрузка…</p>';
+      load();
+      return;
+    }
+    if (!cur) return;
+    if (b.dataset.lo) { loF = b.dataset.lo; save("_lo", loF); }
+    if (b.dataset.day) { const n = +b.dataset.day; days = days.includes(n) ? days.filter((x) => x !== n) : days.concat(n); save("_days", JSON.stringify(days)); }
+    if (b.dataset.cl) { const l = b.dataset.cl; clF = clF.includes(l) ? clF.filter((x) => x !== l) : clF.concat(l); save("_cl", JSON.stringify(clF)); }
+    render(cur, stale);
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
   setInterval(() => { if (!document.hidden) load(); }, POLL_MS);
+  loadDisp();
   load();
 })();
 // v3.317: PWA — service worker (оболочка без сети)
