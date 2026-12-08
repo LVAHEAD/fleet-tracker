@@ -508,17 +508,17 @@ def _parse_west_ts(v):
     import time, calendar
     from datetime import datetime, timezone
     try:
-        d = datetime.strptime(str(v), "%d/%m %H:%M")
         now = time.time()
         y0 = datetime.fromtimestamp(now, timezone.utc).year
         for y in (y0, y0 - 1):
-            naive = calendar.timegm(d.replace(year=y).timetuple())
+            d = datetime.strptime(f"{y} {v}", "%Y %d/%m %H:%M")   # v3.454: год в разборе явно (без года — устаревший режим strptime)
+            naive = calendar.timegm(d.timetuple())
             off = (ts_west(naive).replace(tzinfo=None) - datetime.fromtimestamp(naive, timezone.utc).replace(tzinfo=None)).total_seconds()
             ts = naive - off
             if ts <= now + 86400:
                 return ts
-    except Exception:
-        pass
+    except Exception as e:
+        warn("points:parse_west_ts", e)
     return None
 
 
