@@ -7,14 +7,14 @@
   "use strict";
   var KEY = "fleet-col-order";
   var mobile = window.matchMedia ? window.matchMedia("(max-width: 767px)") : { matches: false };
-  var table, N, order, natural, drag = null, queued = false, busy = false;
+  var table, N, order, natural, dflt, drag = null, queued = false, busy = false;
 
   function load() {
     try {
       var a = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(a) && a.length === N && a.slice().sort(function (x, y) { return x - y; }).join() === natural.join()) return a;
     } catch (e) {}
-    return natural.slice();
+    return dflt.slice();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) {} }
   function cellsOf(row) {
@@ -78,6 +78,9 @@
     table = document.getElementById("fleet-table"); if (!table) return;
     N = cellsOf(table.querySelector("thead tr")).length;
     natural = []; for (var i = 0; i < N; i++) natural.push(i);
+    // порядок по умолчанию (решение Владимира 9.12): Машина · C · Клиент · Референс · Статус · Таргет · Дата · KM · ETA · Примечание · кнопки строки.
+    // Исходный (natural) — порядок колонок в разметке: по нему привязан телефон (mobile.css) и номера data-ci
+    dflt = N === 11 ? [0, 1, 8, 9, 2, 3, 4, 5, 6, 7, 10] : natural.slice();
     order = load();
     initDrag();
     new MutationObserver(schedule).observe(document.getElementById("fleet-tbody"), { childList: true, subtree: true });
@@ -91,7 +94,7 @@
       btn.type = "button"; btn.id = "col-reset-btn"; btn.textContent = "⇄ Сброс колонок";
       btn.title = "Вернуть порядок колонок как по умолчанию";
       if (last) btn.className = last.className;
-      btn.addEventListener("click", function () { order = natural.slice(); save(); applyAll(); });
+      btn.addEventListener("click", function () { order = dflt.slice(); save(); applyAll(); });
       sbr.appendChild(btn);
     }
   }
