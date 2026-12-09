@@ -5,7 +5,7 @@
 Грузится ПОСЛЕ app.js. */
 (function () {
   "use strict";
-  var KEY = "fleet-col-order";
+  var KEY = "fleet-col-order", REV_KEY = "fleet-col-order-rev", DEFAULT_REV = "2";
   var mobile = window.matchMedia ? window.matchMedia("(max-width: 767px)") : { matches: false };
   var table, N, order, natural, dflt, drag = null, queued = false, busy = false;
 
@@ -81,6 +81,9 @@
     // порядок по умолчанию (решение Владимира 9.12): Машина · C · Клиент · Референс · Статус · Таргет · Дата · KM · ETA · Примечание · кнопки строки.
     // Исходный (natural) — порядок колонок в разметке: по нему привязан телефон (mobile.css) и номера data-ci
     dflt = N === 11 ? [0, 1, 8, 9, 2, 3, 4, 5, 6, 7, 10] : natural.slice();
+    // один раз у каждого: сохранённый порядок сбрасываем на новый по умолчанию (решение Владимира 9.12); дальше перестановки — как обычно.
+    // Следующий общий сброс — поднять DEFAULT_REV
+    try { if (localStorage.getItem(REV_KEY) !== DEFAULT_REV) { localStorage.removeItem(KEY); localStorage.setItem(REV_KEY, DEFAULT_REV); } } catch (e) {}
     order = load();
     initDrag();
     new MutationObserver(schedule).observe(document.getElementById("fleet-tbody"), { childList: true, subtree: true });

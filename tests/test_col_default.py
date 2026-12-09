@@ -11,6 +11,8 @@ class ColDefault(unittest.TestCase):
         self.assertIn("dflt = N === 11 ? [0, 1, 8, 9, 2, 3, 4, 5, 6, 7, 10] : natural.slice();", js)
         self.assertIn("return dflt.slice();", js)                       # нет сохранённого порядка — по умолчанию
         self.assertIn("order = dflt.slice(); save(); applyAll();", js)  # «Сброс колонок» — тоже
+        self.assertIn('DEFAULT_REV = "2"', js)                            # разовый сброс сохранённого порядка у всех
+        self.assertIn("localStorage.removeItem(KEY)", js)
         self.assertIn("var ord = mobile.matches ? natural : order;", js)  # телефон — по-прежнему исходный порядок
 
 
