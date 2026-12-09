@@ -433,6 +433,33 @@
     return ok;
   }
 
+  // v3.458: новый адрес — POST /api/addresses/add; пустые необязательные поля не пишем
+  function saveNew() {
+    const msg = $("addrFormMsg"), btn = $("addrSubmitBtn");
+    const fields = {};
+    Object.keys(EDIT_FIELDS).forEach((k) => {
+      let v = $(EDIT_FIELDS[k]).value.trim();
+      if (k === "country") v = v.toUpperCase();
+      if (v) fields[k] = v;
+    });
+    msg.textContent = "Сохраняем…";
+    btn.disabled = true;
+    fetch("/api/addresses/add", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: fields }),
+    }).then((r) => r.json().then((j) => ({ ok: r.ok, j: j }))).then((res) => {
+      btn.disabled = false;
+      if (!res.ok) { msg.textContent = res.j && res.j.error ? res.j.error : "Не удалось сохранить"; return; }
+      msg.textContent = "";
+      closeForm();
+      runSearch();
+      $("addrSearchInfo").textContent = "Добавлено в таблицу";
+    }).catch(() => {
+      btn.disabled = false;
+      msg.textContent = "Нет связи с сервером. Попробуйте ещё раз.";
+    });
+  }
+
   function saveEdit() {
     const a = editSource, msg = $("addrFormMsg"), btn = $("addrSubmitBtn");
     const ch = changedFields(a);
@@ -461,7 +488,7 @@
     const msg = $("addrFormMsg");
     if (editSource) { saveEdit(); return; }
     if (!validate(readForm())) { msg.textContent = ""; return; }
-    msg.textContent = "Поля заполнены верно. Отправка на аппрув ещё не подключена: данные пока никуда не сохраняются.";
+    saveNew();   // v3.458: новый адрес — строка в лист «Адреса»
   });
 
   // v3.165: ГПС в поле точки → Name ближайшего адреса из базы в радиусе 150 м. Срабатывает при уходе из поля и по Enter.

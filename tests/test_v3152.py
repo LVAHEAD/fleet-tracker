@@ -35,12 +35,13 @@ class AddrTab(unittest.TestCase):
 
     def test_submit_does_not_write(self):
         js = read("static", "addr-tab.js")
-        # v3.171: сеть — только правка существующего адреса («Редактировать»); новый адрес по-прежнему никуда не пишется
-        # v3.231: ещё один fetch — только чтение (GET объекта Mapon у адреса), записей по-прежнему одна
-        self.assertEqual(js.count("fetch("), 3)   # v3.272: + GET /api/mapon-object-at (только чтение)
+        # v3.171: правка существующего адреса («Редактировать»); v3.458: новый адрес — POST /api/addresses/add
+        # v3.231 / v3.272: два fetch — только чтение (GET объекта Mapon у адреса)
+        self.assertEqual(js.count("fetch("), 4)
         self.assertIn('fetch("/api/addresses/update"', js)
+        self.assertIn('fetch("/api/addresses/add"', js)
         self.assertIn('fetch("/api/mapon-object-at?', js)
-        self.assertIn("никуда не сохраняются", js)
+        self.assertNotIn("никуда не сохраняются", js)
 
 
 if __name__ == "__main__":

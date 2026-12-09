@@ -129,3 +129,38 @@ def edit_address(row, orig_name, changes):
         if a.get("row") == row:
             return a
     return None
+
+
+def add_address(fields):
+    """v3.458: новый адрес — строка в конец листа «Адреса». Обязательны name, country, gps; тот же Name уже есть — ошибка 409.
+    Возвращает добавленный элемент базы (из перечитанного листа)."""
+    new = clean_changes(fields)
+    for k in ("name", "country", "gps"):
+        if not new.get(k):
+            raise AddressEditError(f"Не заполнено поле «{k}»")
+    values = read_sheet_values(ADDRESS_SHEET)
+    if not values:
+        raise AddressEditError("Лист «Адреса» пуст", 409)
+    col = {}
+    for i, h in enumerate(values[0]):
+        k = _hkey(h)
+        if k and k not in col:
+            col[k] = i
+    n = normalize(new["name"])
+    for a in get_addresses(force=True):
+        if normalize(a["name"]) == n or (a.get("alias") and normalize(a["alias"]) == n):
+            raise AddressEditError(f"Адрес «{a['name']}» уже есть в базе (строка {a.get('row')})", 409)
+    row = len(values) + 1
+    cells = []
+    for field, value in new.items():
+        if not value:
+            continue
+        idx = next((col[k] for k in FIELD_COLUMNS[field] if k in col), None)
+        if idx is None:
+            raise AddressEditError(f"В листе «Адреса» нет колонки для поля «{field}»")
+        cells.append((f"{col_letter(idx)}{row}", value))
+    write_cells(ADDRESS_SHEET, cells)
+    for a in get_addresses(force=True):
+        if a.get("row") == row:
+            return a
+    return None

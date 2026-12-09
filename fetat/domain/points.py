@@ -219,6 +219,19 @@ def _place_point(raw):
             "near_code": near_code, "code": code, "is_truck": False, "geo": geo}
 
 
+def find_mapon_object_by_name(query):
+    """v3.458: таргет, совпавший по имени с объектом Mapon (подставлен автоопределением по GPS, v3.272), а в адресной базе
+    его нет — берём центр зоны. Точное совпадение без регистра / пробелов / дефисов; нет Mapon или совпало несколько — None."""
+    q = normalize(query)
+    if not q or not MAPON_API_KEY:
+        return None
+    try:
+        hits = [o for o in mapon_objects() if normalize(o["name"]) == q]
+    except Exception:
+        return None
+    return hits[0] if len(hits) == 1 else None
+
+
 def resolve_point(raw, units_getter):
     """Разбирает одно поле From/To: машина / GPS / код региона / город.
     Возвращает dict: lat, lng, label, country, near_code, is_truck."""
@@ -236,6 +249,12 @@ def resolve_point(raw, units_getter):
     addr = None if looks_like_gps_or_code(raw) else find_address(raw)
     if addr is not None:
         return _address_point(addr)
+    mo = None if looks_like_gps_or_code(raw) else find_mapon_object_by_name(raw)
+    if mo is not None:
+        lat, lng = mo["c"]
+        code, d, near_code = _near(lat, lng)
+        return {"lat": lat, "lng": lng, "label": mo["name"], "country": code[:2] if code else None,
+                "near_code": code, "code": near_code, "is_truck": False}
     return _place_point(raw)
 
 
@@ -261,6 +280,9 @@ def resolve_fleet_target(target_str, units, unit=None):
         addr = find_address(target_str)
     if addr is not None:
         return {"lat": addr["lat"], "lng": addr["lng"], "target_address": address_public(addr)}
+    mo = None if (not target_str or looks_like_gps_or_code(target_str)) else find_mapon_object_by_name(target_str)
+    if mo is not None:   # v3.458: нет в адресной базе, но есть зона Mapon с таким именем — центр зоны
+        return {"lat": mo["c"][0], "lng": mo["c"][1], "target_mapon": mo["name"]}
     lat, lng = resolve_target(target_str)
     return {"lat": lat, "lng": lng}
 
