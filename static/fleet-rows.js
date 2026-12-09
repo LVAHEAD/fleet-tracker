@@ -274,7 +274,7 @@ function attachRowHandlers(one) {
 
     tr.querySelector(".refresh-row-btn").addEventListener("click", (e) => {
       e.stopPropagation();
-      calcRow(id);
+      Promise.resolve(calcRow(id)).finally(() => ecResync(id));   // v3.459: открытый ⏱ с этой машиной — сразу новые данные
     });
 
     tr.querySelector(".more-btn").addEventListener("click", (e) => {

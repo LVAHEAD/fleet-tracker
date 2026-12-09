@@ -84,8 +84,16 @@ window.whenGoogleMaps = function (fn) {
 // v3.31: открыт ⏱ калькулятор — клик по строке передаёт ему км до первой непройденной точки, линию маршрута
 // и данные тахографа (всё из последнего расчёта строки, без новых запросов)
 // v3.48: клик по значку страны — калькулятор открывается сам (force), расчёт — от точки k (если кликнули у точки Таргета)
+let ecLast = null;   // v3.459: какая строка и точка (k) сейчас в ⏱ — чтобы ↻ строки обновил именно её
+function ecResync(id) {   // v3.459: ↻ у строки — открытый ⏱ с этой машиной сразу получает свежие км, маршрут и позицию
+  if (!window.etaCalc || !window.etaCalc.isOpen()) return;
+  const row = rows.find((r) => r.id === id);
+  if (!row || !row.unit || window.etaCalcUnit !== row.unit) return;
+  ecFromRow(id, false, ecLast && ecLast.id === id ? ecLast.k : null);
+}
 function ecFromRow(id, force, k) {
   if (!window.etaCalc) return;
+  ecLast = { id, k: k != null ? k : null };
   if (!window.etaCalc.isOpen()) {
     if (!force) return;
     window.etaCalc.open();
