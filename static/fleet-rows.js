@@ -523,6 +523,8 @@ function attachRowHandlers(one) {
         return;
       }
       if (e.target.closest && e.target.closest(".ot-pill")) { otPillClick(id); return; }   // v3.130: плашка «на точке»
+      const etaT = e.target.closest && e.target.closest(".eta-cell .eta-tacho, .eta-cell .eta-x-t, .eta-cell .eta-arr");
+      if (etaT) copyEtaTime(etaT);                                    // НекстБилд: клик по времени ETA — в буфер
       drawRoute(id);
       ecFromRow(id);                                                  // v3.31: открыт ⏱ — данные машины в калькулятор
     });
@@ -702,6 +704,23 @@ function foldWeeklyFix(row, c, lines) {
     add = ` <span class="wk-over" title="${escapeHtml(`Свёрнутые точки ${hidOver.map((k) => STOP_NUM[k + 1]).join(", ")}: ETA позже срока недельного отдыха (${h}ка) — раскройте трип, чтобы увидеть, на какой точке`)}">⚠ ${h}ка</span>`;
   }
   if (add) lines[v0] = lines[v0].replace(/<\/div>$/, add + "</div>");
+}
+// клик по времени ETA в ячейке — копируем «дд/мм чч:мм» (без ⏱ / ≈ / 📍 и без метки пояса) и показываем тост
+function copyEtaTime(el) {
+  const m = /\d{2}\/\d{2}\s+\d{1,2}:\d{2}/.exec(el.textContent || "");
+  if (!m) return;
+  const text = m[0].replace(/\s+/, " ");
+  const done = () => { if (window.fleetToast) window.fleetToast("Скопировано: " + text); };
+  const fallback = () => {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (err) { /* нет доступа */ }
+    t.remove();
+    if (ok) done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
 }
 function etaCellHtml(row, c, composed) {
   // v1.82: ① пройдена — кнопка NB/🚫 на строке первой непройденной точки (c.nbAt — её индекс в extra)
