@@ -50,7 +50,7 @@ setInterval(() => {
 
   Object.keys(pendingPositions).forEach((rowId) => {
     const p = pendingPositions[rowId];
-    updateMarker(Number(rowId), p.lat, p.lng, p.label, p.status, p.heading, p.km, p.trailer, p.tgt);
+    updateMarker(Number(rowId), p.lat, p.lng, p.label, p.status, p.heading, p.km, p.trailer, p.tgt, p.speed);
   });
   pendingPositions = {};
 
@@ -222,10 +222,11 @@ function badgeTargetText(row) {
   return (pt.lo === "L" ? "⬇️" : pt.lo === "O" ? "⬆️" : "⏺️") + " " + t;   // v3.385: значок перед таргетом — погрузка / выгрузка / другое
 }
 
-function truckBadgeHtml(label, status, heading, km, tgt) {
+function truckBadgeHtml(label, status, heading, km, tgt, speed) {
   const arrow = status === "driving" && heading != null
     ? `<span class="mk-arrow" style="transform: rotate(${Math.round(heading)}deg)">↑</span>` : "";
-  const kmTxt = km != null ? `<span class="mk-km">· ${fmtKm(km)}</span>` : "";
+  const spdTxt = status === "driving" && speed != null ? `<span class="mk-km">· ${Math.round(speed)} км/ч</span>` : "";   // v3.460: скорость — как в подсказке Локатора
+  const kmTxt = (km != null ? `<span class="mk-km">· ${fmtKm(km)}</span>` : "") + spdTxt;
   const tgtTxt = tgt ? `<span class="mk-tgt">${escapeHtml(tgt)}</span>` : "";
   return `${escapeHtml(label || "")}${arrow}${kmTxt}${tgtTxt}`;
 }
@@ -241,7 +242,7 @@ async function refreshFleetPositions() {
     if (!row || !row.unit) return;
     const u = us.find((x) => nrm(x.number) === nrm(row.unit));
     if (!u) return;
-    updateMarker(Number(id), u.lat, u.lng, a.label, u.st, u.dir, a.km, a.trailer, a.tgt);
+    updateMarker(Number(id), u.lat, u.lng, a.label, u.st, u.dir, a.km, a.trailer, a.tgt, u.spd);
     if (rowPositions[id]) { rowPositions[id].unitLat = u.lat; rowPositions[id].unitLng = u.lng; }
   });
 }
@@ -274,11 +275,11 @@ function applyOverlap() {
   overlapCtl.apply(items);
 }
 
-function updateMarker(rowId, lat, lng, label, status, heading, km, trailer, tgt) {
+function updateMarker(rowId, lat, lng, label, status, heading, km, trailer, tgt, speed) {
   if (lat == null || lng == null) return;
-  markerArgs[rowId] = { label, km, trailer, tgt };
+  markerArgs[rowId] = { label, km, trailer, tgt, speed };
   if (!map) {
-    pendingPositions[rowId] = { lat, lng, label, status, heading, km, trailer, tgt };
+    pendingPositions[rowId] = { lat, lng, label, status, heading, km, trailer, tgt, speed };
     return;
   }
   // курс: из Mapon, иначе по двум последним позициям (если сдвинулась заметно)
@@ -308,7 +309,7 @@ function updateMarker(rowId, lat, lng, label, status, heading, km, trailer, tgt)
     markers[rowId].addListener("mouseout", () => { if (hoverRowId === String(rowId)) hoverRowId = null; syncTruckLabels(); });
   }
   const cls = `mk-badge ${status === "driving" ? "mk-driving" : "mk-standing"}${trailer ? " mk-trailer" : ""}`;
-  const html = truckBadgeHtml(label, status, heading, km, tgt);
+  const html = truckBadgeHtml(label, status, heading, km, tgt, speed);
   const gl = markers[rowId] && glideOk(from, pos);
   if (truckBadges[rowId]) truckBadges[rowId].update(new google.maps.LatLng(gl ? from.lat : lat, gl ? from.lng : lng), html, cls);
   else truckBadges[rowId] = makeBadge(lat, lng, html, cls, 14, () => selectFromMap(rowId));

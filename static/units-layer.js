@@ -66,7 +66,9 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
     if (u.st === "driving") {
       const row = fleetRow(u.number);
       const tg = row && row.target ? String(row.target).trim() : "";
-      return u.number + " · едет" + (u.spd != null ? " " + Math.round(u.spd) + " км/ч" : "") + (tg ? "\n→ " + tg : "");
+      const ma = row && typeof markerArgs !== "undefined" ? markerArgs[row.id] : null;   // v3.460: + км до точки, как на карте Флота
+      const km = ma && ma.km != null && typeof fmtKm === "function" ? fmtKm(ma.km) : "";
+      return u.number + " · едет" + (u.spd != null ? " " + Math.round(u.spd) + " км/ч" : "") + (tg || km ? "\n→ " + tg + (km ? (tg ? " · " : "") + km : "") : "");
     }
     const dur = fmtDur(u.dur);
     return u.number + " · стоит" + (dur ? " " + dur : "") + (u.code ? "\n" + u.code : "");

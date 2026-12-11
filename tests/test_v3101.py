@@ -17,8 +17,8 @@ class BadgeTargetTest(unittest.TestCase):
         self.assertIn("function badgeTargetText(row)", js)
         self.assertIn("(Math.trunc(parseFloat(v) * 1000) / 1000).toFixed(3)", js)
         self.assertIn("const tgtTxt = tgt ? `<span class=\"mk-tgt\">", js)
-        self.assertIn("a.km, a.trailer, a.tgt);", js)
-        self.assertIn("badgeTargetText(row)); }", APP_JS)
+        self.assertIn("a.km, a.trailer, a.tgt, u.spd);", js)
+        self.assertIn("badgeTargetText(row), data.speed); }", APP_JS)
 
     def test_target_point_plates_get_second_line(self):
         js = _read("static/map-core.js")

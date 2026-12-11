@@ -289,7 +289,7 @@ function drawGapLines(rowId) {
       icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 0.9, strokeColor: color, scale: 3 }, offset: "0", repeat: "12px" }] }));
     // плашка машины: км до конца предыдущего трипа и два цвета
     const km = mtTruckKm(row), tp = lastTruckPos[rowId], ma = markerArgs[rowId];
-    if (km != null && tp && ma && ma.km !== km) updateMarker(rowId, tp.lat, tp.lng, ma.label, truckStatus[rowId], truckHeading[rowId], km, ma.trailer, ma.tgt);
+    if (km != null && tp && ma && ma.km !== km) updateMarker(rowId, tp.lat, tp.lng, ma.label, truckStatus[rowId], truckHeading[rowId], km, ma.trailer, ma.tgt, ma.speed);
     else applyBadgeLook(rowId);
   });
 }
