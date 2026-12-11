@@ -141,7 +141,7 @@
       const isCur = !allDone && i === k, v = p.done ? { k: "na", txt: "" } : verdict(p), e = p.arr ? "📍 " + p.arr : (p.eta || "");
       const right = p.done ? `<div class="pr dn"><span>${esc(rng(p))}</span></div>`
         : `<div class="pr"><b class="vt-${v.k}">${e ? esc(e) : "—"}</b><span>${p.km != null ? Math.round(p.km) + " км" : ""}${vt(v) ? (p.km != null ? " · " : "") + esc(vt(v)) : ""}</span></div>`;
-      return `<li class="${p.done ? "d" : isCur ? "c" : "f"}"><span class="dot"></span><div class="pn"><b>${p.done ? "✓ " : (NUM[i] || i + 1) + " "}${esc(p.t)}</b><span>${isCur ? '<em class="now">сейчас</em>' : ""}${p.w ? "окно " + win(p.w) : ""}</span></div>${right}</li>`;
+      return `<li class="${p.done ? "d" : isCur ? "c" + (p.arr ? " here" : "") : "f"}"><span class="dot"></span><div class="pn"><b>${p.done ? "✓ " : (NUM[i] || i + 1) + " "}${esc(p.t)}</b><span>${isCur ? '<em class="now">сейчас</em>' : ""}${p.w ? "окно " + win(p.w) : ""}</span></div>${right}</li>`;
     }).join("");
     const lg = [approxEta(t) ? "≈ — ETA без учёта окон «Даты» и парома" : "", t.wk ? "56 — недельный лимит вождения кончится по пути" : "", t.out ? "аутсорс — номера нет в Mapon, ETA не считаем" : ""].filter(Boolean);
     const copy = t.ref ? `<button class="mb" data-ref="${esc(t.ref)}">📋 Реф ${esc(t.ref)}</button>` : "";
