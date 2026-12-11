@@ -90,6 +90,30 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
     return b;
   }
 
+  // v3.461: клик по машине в Локаторе — маршрут трипа Флота, как на карте Флота (линии берём из rowPositions, посчитанные строкой)
+  function clearRoute(L) { (L.routeLines || []).forEach((l) => l.setMap(null)); L.routeLines = []; }
+  function showRoute(L, map, u) {
+    clearRoute(L);
+    const row = fleetRow(u.number);
+    const pos = row && typeof rowPositions !== "undefined" ? rowPositions[row.id] : null;
+    if (!pos || !pos.polyline || !google.maps.geometry) return;
+    const bounds = new google.maps.LatLngBounds();
+    const line = (enc, op) => {
+      const path = google.maps.geometry.encoding.decodePath(enc);
+      L.routeLines.push(new google.maps.Polyline({ path, strokeColor: "#4285F4", strokeOpacity: op, strokeWeight: 4, map, zIndex: 5 }));
+      path.forEach((q) => bounds.extend(q));
+    };
+    line(pos.polyline, 0.85);
+    (pos.extraPolys || []).forEach((enc) => { if (enc) line(enc, 0.55); });
+    (pos.ferries || []).forEach((f) => {
+      const path = f.map((q) => ({ lat: q[0], lng: q[1] }));
+      L.routeLines.push(new google.maps.Polyline({ path, strokeOpacity: 0, map, zIndex: 5,
+        icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 0.8, strokeColor: "#4285F4", scale: 3 }, offset: "0", repeat: "14px" }] }));
+      path.forEach((q) => bounds.extend(q));
+    });
+    map.fitBounds(bounds, 40);
+  }
+
   function unitIcon(u) {
     const fill = dispColor(u.number) || "#c9ced6";
     const st = u.st === "driving" ? "#1D9E75" : "#E24B4A";
@@ -189,6 +213,7 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
           m.addListener("mouseover", () => { if (m._hb) m._hb.setMap(null); m._hb = hoverBadge(map, u); });
           m.addListener("mouseout", () => { if (m._hb) { m._hb.setMap(null); m._hb = null; } });
           if (opts.onPick) m.addListener("click", () => opts.onPick(u.number));
+          else if (opts.route) m.addListener("click", () => showRoute(L, map, u));
           L.marks.push(m);
           items.push({ id: u.number, lat: u.lat, lng: u.lng, marker: m, st: u.st, title: String(u.number) });
         } else {
@@ -203,6 +228,7 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
       overlap.apply(items);
     };
     map.addListener("zoom_changed", () => L.draw());
+    if (opts.route) map.addListener("click", () => clearRoute(L));   // клик по пустому месту — убрать маршрут
     layers.push(L);
     if (opts.follow) { tg.hidden = true; L.draw(); }
     else if (L.on) load(true);

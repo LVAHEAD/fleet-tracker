@@ -183,7 +183,7 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
     map = MapsCommon.make(document.getElementById("locatorMap"), { center: { lat: 52, lng: 10 } });   // v3.50
     if (window.ObjLayer) ObjLayer.attach(map);   // v3.55: объекты Mapon — 🏭
     infoWindow = new google.maps.InfoWindow();
-    if (window.UnitsLayer) window.UnitsLayer.attach(map);   // v3.38: все машины HEAD TRUCK
+    if (window.UnitsLayer) window.UnitsLayer.attach(map, { route: true });   // v3.38: все машины HEAD TRUCK
     try { pkInit(); } catch (e) { console.warn("pkInit", e); }   // v3.382: слой «Паркинги» — сбой не должен ломать Локатор
 
     // "копировать" внутри InfoWindow
