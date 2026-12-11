@@ -147,7 +147,7 @@
     const copy = t.ref ? `<button class="mb" data-ref="${esc(t.ref)}">📋 Реф ${esc(t.ref)}</button>` : "";
     const more = `<div class="mc-more"><ol class="tlv">${rows}</ol>${lg.length ? `<div class="lg">${lg.join(" · ")}</div>` : ""}${t.trailer ? `<div class="mc-com"><b>Прицеп</b> ${esc(t.trailer)}</div>` : ""}${t.comment ? `<div class="cmt">💬 ${esc(t.comment)}</div>` : ""}${copy ? `<div class="mc-act">${copy}</div>` : ""}</div>`;
     const lk = loKind(t);
-    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main">${body}</div></div>${more}</div>`;
+    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main${!allDone && nx.arr ? " here" : ""}">${body}</div></div>${more}</div>`;
   }
 
   function showTime(txt, cls) {
