@@ -74,6 +74,22 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
     return u.number + " · стоит" + (dur ? " " + dur : "") + (u.code ? "\n" + u.code : "");
   }
 
+
+  // v3.461: при наведении — та же плашка, что на карте Флота (номер, ↗, км до точки, скорость, таргет; цвет диспетчера)
+  function hoverBadge(map, u) {
+    if (typeof makeBadge !== "function" || typeof truckBadgeHtml !== "function") return null;
+    const row = fleetRow(u.number);
+    const ma = row && typeof markerArgs !== "undefined" ? markerArgs[row.id] : null;
+    let tgt = row && typeof badgeTargetText === "function" ? badgeTargetText(row) : "";
+    if (!tgt && u.st !== "driving") tgt = [u.dur != null ? "стоит " + fmtDur(u.dur) : "", u.code || ""].filter(Boolean).join(" · ");
+    const html = truckBadgeHtml(u.number, u.st, u.dir, ma ? ma.km : null, tgt, u.spd);
+    const b = makeBadge(u.lat, u.lng, html, "mk-badge " + (u.st === "driving" ? "mk-driving" : "mk-standing"), 14, null, map);
+    const c = dispColor(u.number);
+    if (c && b.setLook) b.setLook({ bg: c, bd: typeof shadeHex === "function" ? (shadeHex(c, 0.42) || "#999") : "#999", st: u.st === "driving" ? "#1D9E75" : "#E24B4A", pale: false });
+    if (b.setTop) b.setTop(true);
+    return b;
+  }
+
   function unitIcon(u) {
     const fill = dispColor(u.number) || "#c9ced6";
     const st = u.st === "driving" ? "#1D9E75" : "#E24B4A";
@@ -140,7 +156,7 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
 
     // v3.58: машины в одной точке — счётчик и веер (overlap-spider.js); создаём до слушателя зума
     const overlap = window.OverlapSpider ? OverlapSpider.create(map, {}) : { apply() {} };
-    L.clear = () => { L.marks.forEach((m) => m.setMap(null)); L.marks = []; };
+    L.clear = () => { L.marks.forEach((m) => { if (m._hb) m._hb.setMap(null); m.setMap(null); }); L.marks = []; };
     L.draw = () => {
       L.clear();
       const items = [];
@@ -164,12 +180,14 @@ UnitsLayer.attach(map, { onPick(number) }) — onPick: клик по машин�
         if (g.items.length === 1) {
           const u = g.items[0];
           const opt = { position: { lat: u.lat, lng: u.lng }, map, icon: unitIcon(u), zIndex: 15,
-            title: unitTitle(u) + (opts.onPick ? "\nКлик — поставить в From1" : "") };
+            title: typeof makeBadge === "function" && typeof truckBadgeHtml === "function" ? (opts.onPick ? "Клик — поставить в From1" : "") : unitTitle(u) + (opts.onPick ? "\nКлик — поставить в From1" : "") };
           if (L.nums && z >= NUM_MIN_ZOOM) {
             opt.label = { text: dirArrow(u) + String(u.number), className: u.st === "driving" ? "ul-lab ul-drv" : "ul-lab ul-std", color: "#1a1a1a", fontSize: "12px", fontWeight: "600" };
             opt.zIndex = 17;
           }
           const m = new google.maps.Marker(opt);
+          m.addListener("mouseover", () => { if (m._hb) m._hb.setMap(null); m._hb = hoverBadge(map, u); });
+          m.addListener("mouseout", () => { if (m._hb) { m._hb.setMap(null); m._hb = null; } });
           if (opts.onPick) m.addListener("click", () => opts.onPick(u.number));
           L.marks.push(m);
           items.push({ id: u.number, lat: u.lat, lng: u.lng, marker: m, st: u.st, title: String(u.number) });
