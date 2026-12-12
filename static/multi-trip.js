@@ -141,7 +141,7 @@ function markMultiTrips() {
       + `<button type="button" class="mtc-only" title="Показать в таблице только трипы этой машины (остальные фильтры не учитываются)">только эта машина</button></div>`;
     list.forEach((x, i) => {
       const xt = trOf(x.id), e = etaEnd(xt), st = mtSlotStart(x), de = dispEntry(rowDisp(x));
-      const dc = (de && de.color) || "#f4f6fa", db = shadeHex(dc, 0.18) || "#c9d3e3";
+      const raw = (de && de.color) || "#f4f6fa", dc = mtLightHex(raw), db = shadeHex(raw, 0.18) || "#c9d3e3";
       const cd = codes(xt);
       // v3.255: у последней точки главная — плановая дата, ETA в скобках; запас считаем от плана (нет плана — от ETA)
       const nPts = 1 + (x.extra ? x.extra.length : 0), lp = typeof pointOf === "function" ? pointOf(x, nPts - 1) : null;
@@ -235,6 +235,16 @@ function mtGapLine(a, b) {
     .then((d) => { if (typeof d.km !== "number") delete MT_LINE[k]; else MT_KM[k] = d.km; return d; })
     .catch(() => { delete MT_LINE[k]; return {}; });
   return MT_LINE[k];
+}
+// тёмный цвет диспетчера осветляем до яркости 215 из 255, чтобы текст на нём читался; светлые не меняются
+function mtLightHex(hex) {
+  const m = String(hex || "").match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return hex;
+  const c = m.slice(1).map((x) => parseInt(x, 16));
+  const y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  if (y >= 215) return hex;
+  const k = (215 - y) / (255 - y);
+  return "#" + c.map((v) => Math.round(v + (255 - v) * k).toString(16).padStart(2, "0")).join("");
 }
 function mtLineColor(prev) {
   const e = dispEntry(rowDisp(prev));
