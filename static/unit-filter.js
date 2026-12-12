@@ -1,5 +1,6 @@
 /* v3.204: фильтр по машинам во Флоте. Клик по заголовку «Машина» — окно со списком машин, которые сейчас есть
-во Флоте (по алфавиту, `НОМЕР · число трипов`), галочки (несколько сразу), поиск сверху, «Сбросить» справа от поиска.
+во Флоте (по алфавиту, `НОМЕР · число трипов`), галочки (несколько сразу), поиск сверху, «ОК» и «Сбросить» справа от поиска.
+v3.465: фильтр применяется по «ОК» или Enter; клик мимо окна / Esc — отмена; «Сбросить» и «2+ трипами» — сразу.
 Фильтруем только по номеру машины (тягач); прицеп не трогаем. Пока фильтр включён, заголовок подсвечен синим.
 Складывается с «Мои / Все», диспетчером, L / O, клиентом и TimeSlot (rowPassesFilter в fleet-sort-filter.js, он же — Карта Флота);
 порядок строк не меняет; запоминается после F5 (localStorage, как остальные фильтры). Строки без машины видны всегда.
@@ -83,6 +84,7 @@ function unitFilterMark() {
   const th = document.getElementById("unit-flt-th");
   if (!th) return;
   let pop = null;
+  let draft = new Set();   // v3.465: галочки окна; в фильтр попадают только по «ОК»
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const save = () => {
     Object.keys(unitFilters).forEach((k) => { if (!unitFilters[k].length) delete unitFilters[k]; });   // пустые наборы не храним
@@ -93,35 +95,46 @@ function unitFilterMark() {
 
   function fillList() {
     const q = unitKey(pop.querySelector(".cf-search").value);
-    const items = unitList(rows.filter((r) => rowPassesOwn(r)), curUnits()).filter((it) => !q || it.key.includes(q));
+    const items = unitList(rows.filter((r) => rowPassesOwn(r)), [...draft]).filter((it) => !q || it.key.includes(q));
     pop.querySelector(".cf-list").innerHTML = items.length
       ? items.map((it) => `<label class="cf-item"><input type="checkbox" data-k="${esc(it.key)}"${it.on ? " checked" : ""}>`
         + `<span class="cf-name">${esc(it.name)}</span><span class="cf-n">${it.count}</span></label>`).join("")
       : '<div class="cf-empty">Машин нет</div>';
   }
   function close() { if (pop) { pop.remove(); pop = null; } }
+  const okText = () => { pop.querySelector(".cf-ok").textContent = draft.size ? `ОК (${draft.size})` : "ОК"; };
+  function apply() {
+    unitFilters[unitSlot()] = [...draft];
+    save();
+    rerender();
+    close();
+  }
   function open() {
     close();
+    draft = new Set(curUnits());
     document.dispatchEvent(new CustomEvent("fleet-popup-open", { detail: "unit" }));   // другое окно фильтра закрываем
     pop = document.createElement("div");
     pop.id = "unit-flt-pop";
     pop.className = "client-flt-pop unit-flt-pop";   // вид и разметка окна — как у фильтра по клиентам
     pop.innerHTML = '<div class="cf-top"><input type="search" class="cf-search" placeholder="Поиск машины" autocomplete="off">'
-      + '<button type="button" class="cf-reset">Сбросить</button></div>'
+      + '<button type="button" class="cf-ok">ОК</button><button type="button" class="cf-reset">Сбросить</button></div>'
       + `<label class="mt-only"><input type="checkbox"${unitMultiOnly ? " checked" : ""}> только машины с 2+ трипами</label><div class="cf-list"></div>`;
     document.body.appendChild(pop);
     const r = th.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
     pop.style.top = (r.bottom + 4) + "px";
     fillList();
+    okText();
     pop.querySelector(".cf-search").addEventListener("input", fillList);
     pop.querySelector(".cf-list").addEventListener("change", (e) => {
       const k = e.target && e.target.dataset && e.target.dataset.k;
       if (!k) return;
-      const sl = unitSlot();
-      unitFilters[sl] = e.target.checked ? [...new Set([...curUnits(), k])] : curUnits().filter((x) => x !== k);
-      save();
-      rerender();
+      if (e.target.checked) draft.add(k); else draft.delete(k);
+      okText();
+    });
+    pop.querySelector(".cf-ok").addEventListener("click", apply);
+    pop.addEventListener("keydown", (e) => {   // Enter = «ОК»; на кнопках Enter жмёт саму кнопку
+      if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); apply(); }
     });
     pop.querySelector(".mt-only input").addEventListener("change", (e) => {   // v3.247
       const on = e.target.checked;
