@@ -419,6 +419,9 @@ function rowFilteredOut(rowId) {
   // v3.341: карта отвечает только на «где машины» — L / O, клиент, машины и дата из таблицы на неё не действуют;
   // остаются «только эта машина» (явное действие) и свой фильтр диспетчеров карты (по умолчанию «ВСЕ» — показано всё)
   if (window.MapDispFilter) {
+    if (row._lst === true || row._lst === false) return !row._lst;   // v3.466: отдельное окно карты — список считает основное
+    const listed = typeof listUnits === "function" ? listUnits() : null;
+    if (listed) return !row.unit || !listed.includes(unitKey(row.unit));
     if (typeof unitFocus !== "undefined" && unitFocus) return !row.unit || (typeof unitKey === "function" && unitKey(row.unit) !== unitFocus);
     return !window.MapDispFilter.pass(row);
   }

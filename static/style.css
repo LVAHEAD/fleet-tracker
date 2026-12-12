@@ -1891,6 +1891,12 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .unit-flt-pop { width: 256px; }
 .unit-flt-pop .cf-ok { flex: none; min-width: 48px; padding: 3px 8px; font-size: 9.5px; border-radius: 10px; border: 1px solid #2f6fd6; background: #fff; color: #2f6fd6; cursor: pointer; }
 .unit-flt-pop .cf-ok:hover, .unit-flt-pop .cf-ok:active { background: #2f6fd6; color: #fff; }
+.unit-flt-pop .cf-lists, .unit-flt-pop .cf-act { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 5px; }
+.unit-flt-pop .cf-act:empty, .unit-flt-pop .cf-msg:empty { display: none; }
+.unit-flt-pop .cf-list-btn { padding: 2px 8px; font-size: 9.5px; border-radius: 10px; border: 1px solid #2f6fd6; background: #fff; color: #2f6fd6; cursor: pointer; }
+.unit-flt-pop .cf-list-btn:hover, .unit-flt-pop .cf-list-btn.on { background: #2f6fd6; color: #fff; }
+.unit-flt-pop .cf-name-in { flex: 1; min-width: 0; padding: 3px 6px; border: 1px solid #d5d8dd; border-radius: 5px; font-size: 10.5px; }
+.unit-flt-pop .cf-msg { margin-top: 4px; font-size: 9.5px; color: #767676; }
 .mt-card { position: fixed; z-index: 70; width: 324px; max-width: calc(100vw - 13px); padding: 6px 8px; background: #fff; border: 1px solid #c9d3e3; border-radius: 6px;
   box-shadow: 0 6px 23px rgba(31,41,55,.22); font-size: 9.5px; color: #1f2937; }
 .mtc-h { font-size: 10.5px; padding-bottom: 5px; border-bottom: 1px solid #e5e9f0; margin-bottom: 3px; }
@@ -1975,6 +1981,10 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .mtc-gap:hover { color: #2f6fd6; text-decoration: underline; }
 .unit-focus-chip { font: inherit; font-size: 9.5px; padding: 2px 8px; margin-right: 6px; border-radius: 10px; border: 1px solid #2f6fd6; background: #2f6fd6; color: #fff; cursor: pointer; white-space: nowrap; }
 .unit-focus-chip[hidden] { display: none; }
+.list-chip { font: inherit; font-size: 9.5px; padding: 2px 8px; margin-right: 6px; border-radius: 10px; border: 1px solid #2f6fd6; background: #2f6fd6; color: #fff; cursor: pointer; white-space: nowrap; }
+.list-chip, .list-chip:hover { color: #fff !important; background: #2f6fd6 !important; opacity: 1; }
+.list-chip[hidden] { display: none; }
+body.list-on .own-flt, body.list-on button[data-flt] { opacity: .45; }   /* v3.466: список перекрывает эти фильтры */
 
 /* v3.334: колокольчик «до точки N км» у поля «Дата» */
 .kb-w { position: relative; display: block; }

@@ -60,6 +60,7 @@ BroadcastChannel "fleet-map-win" (одно окно браузера → дру�
       own: !!rowPassesOwn(r),                          // фильтр диспетчера таблицы — для режима «Таблица»
       nd: !!rowPassesFilterWith(r, () => true),        // остальные фильтры (L / O, клиент) без диспетчера
       pass: !!rowPassesFilter(r),
+      lst: typeof listUnits === "function" && listUnits() ? !!rowPassesFilter(r) : null,   // v3.466
     }));
     const pos = {};
     Object.keys(rowPositions).forEach((k) => { pos[k] = rowPositions[k]; });

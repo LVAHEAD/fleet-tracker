@@ -74,8 +74,9 @@ function unitFilterMark() {
   const th = document.getElementById("unit-flt-th");
   if (!th) return;
   const n = curUnits().length;
-  th.classList.toggle("unit-on", n > 0 || unitMultiOnly);
-  th.title = n ? `Фильтр по машинам: выбрано ${n} — клик, чтобы изменить`
+  const list = typeof activeList === "function" ? activeList() : null;
+  th.classList.toggle("unit-on", !!list || n > 0 || unitMultiOnly);
+  th.title = list ? `Включён список «${list.name}» — клик, чтобы изменить` : n ? `Фильтр по машинам: выбрано ${n} — клик, чтобы изменить`
     : unitMultiOnly ? "Фильтр по машинам: только машины с 2+ трипами — клик, чтобы изменить" : "Фильтр по машинам — клик";
 }
 
@@ -85,6 +86,7 @@ function unitFilterMark() {
   if (!th) return;
   let pop = null;
   let draft = new Set();   // v3.465: галочки окна; в фильтр попадают только по «ОК»
+  let naming = false;      // v3.466: поле названия нового списка
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const save = () => {
     Object.keys(unitFilters).forEach((k) => { if (!unitFilters[k].length) delete unitFilters[k]; });   // пустые наборы не храним
@@ -95,7 +97,7 @@ function unitFilterMark() {
 
   function fillList() {
     const q = unitKey(pop.querySelector(".cf-search").value);
-    const items = unitList(rows.filter((r) => rowPassesOwn(r)), [...draft]).filter((it) => !q || it.key.includes(q));
+    const items = unitList(activeList() ? rows : rows.filter((r) => rowPassesOwn(r)), [...draft]).filter((it) => !q || it.key.includes(q));
     pop.querySelector(".cf-list").innerHTML = items.length
       ? items.map((it) => `<label class="cf-item"><input type="checkbox" data-k="${esc(it.key)}"${it.on ? " checked" : ""}>`
         + `<span class="cf-name">${esc(it.name)}</span><span class="cf-n">${it.count}</span></label>`).join("")
@@ -103,7 +105,69 @@ function unitFilterMark() {
   }
   function close() { if (pop) { pop.remove(); pop = null; } }
   const okText = () => { pop.querySelector(".cf-ok").textContent = draft.size ? `ОК (${draft.size})` : "ОК"; };
+  const changed = () => { const l = activeList(); return !!l && (l.units.length !== draft.size || !l.units.every((k) => draft.has(k))); };
+  const say = (text) => { if (pop) pop.querySelector(".cf-msg").textContent = text || ""; };
+  // v3.466: фишки списков и действия под ними
+  function drawLists() {
+    if (!pop) return;
+    pop.querySelector(".cf-lists").innerHTML = unitLists.map((l) => `<button type="button" class="cf-list-btn${l.id === listActive ? " on" : ""}" data-id="${esc(l.id)}">${esc(l.name)} · ${l.units.length}</button>`).join("")
+      + '<button type="button" class="cf-list-btn" data-act="add">+ список</button>';
+    pop.querySelector(".cf-act").innerHTML = naming
+      ? '<input type="text" class="cf-name-in" maxlength="30" placeholder="Название списка" autocomplete="off"><button type="button" class="cf-list-btn" data-act="create">Сохранить</button>'
+      : !activeList() ? "" : (changed() ? '<button type="button" class="cf-list-btn" data-act="update">Обновить список</button>' : "")
+        + '<button type="button" class="cf-list-btn" data-act="delete">Удалить список</button>';
+  }
+  async function store(next, after) {
+    say("Сохраняю…");
+    const ok = await saveUnitLists(next);
+    say(ok ? "" : "Не сохранилось — проверьте связь и повторите");
+    if (ok && after) after();
+  }
+  function createList() {
+    const inp = pop.querySelector(".cf-name-in");
+    const name = inp ? inp.value.trim() : "";
+    if (!name) { say("Впишите название"); return; }
+    const units = [...draft];
+    const known = new Set(unitLists.map((l) => l.id));
+    store([...unitLists, { name, units }], () => {
+      naming = false;
+      const added = unitLists.find((l) => !known.has(l.id));
+      if (added) setList(added.id);
+      drawLists();
+      rerender();
+    });
+  }
+  function onListClick(e) {
+    const b = e.target.closest(".cf-list-btn");
+    if (!b) return;
+    const act = b.dataset.act;
+    const list = activeList();
+    if (b.dataset.id) {
+      naming = false;
+      setList(b.dataset.id === listActive ? "" : b.dataset.id);
+      draft = new Set(activeList() ? activeList().units : curUnits());
+      drawLists(); fillList(); okText(); rerender();
+    } else if (act === "add") {
+      if (!unitListsReady) { say("Списки не загрузились — обновите страницу"); return; }
+      if (!draft.size) { say("Сначала отметьте машины"); return; }
+      naming = true;
+      say("");
+      drawLists();
+      pop.querySelector(".cf-name-in").focus();
+    } else if (act === "create") createList();
+    else if (act === "update" && list) {
+      if (!draft.size) { say("Отметьте хотя бы одну машину"); return; }
+      store(unitLists.map((l) => (l.id === list.id ? { ...l, units: [...draft] } : l)), () => { listMark(); drawLists(); rerender(); });
+    } else if (act === "delete" && list) {
+      openSwapPop(b, `Удалить список «${esc(list.name)}»?`, "Трипы и машины во Флоте не меняются.", [
+        { text: "Удалить", ok: true, fn: () => store(unitLists.filter((l) => l.id !== list.id), () => { if (listActive === list.id) setList(""); drawLists(); rerender(); }) },
+        { text: "Отмена" },
+      ]);
+    }
+  }
   function apply() {
+    if (activeList() && !changed()) { close(); return; }
+    listOff();
     unitFilters[unitSlot()] = [...draft];
     save();
     rerender();
@@ -111,30 +175,40 @@ function unitFilterMark() {
   }
   function open() {
     close();
-    draft = new Set(curUnits());
+    draft = new Set(activeList() ? activeList().units : curUnits());
+    naming = false;
     document.dispatchEvent(new CustomEvent("fleet-popup-open", { detail: "unit" }));   // другое окно фильтра закрываем
     pop = document.createElement("div");
     pop.id = "unit-flt-pop";
     pop.className = "client-flt-pop unit-flt-pop";   // вид и разметка окна — как у фильтра по клиентам
     pop.innerHTML = '<div class="cf-top"><input type="search" class="cf-search" placeholder="Поиск машины" autocomplete="off">'
       + '<button type="button" class="cf-ok">ОК</button><button type="button" class="cf-reset">Сбросить</button></div>'
+      + '<div class="cf-lists"></div><div class="cf-act"></div><div class="cf-msg"></div>'
       + `<label class="mt-only"><input type="checkbox"${unitMultiOnly ? " checked" : ""}> только машины с 2+ трипами</label><div class="cf-list"></div>`;
     document.body.appendChild(pop);
     const r = th.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
     pop.style.top = (r.bottom + 4) + "px";
+    drawLists();
     fillList();
     okText();
+    pop.querySelector(".cf-lists").addEventListener("click", onListClick);
+    pop.querySelector(".cf-act").addEventListener("click", onListClick);
+    const opened = pop;
+    loadUnitLists().then(() => { if (pop === opened && !naming) drawLists(); });   // свежие списки (другое устройство)
     pop.querySelector(".cf-search").addEventListener("input", fillList);
     pop.querySelector(".cf-list").addEventListener("change", (e) => {
       const k = e.target && e.target.dataset && e.target.dataset.k;
       if (!k) return;
       if (e.target.checked) draft.add(k); else draft.delete(k);
       okText();
+      if (!naming) drawLists();
     });
     pop.querySelector(".cf-ok").addEventListener("click", apply);
     pop.addEventListener("keydown", (e) => {   // Enter = «ОК»; на кнопках Enter жмёт саму кнопку
-      if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); apply(); }
+      if (e.key !== "Enter" || e.target.tagName === "BUTTON") return;
+      e.preventDefault();
+      if (e.target.classList.contains("cf-name-in")) createList(); else apply();
     });
     pop.querySelector(".mt-only input").addEventListener("change", (e) => {   // v3.247
       const on = e.target.checked;
@@ -148,6 +222,7 @@ function unitFilterMark() {
       if (typeof resort === "function") resort(); else rerender();   // v3.255: пары собираются при пересортировке
     });
     pop.querySelector(".cf-reset").addEventListener("click", () => {
+      listOff();
       unitMultiOnly = false;
       try { localStorage.setItem("fleet-unit-multi", ""); } catch (err) {}
       unitFilters[unitSlot()] = [];
@@ -159,6 +234,7 @@ function unitFilterMark() {
   }
   // правый клик по шапке Флота сбрасывает фильтры Машина / Клиент / Дата (слушатель — в slot-filter.js)
   (window.fleetFltResets = window.fleetFltResets || []).push(() => {
+    listOff();
     unitMultiOnly = false;
     try { localStorage.setItem("fleet-unit-multi", ""); } catch (err) {}
     unitFilters[unitSlot()] = [];

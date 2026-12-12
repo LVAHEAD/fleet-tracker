@@ -222,6 +222,8 @@ function rowPassesFilter(row) { return rowPassesFilterWith(row, rowPassesOwn); }
 function rowPassesFilterWith(row, ownPass) {
   // v3.321: «только эта машина» (кнопка в карточке трипов, unit-filter.js) — поверх диспетчера, L / O, клиента, даты и фильтра машин
   if (typeof unitFocus !== "undefined" && unitFocus) return !!row.unit && unitKey(row.unit) === unitFocus;
+  const listed = typeof listUnits === "function" ? listUnits() : null;   // v3.466: список машин — поверх всех фильтров
+  if (listed) return !!row.unit && listed.includes(unitKey(row.unit));
   // пустая строка (трип в подготовке, без машины) — только у своего диспетчера; клиент и L не относятся; фильтр «O» её прячет
   // v3.188: дата (TimeSlot) относится и к ней; только что добавленную пустую строку не прячем, чтобы не пропала при вводе
   if (!row.unit) {

@@ -64,7 +64,7 @@ function rowPassesFilterWith(row, ownPass) { return !!row._nd && ownPass(row); }
   }
 
   function apply(s) {
-    rows = (s.rows || []).map((r) => ({ id: r.id, unit: r.unit, disp: r.disp, _own: r.own, _nd: r.nd, _pass: r.pass }));
+    rows = (s.rows || []).map((r) => ({ id: r.id, unit: r.unit, disp: r.disp, _own: r.own, _nd: r.nd, _pass: r.pass, _lst: r.lst }));
     DISP_LIST = s.disp || [];
     window.__me = s.me || "";
     Object.keys(rowPositions).forEach((k) => delete rowPositions[k]);

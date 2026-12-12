@@ -129,11 +129,14 @@ function moveManual(id, dir) {
   const onClick = (e) => {
     const o = e.target.closest("button[data-own]");
     if (o) {
+      const was = typeof listOff === "function" && listOff();   // v3.466
       setOwnFilter(o.dataset.own, e.ctrlKey || e.metaKey);
+      if (was) renderRows();
       return;
     }
     const f = e.target.closest("button[data-flt]");
     if (f) {
+      if (typeof listOff === "function") listOff();
       loFilter = f.dataset.flt;
       try { localStorage.setItem("fleet-lo-filter", loFilter); } catch (err) {}
       mark();
@@ -183,6 +186,7 @@ function emptyOwnRow() {
   const tbody = document.getElementById("fleet-tbody");
   const old = tbody.querySelector("tr.own-empty");
   if (old) old.remove();
+  if (typeof listUnits === "function" && listUnits()) return;
   if (ownFilter === "all" || (ownFilter === "mine" && (!fleetMe() || !meInSheet()))) return;
   if (rows.some((r) => r.unit && rowPassesOwn(r))) return;
   const ownL = ownList();
@@ -202,6 +206,7 @@ function emptyOwnRow() {
 }
 
 document.getElementById("add-row-btn").addEventListener("click", () => {
+  if (typeof listOff === "function") listOff();   // v3.466: пустую строку список бы спрятал
   const nr = newRowLo(emptyRow((ownList() || []).length === 1 ? ownList()[0] : ""));
   freshEmptyIds.add(nr.id);
   rows.push(nr);

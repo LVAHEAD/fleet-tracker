@@ -57,6 +57,7 @@
 /api/trip-gap POST
 /api/truck-info GET
 /api/truck-rest-stop GET
+/api/unit-lists GET,PUT
 /api/unit-seed POST
 /api/unit-track GET
 /api/units GET

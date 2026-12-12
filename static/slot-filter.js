@@ -71,7 +71,7 @@ function rowPassesSlot(row) {
       : "Фильтр-календарь по TimeSlot — клик";
     if (window.slotQuickUpdate) window.slotQuickUpdate();
   };
-  const rerender = () => { mark(); if (typeof renderRows === "function") renderRows(); };
+  const rerender = () => { if (typeof listOff === "function") listOff(); mark(); if (typeof renderRows === "function") renderRows(); };
 
   // сколько трипов (видимых по диспетчеру, в т.ч. без машины — v3.187) имеют TimeSlot на каждый день
   function counts() {

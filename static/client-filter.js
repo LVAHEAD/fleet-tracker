@@ -83,7 +83,7 @@ function rowPassesClient(row) {
     th.classList.toggle("client-on", n > 0);
     th.title = n ? `Фильтр по клиентам: выбрано ${n} — клик, чтобы изменить` : "Фильтр по клиентам — клик";
   };
-  const rerender = () => { mark(); if (typeof renderRows === "function") renderRows(); };
+  const rerender = () => { if (typeof listOff === "function") listOff(); mark(); if (typeof renderRows === "function") renderRows(); };
   // v3.435: B G K и галочки окна «Клиент» синхронизированы в обе стороны. Клиенты буквы — те, у кого название начинается на неё (в списке окна)
   const letterKeys = (pre) => clientList(rows.filter((r) => rowPassesOwn(r)), clientFilter, "").filter((it) => it.key.startsWith(pre)).map((it) => it.key);
   (window.fleetFltResets = window.fleetFltResets || []).push(() => {   // правый клик по шапке Флота (slot-filter.js)
