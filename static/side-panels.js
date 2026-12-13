@@ -141,8 +141,12 @@ function ecFromRow(id, force, k) {
     ? { unit: [pinPos.unitLat, pinPos.unitLng], target: [pinPos.targetLat, pinPos.targetLng] } : null;
   // v3.159: пройденная точка — на карте ⏱ только маркер машины, центр на ней, зум 5 (маршрут не рисуем)
   const passed = !!(c.doneFlags && c.doneFlags[at] && c.doneFlags[at].done);
-  if (k != null && passed && pinPos && pinPos.unitLat != null) {
-    window.etaCalc.fromRow({ unit: row.unit || "", point: ((STOP_NUM[at + 1] || "") + " " + String(pt || "").trim()).trim(),
+  // завершённый трип (все точки ✓): клик по строке или флагу — тоже машина на карте, подпись — последняя точка
+  const finished = !!(c.doneFlags && c.doneFlags.length && c.doneFlags.every((f) => f.done));
+  if ((k != null || finished) && passed && pinPos && pinPos.unitLat != null) {
+    const n = k != null ? at : c.doneFlags.length - 1;
+    const tgt = n === 0 ? row.target : ((row.extra || [])[n - 1] || {}).target;
+    window.etaCalc.fromRow({ unit: row.unit || "", point: ((STOP_NUM[n + 1] || "") + " " + String(tgt || "").trim()).trim(),
       unitOnly: { lat: pinPos.unitLat, lng: pinPos.unitLng } });
     return;
   }
