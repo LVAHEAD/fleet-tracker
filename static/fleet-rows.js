@@ -526,7 +526,8 @@ function attachRowHandlers(one) {
       const etaT = e.target.closest && e.target.closest(".eta-cell .eta-tacho, .eta-cell .eta-x-t, .eta-cell .eta-arr");
       if (etaT) copyEtaTime(etaT);                                    // НекстБилд: клик по времени ETA — в буфер
       // клик по трипу без открытых карт — открываем карту Флота (не при копировании ETA, выделении текста и клике с Ctrl/⌘/Shift)
-      const opened = !etaT && !e.ctrlKey && !e.metaKey && !e.shiftKey && !String(window.getSelection() || "")
+      const own = e.target.closest && e.target.closest("button, a, label, select, .trl-copy, .hitch-link, .trl-unlink, .rf-tog, .cor-b, .fer-b, .crew-b, .eta-nb");   // у них своё действие
+      const opened = !etaT && !own && !e.ctrlKey && !e.metaKey && !e.shiftKey && !String(window.getSelection() || "")
         && window.fleetMapPanel && window.fleetMapPanel.openForRow && window.fleetMapPanel.openForRow();
       drawRoute(id);
       if (opened) setTimeout(() => drawRoute(id), 320);               // панель выехала — маршрут вписываем заново
