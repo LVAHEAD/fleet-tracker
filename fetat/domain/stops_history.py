@@ -3,6 +3,9 @@
 Статистика — по коду зоны (ES46) или по тексту адреса (город): число стоянок, часы, машины, топ мест (сетка ~300 м)."""
 import time
 
+from fetat.utils.geo import haversine_km
+
+from fetat.domain.parking_notes import NEAR_KM
 from fetat.domain.regions import nearest_region_code
 from fetat.store.stops_store import STOPS_STORE
 
@@ -193,9 +196,10 @@ def _all_cached():
     return data
 
 
-def places(south, west, north, east, zoom=12, min_n=1, names=None, top=600):
+def places(south, west, north, east, zoom=12, min_n=1, names=None, top=600, hot=()):
     """Слой «Паркинги»: места стоянок (от MIN_SEC) в границах карты; ячейка сетки крупнее на мелком масштабе.
-    -> [{lat, lng, n, hours, units, address, list: [{u, s, e}] (8 последних)}], самые частые первыми."""
+    -> [{lat, lng, n, hours, units, address, list: [{u, s, e}] (8 последних)}], самые частые первыми.
+    hot — точки с меткой «Сливы»: стоянки рядом с ними не склеиваются с соседями и не отсеиваются (видны на любом масштабе)."""
     fac = min(32, 2 ** max(0, 12 - int(zoom)))
     g = GRID * fac
     cl = {}
@@ -203,15 +207,17 @@ def places(south, west, north, east, zoom=12, min_n=1, names=None, top=600):
         for x in rec.get("stops") or []:
             if not (south <= x["lat"] <= north and west <= x["lng"] <= east) or x["e"] - x["s"] < MIN_SEC:
                 continue
-            c = cl.setdefault((round(x["lat"] / g), round(x["lng"] / g)),
-                              {"n": 0, "hours": 0.0, "units": set(), "lat": 0.0, "lng": 0.0, "address": x.get("a") or "", "list": []})
+            h = next((i for i, p in enumerate(hot) if haversine_km(x["lat"], x["lng"], p[0], p[1]) <= NEAR_KM), None)
+            c = cl.setdefault(("hot", h) if h is not None else (round(x["lat"] / g), round(x["lng"] / g)),
+                              {"n": 0, "hours": 0.0, "units": set(), "lat": 0.0, "lng": 0.0, "address": x.get("a") or "", "list": [], "hot": h is not None})
             c["n"] += 1
             c["hours"] += (x["e"] - x["s"]) / 3600
             c["units"].add(uid)
             c["lat"] += x["lat"]
             c["lng"] += x["lng"]
             c["list"].append((uid, x["s"], x["e"]))
-    items = sorted((c for c in cl.values() if c["n"] >= min_n), key=lambda c: (-c["n"], -c["hours"]))[:top]
+    items = sorted((c for c in cl.values() if c["hot"] or c["n"] >= min_n),
+                   key=lambda c: (not c["hot"], -c["n"], -c["hours"]))[:top]
     return [{"lat": round(c["lat"] / c["n"], 5), "lng": round(c["lng"] / c["n"], 5), "n": c["n"], "hours": round(c["hours"], 1),
              "units": len(c["units"]), "address": c["address"],
              "list": [{"u": (names or {}).get(str(u)) or str(u), "s": a, "e": b}

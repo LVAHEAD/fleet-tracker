@@ -84,6 +84,7 @@ def api_parking_map():
     """Слой «Паркинги»: ?s=&w=&n=&e=границы карты &z=зум -> {places: [...], с заметками}."""
     from fetat.domain.parking_notes import attach
     from fetat.domain.stops_history import places
+    from fetat.store.parking_store import PARKING
     try:
         s_, w_, n_, e_ = (float(request.args[k]) for k in ("s", "w", "n", "e"))
         z = int(float(request.args.get("z") or 12))
@@ -93,9 +94,12 @@ def api_parking_map():
         names = {str(u["unit_id"]): (u.get("number") or u.get("label")) for u in fetch_units(MAPON_API_KEY)}
     except Exception:
         names = {}
-    res = places(s_, w_, n_, e_, zoom=z, min_n=2 if z < 9 else 1, names=names)
     try:
-        attach(res)
+        notes = PARKING.all()
     except Exception as e:
-        warn("parking:attach", e)
+        warn("parking:notes", e)
+        notes = {}
+    hot = [(r["lat"], r["lng"]) for r in notes.values() if "fuel" in (r.get("tags") or []) and r.get("lat") is not None]
+    res = places(s_, w_, n_, e_, zoom=z, min_n=2 if z < 9 else 1, names=names, hot=hot)
+    attach(res, notes)
     return jsonify({"places": res})

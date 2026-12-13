@@ -300,7 +300,8 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
   }
   // ---------- заметки о паркингах (v3.381) и слой «Паркинги» (v3.382) ----------
   const NOTE_TAGS = { fuel: ["⛽", "Сливы топлива"], guard: ["🛡", "Охраняется"], shower: ["🚿", "Душ"], wc: ["🚻", "Туалет"], tight: ["⚠", "Мало мест"] };
-  const colorOf = (n) => (n && n.ok === "yes" ? "#1b7f45" : n && n.ok === "no" ? "#d64545" : "#2f6fd6");
+  const hasFuel = (n) => !!(n && (n.tags || []).includes("fuel"));
+  const colorOf = (n) => (hasFuel(n) ? "#d64545" : n && n.ok === "yes" ? "#1b7f45" : n && n.ok === "no" ? "#d64545" : "#2f6fd6");
   const noteHtml = (n) => {
     if (!n || !(n.ok || n.pay || (n.tags && n.tags.length) || n.text)) return `<span class="loc-note-add">＋</span>`;
     return (n.ok === "yes" ? `<b class="ln-ok">✓</b>` : n.ok === "no" ? `<b class="ln-no">✗</b>` : "") +
@@ -367,9 +368,9 @@ Fleet ETA Tracker — Локатор (вкладка "Карты стран")
     if (!pkOn || !map) return;
     pkData.filter(pkPass).forEach((p) => {
       const sc = Math.min(13, 5 + Math.sqrt(p.n) * 1.6);
-      const m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map, zIndex: 800,
+      const m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map, zIndex: hasFuel(p.note) ? 850 : 800,
         label: p.n > 1 ? { text: String(p.n), color: "#fff", fontSize: "10px", fontWeight: "600" } : null,
-        icon: { path: google.maps.SymbolPath.CIRCLE, scale: sc, fillColor: colorOf(p.note), fillOpacity: 0.75, strokeColor: (p.note && (p.note.tags || []).includes("fuel")) ? "#f59e0b" : "#fff", strokeWeight: 2 } });
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: sc, fillColor: colorOf(p.note), fillOpacity: 0.75, strokeColor: "#fff", strokeWeight: 2 } });
       m.addListener("click", (ev) => {
         const de = ev.domEvent || {};
         openNoteCard(p, { clientX: de.clientX || 200, clientY: de.clientY || 200 }, (n) => { p.note = n; pkDraw(); });
