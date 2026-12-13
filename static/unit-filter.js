@@ -187,7 +187,7 @@ function unitFilterMark() {
       + `<label class="mt-only"><input type="checkbox"${unitMultiOnly ? " checked" : ""}> только машины с 2+ трипами</label><div class="cf-list"></div>`;
     document.body.appendChild(pop);
     const r = th.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
+    pop.style.left = Math.max(8, Math.min(r.right + 4, window.innerWidth - pop.offsetWidth - 8)) + "px";   // правее столбца «Машина» — номера видны
     pop.style.top = (r.bottom + 4) + "px";
     drawLists();
     fillList();
