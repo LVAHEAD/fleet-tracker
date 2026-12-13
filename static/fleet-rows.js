@@ -525,7 +525,11 @@ function attachRowHandlers(one) {
       if (e.target.closest && e.target.closest(".ot-pill")) { otPillClick(id); return; }   // v3.130: плашка «на точке»
       const etaT = e.target.closest && e.target.closest(".eta-cell .eta-tacho, .eta-cell .eta-x-t, .eta-cell .eta-arr");
       if (etaT) copyEtaTime(etaT);                                    // НекстБилд: клик по времени ETA — в буфер
+      // клик по трипу без открытых карт — открываем карту Флота (не при копировании ETA, выделении текста и клике с Ctrl/⌘/Shift)
+      const opened = !etaT && !e.ctrlKey && !e.metaKey && !e.shiftKey && !String(window.getSelection() || "")
+        && window.fleetMapPanel && window.fleetMapPanel.openForRow && window.fleetMapPanel.openForRow();
       drawRoute(id);
+      if (opened) setTimeout(() => drawRoute(id), 320);               // панель выехала — маршрут вписываем заново
       ecFromRow(id);                                                  // v3.31: открыт ⏱ — данные машины в калькулятор
     });
   });

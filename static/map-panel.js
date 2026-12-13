@@ -51,7 +51,14 @@ Fleet ETA Tracker — «Карта 2.0» (v3.26): карта Флота в вы�
     try { localStorage.setItem(OPEN_KEY, "0"); } catch (e) { /* ignore */ }
   }
   const isOpen = () => panel.classList.contains("open");
-  window.fleetMapPanel = { open, close, isOpen };
+  // клик по трипу: открыть карту, если не видно ни одной карты и не занято место другой панелью; true — открыли
+  function openForRow() {
+    if (isOpen() || isMobile() || (window.MapMirror && window.MapMirror.isOpen())) return false;
+    if (document.querySelector("aside.open:not(#left-panel), .nb-panel.open, .ec-panel.open")) return false;
+    open();
+    return true;
+  }
+  window.fleetMapPanel = { open, close, isOpen, openForRow };
 
   tab.addEventListener("click", (e) => { e.stopPropagation(); isOpen() ? close() : open(); });
   document.addEventListener("keydown", (e) => {
