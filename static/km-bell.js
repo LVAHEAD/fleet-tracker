@@ -102,6 +102,12 @@ rows, lastCalcText, saveRows, STOP_NUM, escapeHtml, rowIsMine, rowDisp.
     pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, r.bottom + 4)) + "px";
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
     pop.addEventListener("mousedown", (e) => e.stopPropagation());
+    // окно растёт (календарь) — поднимаем, чтобы низ с кнопками не уходил за край экрана
+    const box = pop;
+    if (window.ResizeObserver) new ResizeObserver(() => {
+      const max = window.innerHeight - box.offsetHeight - 8;
+      if (parseFloat(box.style.top) > max) box.style.top = Math.max(8, max) + "px";
+    }).observe(box);
     // --- дата-время: текст + календарь с понедельника; клик по пустому полю подставляет дату-время из «Даты» ---
     const inp = pop.querySelector(".kb-dt"), cal = pop.querySelector(".kb-cl");
     let cy = 0, cm = 0;
