@@ -148,10 +148,12 @@ Fleet ETA Tracker — вкладка "Truck Info"
     const mode = { 0: "Start/Stop", 1: "Continuous" }[r.run];
     const deg = (v) => typeof v === "number" ? String(Math.round(v * 10) / 10).replace(".", ",").replace("-", "−") + " °C" : "—";
     const comps = r.compartments || [], on = comps.filter((c) => c.on);
-    const parts = mode ? [`<b>${mode}</b>`] : [];
-    on.forEach((c) => parts.push((comps.length > 1 ? `отсек ${esc(c.n)}: ` : "") + `задано ${deg(c.set)} · на входе ${deg(c.ret)}` + (c.stale ? " (данные старые)" : "")));
-    if (comps.length && !on.length) parts.push("выкл");
-    return parts.length ? `<div class="rl-now">Реф сейчас: ${parts.join(" · ")}</div>` : "";
+    const lines = on.map((c) => (comps.length > 1 ? `Отсек ${esc(c.n)}: ` : "") + `задано ${deg(c.set)} · на входе ${deg(c.ret)}` + (c.stale ? " (данные старые)" : ""));
+    if (comps.length && !on.length) lines.push("выкл");
+    if (!mode && !lines.length) return "";
+    const ts = Math.max(0, ...(on.length ? on : comps).map((c) => c.ts || 0)) * 1000;   // время самих данных, не запроса
+    const at = !ts ? "" : ` на ${fD.format(ts) === fD.format(Date.now()) ? fT.format(ts) : rlDt(ts)}`;
+    return `<div class="rl-now"><div><b>Реф</b>${at}${mode ? ` · <b>${mode}</b>` : ""}</div>${lines.map((l) => `<div>${l}</div>`).join("")}</div>`;
   }
 
   function reeferHtml(j) {
