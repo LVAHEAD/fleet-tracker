@@ -599,6 +599,7 @@ a.ti-tractor:hover { background: #2f6fd6; color: #fff; }   /* v3.331: «Сини
 @keyframes ti-blink { 0%, 100% { background: transparent; } 50% { background: #ffe9a8; } }
 .ti-kind { display: inline-block; min-width: 42px; }
 .ti-copy { cursor: copy; }
+.ti-jump .ti-copy { display: inline-block; }
 .ti-nextred .ti-copy { min-width: 0; }
 .ti-sub { color: #767676; font-size: 9.5px; }
 .ti-tag { display: inline-block; font-size: 9px; padding: 0 4px; border-radius: 3px; background: #eee; color: #555; margin-right: 2px; }

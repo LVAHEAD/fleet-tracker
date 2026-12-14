@@ -38,6 +38,16 @@ Fleet ETA Tracker — вкладка "Truck Info"
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const STATE = { DRIVING: "едет", REST: "отдыхает", AVAILABLE: "готовность", WORK: "работа" };
 
+  // ячейка отдыха в «Компенсации»: пока долг не закрыт, клик копирует «24h 13/12 - 21h do 03.01.»
+  function compCell(c) {
+    const text = `${esc(c.from)} → ${esc(c.to)} (${esc(c.hours)})`;
+    if (c.status === "ok") return text;
+    const day = String(c.to || "").split(" ")[0].replace(".", "/");
+    const dl = String(c.until21 || c.deadline || "").split(" ")[0];
+    const cp = `${parseInt(c.hours, 10)}h ${day} - ${deficitH(c.deficit).toLowerCase()} do ${dl}.`;
+    return `<span class="ti-copy" data-copy="${esc(cp)}" title="Клик — скопировать «${esc(cp)}»">${text}</span>`;
+  }
+
   function driverHtml(d) {
     let h = `<div class="ti-driver"><div class="ti-dname">${esc(d.name)}
       <span class="ti-state">${esc(STATE[d.state] || d.state || "")}</span></div>`;
@@ -76,7 +86,7 @@ Fleet ETA Tracker — вкладка "Truck Info"
         overdue: (c) => ["ti-red", "просрочено до " + esc(c.until21 || c.deadline)] };
       h += `<table class="ti-table"><tr><th>Компенсация сокращённого отдыха</th><th>недобор</th><th>осталось</th></tr>` +
         d.comp.slice().reverse().map((c) => { const [cls, txt] = CST[c.status](c); return `<tr>
-          <td class="ti-jump" data-ts="${c.ts || ""}" data-te="${c.te || ""}" title="Показать этот отдых в «Недельном отдыхе»">${esc(c.from)} → ${esc(c.to)} (${esc(c.hours)})</td><td>${c.status === "ok" ? deficitH(c.deficit) : (() => { const dh = deficitH(c.deficit), dl = String(c.until21 || c.deadline || "").split(" ")[0], cp = `${dh.toLowerCase()} do ${dl}.`; return `<span class="ti-copy" data-copy="${esc(cp)}" title="Клик — скопировать «${esc(cp)}»">${dh}</span>`; })()}</td>
+          <td class="ti-jump" data-ts="${c.ts || ""}" data-te="${c.te || ""}" title="Показать этот отдых в «Недельном отдыхе»">${compCell(c)}</td><td>${c.status === "ok" ? deficitH(c.deficit) : (() => { const dh = deficitH(c.deficit), dl = String(c.until21 || c.deadline || "").split(" ")[0], cp = `${dh.toLowerCase()} do ${dl}.`; return `<span class="ti-copy" data-copy="${esc(cp)}" title="Клик — скопировать «${esc(cp)}»">${dh}</span>`; })()}</td>
           <td class="ti-jump" data-ts="${c.dts || ""}" data-te="${c.dte || ""}" title="${c.dts ? "Показать отдых, которым долг закрыт" : "Показать срок"}"><span class="ti-tag ${cls}">${txt}</span></td></tr>`; }).join("") +
         `</table><div class="ti-note">Недобор добирают одним куском к отдыху не короче 9 ч (к 9-ке или 45-ке) до конца третьей недели после сокращения; считаем за ${d.comp_days || 28} дн. истории.</div>`;
     }
@@ -381,7 +391,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".ti-copy");
   if (!b) return;
   const txt = b.dataset.copy || "";
-  const done = () => { const o = b.textContent; b.textContent = "✓"; setTimeout(() => { b.textContent = o; }, 700); };
+  const done = () => { const o = b.textContent; b.style.minWidth = b.offsetWidth + "px"; b.textContent = "✓"; setTimeout(() => { b.textContent = o; }, 700); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => {});
   else { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (_) {} t.remove(); }
 });
