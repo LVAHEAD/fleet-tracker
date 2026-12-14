@@ -561,6 +561,9 @@ a.bans-country { text-decoration: none; color: #1a1a1a; display: inline-grid; pl
 .ti-title { font-size: 14.5px; font-weight: 600; margin-bottom: 6px; }
 .ti-drivers { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .ti-driver { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px; flex: 1 1 308px; max-width: 454px; }
+/* экипаж в узком окне (все три блока в ряд не входят): водители рядом сверху, тахограф под ними */
+.ti-dwrap { container-type: inline-size; }
+@container (max-width: 919px) { .ti-drivers.ti-crew > #ti-mp { order: 1; } }
 .ti-dname { font-weight: 600; margin-bottom: 6px; }
 .ti-state { font-weight: normal; color: #777; font-size: 9.5px; margin-left: 5px; }
 .ti-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 6px; }

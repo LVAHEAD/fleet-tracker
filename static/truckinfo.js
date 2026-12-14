@@ -242,7 +242,7 @@ Fleet ETA Tracker — вкладка "Truck Info"
       }
       if (j.tacho_error) h += `<div class="ti-err">Тахограф: ${esc(j.tacho_error)}</div>`;
       const mp = j.panel && window.TachoPop ? `<div class="tp tp-mp tp-static" id="ti-mp"></div>` : "";   // v3.362: панель Tachograph «как в Mapon»
-      h += `<div class="ti-drivers">${mp}${(j.drivers || []).map(driverHtml).join("")}</div>`;
+      h += `<div class="ti-dwrap"><div class="ti-drivers${(j.drivers || []).length > 1 ? " ti-crew" : ""}">${mp}${(j.drivers || []).map(driverHtml).join("")}</div></div>`;
       if (j.stops && j.stops.length) {
         h += `<table class="ti-table ti-stops"><tr><th colspan="3">Стоянки от 2 ч за 3 суток</th></tr>` +
           j.stops.slice().reverse().map((s) => `<tr><td>${esc(s.from)} → ${esc(s.to)}</td>
