@@ -392,7 +392,9 @@ function reeferPillHtml(data, row) {
       + (c.at ? ` · ${c.at}` : "") + (c.stale ? " · данные старые" : ""));
   });
   if (r.fuel_l != null) lines.push(`Топливо рефа: ${Math.round(r.fuel_l)} л` + (r.fuel_low ? " — мало (< 40 л)" : ""));
-  const txt = on.length ? "❄ " + on.map((c) => fmtT(c.ret)).join(" / ") : (comps.length ? "❄ выкл" : "");
+  const ss = r.run === 0;                       // Carrier Start-Stop: метка S/S, в Continuous без метки
+  if (ss) lines.push("Режим: Start/Stop — реф сам глохнет и заводится");
+  const txt = (on.length ? "❄ " + on.map((c) => fmtT(c.ret)).join(" / ") : (comps.length ? "❄ выкл" : "")) + (ss && comps.length ? " S/S" : "");
   const fuel = r.fuel_l != null ? `<span class="rf-fuel${r.fuel_low ? " rf-fuel-low" : ""}">⛽${Math.round(r.fuel_l)}</span>` : "";
   if (!txt && !fuel) return "";
   const rp = ` data-rp="${escapeHtml(JSON.stringify(r))}"`;   // v3.222: всплывашка рефа (static/reefer-pop.js)
