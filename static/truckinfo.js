@@ -142,6 +142,18 @@ Fleet ETA Tracker — вкладка "Truck Info"
   const fT = new Intl.DateTimeFormat("ru", Object.assign({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, RIGA));
   const rlDt = (ms) => fD.format(ms) + " " + fT.format(ms);
   const rlHm = (m) => { if (m < 1) return "< 1 мин"; m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + " ч" + (m % 60 ? " " + (m % 60) + " мин" : "") : m + " мин"; };
+  // реф сейчас: режим Carrier, уставка и воздух на входе (как панель Freezer в Mapon)
+  function reeferNow(r) {
+    if (!r) return "";
+    const mode = { 0: "Start/Stop", 1: "Continuous" }[r.run];
+    const deg = (v) => typeof v === "number" ? String(Math.round(v * 10) / 10).replace(".", ",").replace("-", "−") + " °C" : "—";
+    const comps = r.compartments || [], on = comps.filter((c) => c.on);
+    const parts = mode ? [`<b>${mode}</b>`] : [];
+    on.forEach((c) => parts.push((comps.length > 1 ? `отсек ${esc(c.n)}: ` : "") + `задано ${deg(c.set)} · на входе ${deg(c.ret)}` + (c.stale ? " (данные старые)" : "")));
+    if (comps.length && !on.length) parts.push("выкл");
+    return parts.length ? `<div class="rl-now">Реф сейчас: ${parts.join(" · ")}</div>` : "";
+  }
+
   function reeferHtml(j) {
     if (j.no_reefer) return `<div class="rl-h"><b>Реф</b></div><div class="ti-err">У этого юнита нет данных рефа за период.</div>`;
     const sm = j.summary || {}, now = Date.parse(j.till), from = Date.parse(j.from);
@@ -177,7 +189,7 @@ Fleet ETA Tracker — вкладка "Truck Info"
       const r = await fetch(`/api/reefer-log?unit=${encodeURIComponent(q)}&days=${encodeURIComponent(days)}`);
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error || r.status);
-      if (box()) box().innerHTML = reeferHtml(j);
+      if (box()) box().innerHTML = reeferNow(j.now) + reeferHtml(j);
     } catch (e) {
       if (box()) box().innerHTML = `<div class="ti-err">Реф: ${esc(e.message)}</div>`;
     }

@@ -1934,6 +1934,7 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 
 /* v3.258: лог рефа прицепа в Truck Info (полоса по суткам) */
 .rl-card { background: #fff; border: 1px solid #d6e4f7; border-radius: 6px; padding: 8px 11px; margin: 8px 0; font-size: 10.5px; line-height: 1.5; color: #1b2230; }
+.rl-now { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #e5e9f0; }
 .rl-h { margin-bottom: 6px; } .rl-demo { color: #6b7785; font-size: 9px; margin-left: 5px; }
 .rl-sum { display: grid; grid-template-columns: 138px 1fr; gap: 2px 10px; margin-bottom: 8px; } .rl-k { color: #6b7785; }
 .rl-days { border-top: 1px solid #eef3fc; padding-top: 6px; }

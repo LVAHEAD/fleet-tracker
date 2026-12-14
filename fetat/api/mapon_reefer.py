@@ -4,10 +4,10 @@ import re
 from flask import jsonify, request
 
 from fetat.clients.mapon import (
-    fetch_units, MAPON_BASE, mapon_get,
+    fetch_reefer_units, fetch_units, MAPON_BASE, mapon_get,
 )
 from fetat.config import MAPON_API_KEY
-from fetat.domain.trailers import reefer_log, reefer_log_events
+from fetat.domain.trailers import reefer_log, reefer_log_events, reefer_summary
 from fetat.api.mapon import bp, _find_unit
 
 
@@ -19,6 +19,15 @@ _reefer_log_cache = {}
 def _iso_z(ts):
     from datetime import datetime, timezone
     return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _with_now(out, uid):
+    """Текущее состояние рефа (режим, уставка, возврат) — мимо кеша лога; не получили — лог без него."""
+    try:
+        now = reefer_summary(fetch_reefer_units().get(uid))
+    except Exception:
+        now = None
+    return dict(out, now=now) if now else out
 
 
 @bp.route("/api/reefer-log")
@@ -41,7 +50,7 @@ def api_reefer_log():
     key = (uid, days)
     hit = _reefer_log_cache.get(key)
     if hit and time.time() - hit[0] < REEFER_LOG_TTL:
-        return jsonify(hit[1])
+        return jsonify(_with_now(hit[1], uid))
     till = int(time.time())
     frm = till - days * 86400
     try:
@@ -64,7 +73,7 @@ def api_reefer_log():
         sm["total_min"], sm["longest_idle_min"] = round(sm["total_min"]), round(sm["longest_idle_min"])
         out["summary"] = sm
     _reefer_log_cache[key] = (time.time(), out)
-    return jsonify(out)
+    return jsonify(_with_now(out, uid))
 
 
 
