@@ -221,7 +221,7 @@ document.addEventListener("click", (e) => {
   const im = e.target.closest && e.target.closest("img.com-img");
   if (!im) return;
   e.preventDefault(); e.stopPropagation();
-  const box = im.closest("[contenteditable]") || (typeof comPop !== "undefined" && comPop && comPop.contains(im) ? comPop : null) || im.parentElement;
+  const box = (comEd && comEd.contains(im) ? comEd : null) || (comPop && comPop.contains(im) ? comPop : null) || im.closest(".com-pop") || im.parentElement;
   const ids = [...box.querySelectorAll("img.com-img")].map((x) => x.dataset.id).filter(Boolean);
   comLightbox(im.dataset.id, ids);
 }, true);
