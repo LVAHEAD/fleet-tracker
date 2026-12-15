@@ -72,11 +72,14 @@ Fleet ETA Tracker — вкладка "Truck Info"
     }
     if (d.weekly_error) h += `<div class="ti-err">${esc(d.weekly_error)}</div>`;
     if (d.weekly && d.weekly.length) {
+      // зелёная метка «комп.» у отдыха, которым закрыт недобор сокращённого (comp[].dts = начало отдыха-погашения)
+      const compBy = (w) => (d.comp || []).filter((c) => c.status === "ok" && c.dts && w.ts && c.dts >= w.ts - 60 && c.dts <= (w.te || w.ts + 1e9));
+      const compTag = (w) => { const l = compBy(w); return l.length ? `<span class="ti-tag ti-full" title="${esc("Закрыт недобор: " + l.map((c) => c.from + " → " + c.to).join("; "))}">комп.</span>` : ""; };
       h += `<table class="ti-table"><tr><th>Недельный отдых</th><th>часов</th><th></th></tr>` +
         d.weekly.map((w) => `<tr class="ti-rowclick" title="Показать на карте, где стоял" data-ts="${w.ts || ""}" data-te="${w.te || ""}">
           <td><b class="ti-kind">${esc(weeklyKind(w))}</b>${w.base_idle || w.base_stay ? '<i class="ti-home" title="Стоял на Базе (Baza Parking)"></i>' : ""} ${w.edge ? '<span title="отдых начался раньше, чем данные Mapon за 28 дней — начало и длительность не меньше показанных">≤</span> ' : ""}${esc(w.from)} → ${esc(w.to)}</td><td>${w.edge ? "≥ " : ""}${hoursFloor(w.hours)}</td>
           <td>${w.daily ? '<span class="ti-tag" title="второй отдых от 24 ч в неделе — считаем суточным">большая 9ка</span>' : w.full ? '<span class="ti-tag ti-full">45+</span>' : '<span class="ti-tag ti-red">сокращ.</span>'}
-              ${w.nocard ? '<span class="ti-tag" title="часть отдыха без карты — данные с CAN">без карты</span>' : ""}</td>
+              ${compTag(w)}${w.nocard ? '<span class="ti-tag" title="часть отдыха без карты — данные с CAN">без карты</span>' : ""}</td>
         </tr>${w.late ? `<tr class="ti-violrow"><td colspan="3"><span class="ti-tag ti-viol" title="Нарушение: недельный начался позже, чем через 6 суток после конца прошлого недельного (561/2006, ст. 8(6))">нарушение: на ${esc(w.late)} позже 6 суток</span></td></tr>` : ""}`).join("") + (d.deadline && d.need ? nextWeeklyRow(d) : "") + `</table><div class="ti-mapnote" style="display:none"></div>`;
     }
     if (d.comp && d.comp.length) {
