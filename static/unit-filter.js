@@ -98,10 +98,13 @@ function unitFilterMark() {
   function fillList() {
     const q = unitKey(pop.querySelector(".cf-search").value);
     const items = unitList(activeList() ? rows : rows.filter((r) => rowPassesOwn(r)), [...draft]).filter((it) => !q || it.key.includes(q));
-    pop.querySelector(".cf-list").innerHTML = items.length
+    items.sort((x, y) => (y.on ? 1 : 0) - (x.on ? 1 : 0));   // отмеченные — вверх списка (сортировка стабильная: внутри групп порядок прежний)
+    const box = pop.querySelector(".cf-list"), top = box.scrollTop;
+    box.innerHTML = items.length
       ? items.map((it) => `<label class="cf-item"><input type="checkbox" data-k="${esc(it.key)}"${it.on ? " checked" : ""}>`
         + `<span class="cf-name">${esc(it.name)}</span><span class="cf-n">${it.count}</span></label>`).join("")
       : '<div class="cf-empty">Машин нет</div>';
+    box.scrollTop = top;
   }
   function close() { if (pop) { pop.remove(); pop = null; } }
   const okText = () => { pop.querySelector(".cf-ok").textContent = draft.size ? `ОК (${draft.size})` : "ОК"; };
@@ -202,6 +205,7 @@ function unitFilterMark() {
       if (!k) return;
       if (e.target.checked) draft.add(k); else draft.delete(k);
       okText();
+      fillList();   // отмеченные сразу прыгают вверх
       if (!naming) drawLists();
     });
     pop.querySelector(".cf-ok").addEventListener("click", apply);
