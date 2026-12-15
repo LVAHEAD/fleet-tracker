@@ -185,25 +185,50 @@ async function comAddShots(ed, files) {
   }
 }
 // просмотр на весь экран: клик по любому скриншоту комментария; Esc / клик — закрыть
-let comLb = null;
-function comLightbox(id) {
+let comLb = null, comLbIds = [], comLbI = 0;
+function comLightbox(id, ids) {
   closeComLightbox();
+  comLbIds = ids && ids.length ? ids : [id];
+  comLbI = Math.max(0, comLbIds.indexOf(id));
   comLb = document.createElement("div");
   comLb.className = "com-lb";
-  comLb.innerHTML = `<img src="/api/com-shot/${id}" alt="скриншот"><button type="button" class="com-lb-x" title="Закрыть (Esc)">×</button>`;
+  comLb.innerHTML = '<img alt="скриншот"><button type="button" class="com-lb-x" title="Закрыть (Esc)">×</button>'
+    + '<button type="button" class="com-lb-nav com-lb-prev" title="Предыдущий (←)">‹</button><button type="button" class="com-lb-nav com-lb-next" title="Следующий (→)">›</button><span class="com-lb-n"></span>';
   comLb.addEventListener("mousedown", (e) => e.stopPropagation());   // редактор под ним не закрываем
-  comLb.addEventListener("click", closeComLightbox);
+  comLb.addEventListener("click", (e) => {
+    const nav = e.target.closest && e.target.closest(".com-lb-nav");
+    if (nav) { e.stopPropagation(); comLbGo(nav.classList.contains("com-lb-next") ? 1 : -1); return; }
+    closeComLightbox();
+  });
   document.body.appendChild(comLb);
+  comLbShow();
+}
+function comLbShow() {
+  if (!comLb) return;
+  const n = comLbIds.length;
+  comLb.querySelector("img").src = "/api/com-shot/" + comLbIds[comLbI];
+  comLb.querySelectorAll(".com-lb-nav").forEach((b) => { b.hidden = n < 2; });
+  comLb.querySelector(".com-lb-n").textContent = n > 1 ? `${comLbI + 1} / ${n}` : "";
+}
+function comLbGo(d) {
+  const n = comLbIds.length;
+  if (n < 2) return;
+  comLbI = (comLbI + d + n) % n;
+  comLbShow();
 }
 function closeComLightbox() { if (comLb) { comLb.remove(); comLb = null; } }
 document.addEventListener("click", (e) => {
   const im = e.target.closest && e.target.closest("img.com-img");
   if (!im) return;
   e.preventDefault(); e.stopPropagation();
-  comLightbox(im.dataset.id);
+  const box = im.closest("[contenteditable]") || (typeof comPop !== "undefined" && comPop && comPop.contains(im) ? comPop : null) || im.parentElement;
+  const ids = [...box.querySelectorAll("img.com-img")].map((x) => x.dataset.id).filter(Boolean);
+  comLightbox(im.dataset.id, ids);
 }, true);
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && comLb) { e.stopImmediatePropagation(); closeComLightbox(); }
+  if (!comLb) return;
+  if (e.key === "Escape") { e.stopImmediatePropagation(); closeComLightbox(); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopImmediatePropagation(); comLbGo(e.key === "ArrowRight" ? 1 : -1); }
 }, true);
 
 function hideComPop() {

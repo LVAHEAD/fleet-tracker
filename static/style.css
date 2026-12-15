@@ -1750,6 +1750,12 @@ body.sort-manual #fleet-tbody td:first-child .disp-sel { display: block; width: 
 .com-img { display: inline-block; vertical-align: top; max-width: 200px; max-height: 150px; margin: 2px 0; border: 1px solid #cfd6e4; border-radius: 4px; cursor: zoom-in; background: #fff; }
 .com-lb { position: fixed; inset: 0; z-index: 10000; background: rgba(20, 24, 33, .82); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .com-lb img { max-width: 96vw; max-height: 94vh; background: #fff; border-radius: 4px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+.com-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 72px; font-size: 44px; line-height: 1; color: #fff; background: rgba(0, 0, 0, .35); border: 0; border-radius: 6px; cursor: pointer; }
+.com-lb-nav:hover { background: rgba(47, 111, 214, .85); }
+.com-lb-nav[hidden] { display: none; }
+.com-lb-prev { left: 14px; }
+.com-lb-next { right: 14px; }
+.com-lb-n { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; background: rgba(0, 0, 0, .4); padding: 2px 10px; border-radius: 10px; }
 .com-lb-x { position: absolute; top: 10px; right: 16px; font-size: 28px; line-height: 1; color: #fff; background: none; border: 0; cursor: pointer; }
 .com-ed .com-body:empty::before { content: attr(data-ph); color: #767676; }
 .com-tb { display: flex; gap: 3px; align-items: center; margin: 3px 0; }
