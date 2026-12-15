@@ -345,7 +345,7 @@ const EtaCalc = (() => {
       fromRow({
         label: "From → To: " + from + " → " + to, unit: truck ? from : "", km: d.dist_km,
         polyline: d.route_polyline || null, seed: truck ? (d.calc_seed || null) : null,
-        noSeedNote: truck ? "тахографа машины нет — состав и остаток прежние" : "",
+        noSeedNote: truck ? "тахографа машины нет — состав и остаток прежние" : "", tz: d.eta_tz || null,
       }, true);
     } catch (e) {
       if (seq === ftSeq) { ftKey = ""; ftStatus("ошибка запроса", true); }

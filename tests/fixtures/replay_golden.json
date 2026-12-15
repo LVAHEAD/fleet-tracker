@@ -1152,6 +1152,7 @@
    "duration_h": 22.046,
    "eta": "08/10 21:45",
    "eta_src": "соло со свежего дня",
+   "eta_tz": "LV",
    "eta_week_hit": false,
    "etd": "07/10 04:00",
    "freights": {
@@ -1213,6 +1214,7 @@
   {
    "dist_km": null,
    "duration_h": null,
+   "eta_tz": "LV",
    "legs": [],
    "points": [
     {

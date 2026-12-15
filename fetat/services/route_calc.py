@@ -256,6 +256,16 @@ def route_calc(payload):
             sim = _add_eta(result, points, total, *from_crew(payload))
             _add_bans(result, points, polyline, total, sim)
 
+        # страна последней точки: ETA в ⏱ — по местному времени страны точки (как у строки Флота)
+        try:
+            from fetat.domain.local_time import local_tz
+            from fetat.domain.regions import _country_at
+            cc = _country_at(points[-1]["lat"], points[-1]["lng"]) if points else None
+            if cc and local_tz(cc):
+                result["eta_tz"] = cc
+        except Exception as _e:
+            warn("route_calc:eta_tz", _e)
+
         # v3.32: From — машина: данные тахографа для ⏱ калькулятора («⏱ Послать в калькулятор»)
         if len(points) >= 2 and points[0].get("is_truck"):
             result["calc_seed"] = _truck_seed(points[0].get("unit") or {}, *from_crew(payload))
