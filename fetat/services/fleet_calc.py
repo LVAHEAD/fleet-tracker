@@ -464,6 +464,8 @@ def truck_seed(unit, crew=None, crew_seen=None):
         seed["crew_hist_h"] = res["crew_hist_max_h"]
     if res.get("crew_seen_at"):
         seed["crew_seen_at"] = res["crew_seen_at"]
+    if res.get("weekly_rest"):
+        seed["weekly"] = res["weekly_rest"]                  # срок недельного отдыха — отметка в ⏱, как у строки Флота
     return seed
 
 

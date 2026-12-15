@@ -250,8 +250,14 @@ const EtaCalc = (() => {
   }
   // v3.114: данные машины (seed) — состав, остаток, смена, неделя; одно место для строки Флота, From → To и выбора машины в From.
   // Возвращает заметки для подписи источника.
+  // срок недельного отдыха из данных машины (From → To / поле From): та же отметка, что у строки Флота
+  function setWkDl(w) {
+    const dl = w && w.need ? (w.mapon > 1e9 ? w.mapon : w.ddd) : 0;
+    st.wkDl = dl > 1e9 ? { ms: dl * 1000, h: Math.round(w.need / 3600) } : null;
+  }
   function applySeed(s, noSeedNote) {
     const notes = [];
+    setWkDl(s && s.weekly);
     if (s) {
       st.team = !!s.team;
       const cn = crewSrcNote(s);
