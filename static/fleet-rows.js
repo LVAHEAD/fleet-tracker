@@ -73,8 +73,8 @@ function buildRowTr(row) {
         `<input class="xd-input${hideK(row, i + 1) ? " fold-hide" : ""}" data-k="${i + 1}" name="delivery-${row.id}-${i + 1}" autocomplete="off" value="${escapeHtml(x.delivery)}" title="${escapeHtml(x.delivery)}" placeholder="${deliveryPlaceholder(ptLo(x))}" />`).join("")}</td>
       <td class="dist-cell ${distMuted}">${distHtml}</td>
       <td class="eta-cell ${etaMuted}${cached && cached.late ? " eta-late" : ""}" title="${escapeHtml(composedEta ? composedEta.title : (cached && cached.etaTip ? cached.etaTip : ""))}">${etaHtml}</td>
-      <td class="note-cell"><div class="note-wrap"><input class="note-input" name="note-${row.id}" autocomplete="off" value="${escapeHtml(row.note)}" title="${escapeHtml(row.note)}" placeholder="примечание" />${comBtnHtml(row.com, 0)}</div>${(row.extra || []).map((x, i) =>
-        `<div class="note-wrap xn-wrap${hideNoteK(row, i + 1) ? " fold-hide" : ""}"><input class="xn-input" data-k="${i + 1}" name="note-${row.id}-${i + 1}" autocomplete="off" value="${escapeHtml(x.note || "")}" title="${escapeHtml(x.note || "")}" placeholder="примечание к ${i + 2}" />${comBtnHtml(x.com, i + 1)}</div>`).join("")}</td>
+      <td class="note-cell"><div class="note-wrap${hideK(row, 0) ? " fold-hide" : ""}"><input class="note-input" name="note-${row.id}" autocomplete="off" value="${escapeHtml(row.note)}" title="${escapeHtml(row.note)}" placeholder="примечание" />${comBtnHtml(row.com, 0)}</div>${(row.extra || []).map((x, i) =>
+        `<div class="note-wrap xn-wrap${hideK(row, i + 1) ? " fold-hide" : ""}"><input class="xn-input" data-k="${i + 1}" name="note-${row.id}-${i + 1}" autocomplete="off" value="${escapeHtml(x.note || "")}" title="${escapeHtml(x.note || "")}" placeholder="примечание к ${i + 2}" />${comBtnHtml(x.com, i + 1)}</div>`).join("")}</td>
       <td class="cl-cell"><input class="cl-input" name="client-${row.id}" autocomplete="off" value="${escapeHtml(row.client || "")}" title="${escapeHtml(row.client || "")}" placeholder="client" />${markBtnHtml(row)}</td>
       <td class="ref-cell"><div class="note-wrap ref-wrap"><input class="ref-input" name="ref-${row.id}" autocomplete="off" value="${escapeHtml(row.ref || "")}" title="${escapeHtml(row.ref || "")}" placeholder="ref" />${comBtnHtml(row.tcom, -1)}</div></td>
       <td class="row-actions">
@@ -594,11 +594,6 @@ function hideK(row, k) {
   const v = foldVisible(row);
   return k !== v[0] && k !== v[1];
 }
-// своё примечание первой видимой точки при скрытой ① не показываем: первая строка колонки — общее примечание
-function hideNoteK(row, k) {
-  if (hideK(row, k)) return true;
-  return folded(row) && k > 0 && foldVisible(row)[0] === k;
-}
 let renderT = null;
 function scheduleRender() {
   clearTimeout(renderT);
@@ -617,7 +612,7 @@ function foldMoreLabel(row) {
   return before ? `✓${before}` : after ? `+${after}` : "";
 }
 function hiddenHasCom(row) {
-  return (row.extra || []).some((x, i) => x.com && hideK(row, i + 1));
+  return (hideK(row, 0) && !!row.com) || (row.extra || []).some((x, i) => x.com && hideK(row, i + 1));
 }
 function plTochek(n) {
   const m10 = n % 10, m100 = n % 100;
