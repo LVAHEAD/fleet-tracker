@@ -29,8 +29,16 @@ function comHead(row, k) {
 // ---------- v3.215: разметка комментария — как в WhatsApp: *жирный*, _курсив_; цвет — {r:красный}, {b:синий} ----------
 // В поле `com` по-прежнему обычная строка (сервер и «чужие правки» не меняются); старые комментарии с *…* сразу видны жирными.
 const COM_COLORS = { r: "#d93025", b: "#2f6fd6" };
+// v3.472: скриншот в комментарии — метка {img:<id>} (картинки лежат отдельно, /api/com-shot/<id>)
+const COM_IMG_RE = /\{img:([0-9a-f]{32})\}/g;
+const COM_IMG_MAX = 5;
+function comImgIds(text) { return Array.from(String(text || "").matchAll(COM_IMG_RE), (m) => m[1]); }
+function comImgHtml(id) {
+  return `<img class="com-img" data-id="${id}" src="/api/com-shot/${id}?t=1" alt="скриншот" title="Клик — открыть на весь экран" contenteditable="false">`;
+}
 function comMdToHtml(text) {
   let h = escapeHtml(String(text || ""));
+  h = h.replace(COM_IMG_RE, (m, id) => comImgHtml(id));
   h = h.replace(/\{([rb]):([^{}]*)\}/g, (m, c, t) => `<span style="color:${COM_COLORS[c]}">${t}</span>`);
   h = h.replace(/(^|[^\p{L}\p{N}*])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu, "$1<b>$2</b>");
   h = h.replace(/(^|[^\p{L}\p{N}_])_(?![\s_])([^_\n]+?)(?<!\s)_(?![\p{L}\p{N}_])/gu, "$1<i>$2</i>");
@@ -38,7 +46,7 @@ function comMdToHtml(text) {
 }
 // для копирования в WhatsApp: цвета там нет — остаётся *жирный* и _курсив_
 function comPlain(text) {
-  let t = String(text || ""), prev;
+  let t = String(text || "").replace(/\{img:[0-9a-f]{32}\}\n?/g, ""), prev;   // картинки в WhatsApp-текст не идут
   do { prev = t; t = t.replace(/\{[rb]:([^{}]*)\}/g, "$1"); } while (t !== prev);
   return t;
 }
@@ -73,6 +81,7 @@ function comNodeToMd(node) {
   if (node.nodeType !== 1) return "";
   const tag = String(node.nodeName).toUpperCase();
   if (tag === "BR") return "\n";
+  if (tag === "IMG") return node.dataset && /^[0-9a-f]{32}$/.test(node.dataset.id || "") ? `{img:${node.dataset.id}}` : "";
   let inner = comKidsToMd(node);
   const st = node.style || {};
   if (tag === "I" || tag === "EM" || st.fontStyle === "italic") inner = comWrap("_", inner);
@@ -85,7 +94,8 @@ function comNodeToMd(node) {
 }
 // разделитель отдельной строкой в позиции курсива: перенос перед ним — только если курсор не в начале строки
 const COM_SEP = "-".repeat(27);
-function comInsertSep(ed) {
+function comInsertSep(ed) { comInsertLine(ed, COM_SEP); }
+function comInsertLine(ed, html) {
   ed.focus();
   let lead = "";
   try {
@@ -100,7 +110,7 @@ function comInsertSep(ed) {
       lead = !t || /\n$/.test(t) ? "" : "<br>";
     }
   } catch (err) { /* без позиции — просто с новой строки */ lead = "<br>"; }
-  document.execCommand("insertHTML", false, lead + COM_SEP + "<br>");
+  document.execCommand("insertHTML", false, lead + html + "<br>");
 }
 
 function comEditorToMd(ed) {
@@ -116,6 +126,85 @@ function placeFloat(el, anchor, dx) {
   const top = a.bottom + 6 + H < window.innerHeight ? a.bottom + 6 : Math.max(8, a.top - 6 - H);
   el.style.top = Math.max(8, Math.min(top, window.innerHeight - H - 8)) + "px";   // v3.223: нижний край не уходит за экран
 }
+
+// ---------- v3.472: скриншоты в комментарии ----------
+function comShotDel(ids) {
+  ids.forEach((sid) => { fetch("/api/com-shot/" + sid, { method: "DELETE" }).catch(() => {}); });
+}
+function comJpeg(im, px, q) {
+  const k = Math.min(1, px / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q);
+}
+// JPEG до 1280 px (в лимит 750 тыс. знаков) + миниатюра 200 px
+async function comShotPrepare(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("не картинка")); i.src = url; });
+    let image = null;
+    for (const [px, q] of [[1280, 0.85], [1280, 0.7], [1024, 0.7], [800, 0.65], [640, 0.6]]) {
+      image = comJpeg(im, px, q);
+      if (image.length <= 700000) break;
+    }
+    if (image.length > 700000) throw new Error("скриншот слишком большой");
+    return { image, thumb: comJpeg(im, 200, 0.7) };
+  } finally { URL.revokeObjectURL(url); }
+}
+let comHintT = null;
+function comHint(msg) {
+  const h = comEd && comEd.querySelector(".com-hint");
+  if (!h) return;
+  h.textContent = msg;
+  clearTimeout(comHintT);
+  comHintT = setTimeout(() => { if (h.isConnected) h.textContent = "Esc — отмена"; }, 3500);
+}
+let comUpBusy = 0;
+async function comAddShots(ed, files) {
+  const box = comEd;
+  for (const f of files) {
+    if (!comEd || comEd !== box) return;
+    if (ed.querySelectorAll("img.com-img").length + comUpBusy >= COM_IMG_MAX) { comHint(`Не больше ${COM_IMG_MAX} скриншотов в комментарии`); return; }
+    comUpBusy++;
+    try {
+      comHint("Загружаю скриншот…");
+      const body = await comShotPrepare(f);
+      const r = await fetch("/api/com-shot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.id) throw new Error(d.error || "не загрузилось");
+      (box._up = box._up || []).push(d.id);
+      if (comEd !== box) { comShotDel([d.id]); return; }   // редактор закрыли, пока грузилось
+      comInsertLine(ed, comImgHtml(d.id));
+      comHint("Скриншот добавлен");
+    } catch (err) {
+      comHint("Скриншот: " + (err.message || err));
+    } finally { comUpBusy--; }
+  }
+}
+// просмотр на весь экран: клик по любому скриншоту комментария; Esc / клик — закрыть
+let comLb = null;
+function comLightbox(id) {
+  closeComLightbox();
+  comLb = document.createElement("div");
+  comLb.className = "com-lb";
+  comLb.innerHTML = `<img src="/api/com-shot/${id}" alt="скриншот"><button type="button" class="com-lb-x" title="Закрыть (Esc)">×</button>`;
+  comLb.addEventListener("mousedown", (e) => e.stopPropagation());   // редактор под ним не закрываем
+  comLb.addEventListener("click", closeComLightbox);
+  document.body.appendChild(comLb);
+}
+function closeComLightbox() { if (comLb) { comLb.remove(); comLb = null; } }
+document.addEventListener("click", (e) => {
+  const im = e.target.closest && e.target.closest("img.com-img");
+  if (!im) return;
+  e.preventDefault(); e.stopPropagation();
+  comLightbox(im.dataset.id);
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && comLb) { e.stopImmediatePropagation(); closeComLightbox(); }
+}, true);
 
 function hideComPop() {
   if (comPop) { comPop.remove(); comPop = null; }
@@ -147,8 +236,14 @@ function closeComEditor(save) {
   const id = Number(comEd.dataset.id);
   const k = Number(comEd.dataset.k || 0);
   const val = comEditorToMd(comEd.querySelector(".com-body"));
+  const uploaded = comEd._up || [];
   comEd.remove();
   comEd = null;
+  {   // v3.472: убранные из комментария скриншоты и загруженные в отменённой правке — удаляем (корзина трипов их не трогает)
+    const row0 = rows.find((r) => r.id === id), before = row0 ? comImgIds(comOf(row0, k)) : [];
+    const keep = save ? comImgIds(val) : before;
+    comShotDel(Array.from(new Set(before.concat(uploaded))).filter((x) => !keep.includes(x)));
+  }
   if (save) {
     const row = rows.find((r) => r.id === id);
     if (row && comOf(row, k) !== val) {
@@ -188,6 +283,9 @@ function openComEditor(id, anchor, k) {
       <button type="button" data-a="redo" title="Повторить (Ctrl+Y)">↷</button>
       <span class="com-tsep"></span>
       <button type="button" data-a="hr" title="Вставить разделитель отдельной строкой">———</button>
+      <span class="com-tsep"></span>
+      <button type="button" data-a="img" title="Скриншот: Ctrl+V, перетащить или выбрать файлы (до ${COM_IMG_MAX} на комментарий)">📎 Скриншот</button>
+      <input type="file" class="com-file" accept="image/*" multiple hidden>
     </div>
     <div class="com-body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${ph}"></div>
     <div class="com-ed-row">
@@ -215,9 +313,21 @@ function openComEditor(id, anchor, k) {
   // вставка — как простой текст; разметка WhatsApp (*…*, _…_) сразу становится видимой
   ed.addEventListener("paste", (e) => {
     e.preventDefault();
-    const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/\r\n?/g, "\n");
+    const cd = e.clipboardData || window.clipboardData;
+    const pics = Array.from((cd && cd.items) || []).filter((it) => it.kind === "file" && it.type.startsWith("image/")).map((it) => it.getAsFile()).filter(Boolean);
+    if (pics.length) { comAddShots(ed, pics); return; }
+    const t = (cd.getData("text/plain") || "").replace(/\r\n?/g, "\n");
     document.execCommand("insertHTML", false, comMdToHtml(t).replace(/\n/g, "<br>"));
   });
+  ed.addEventListener("dragover", (e) => { if (Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
+  ed.addEventListener("drop", (e) => {
+    const pics = Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith("image/"));
+    if (!pics.length) return;
+    e.preventDefault();
+    comAddShots(ed, pics);
+  });
+  const fileIn = comEd.querySelector(".com-file");
+  fileIn.addEventListener("change", () => { comAddShots(ed, Array.from(fileIn.files || [])); fileIn.value = ""; });
   comEd.addEventListener("click", (e) => {
     e.stopPropagation();
     const btn = e.target.closest && e.target.closest("[data-a]");
@@ -228,6 +338,7 @@ function openComEditor(id, anchor, k) {
     else if (a === "undo") document.execCommand("undo");
     else if (a === "redo") document.execCommand("redo");
     else if (a === "hr") comInsertSep(ed);
+    else if (a === "img") comEd.querySelector(".com-file").click();
     else if (a === "copy") {
       const txt = comPlain(comEditorToMd(ed));
       try {

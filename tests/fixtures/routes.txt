@@ -6,6 +6,9 @@
 /api/calc POST
 /api/calc-batch POST
 /api/changelog GET
+/api/com-shot POST
+/api/com-shot/<sid> DELETE
+/api/com-shot/<sid> GET
 /api/corridors POST
 /api/dispatchers GET
 /api/done-debug GET
