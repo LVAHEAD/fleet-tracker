@@ -267,7 +267,9 @@ function closeComEditor(save) {
   {   // v3.472: убранные из комментария скриншоты и загруженные в отменённой правке — удаляем (корзина трипов их не трогает)
     const row0 = rows.find((r) => r.id === id), before = row0 ? comImgIds(comOf(row0, k)) : [];
     const keep = save ? comImgIds(val) : before;
-    comShotDel(Array.from(new Set(before.concat(uploaded))).filter((x) => !keep.includes(x)));
+    // v3.478: с сервера удаляем только загруженное и не сохранённое; убранные из сохранённого комментария остаются
+    // (иначе случайное «Удалить» стирало скриншоты безвозвратно); сироты — на разбор позже
+    comShotDel(uploaded.filter((x) => !keep.includes(x) && !before.includes(x)));
   }
   if (save) {
     const row = rows.find((r) => r.id === id);
@@ -372,8 +374,13 @@ function openComEditor(id, anchor, k) {
       btn.textContent = "Скопировано ✓";
       setTimeout(() => { if (btn) btn.textContent = "Скопировать"; }, 1200);
     } else if (a === "del") {
-      ed.innerHTML = "";
-      closeComEditor(true);
+      // v3.478: удаление — карточка у места клика (раньше срабатывало сразу, комментарий и скриншоты пропадали без вопроса)
+      const cur = comEditorToMd(ed);
+      const doDel = () => { if (!comEd) return; ed.innerHTML = ""; closeComEditor(true); };
+      if (!cur.trim()) { doDel(); return; }
+      const n = comImgIds(cur).length;
+      openSwapPop(btn, "Удалить комментарий", n ? `Вместе с ним уйдёт скриншотов: ${n}.` : "Текст комментария будет стёрт.",
+        [{ text: "Отмена" }, { text: "Удалить", ok: true, fn: doDel }]);
     } else if (a === "ok") {
       closeComEditor(true);
     }
