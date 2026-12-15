@@ -83,6 +83,26 @@ function comNodeToMd(node) {
   }
   return inner;
 }
+// разделитель отдельной строкой в позиции курсива: перенос перед ним — только если курсор не в начале строки
+const COM_SEP = "-".repeat(27);
+function comInsertSep(ed) {
+  ed.focus();
+  let lead = "";
+  try {
+    const sel = window.getSelection();
+    if (sel.rangeCount && ed.contains(sel.anchorNode)) {
+      const pre = document.createRange();
+      pre.selectNodeContents(ed);
+      pre.setEnd(sel.anchorNode, sel.anchorOffset);
+      const box = document.createElement("div");
+      box.appendChild(pre.cloneContents());
+      const t = comKidsToMd(box);
+      lead = !t || /\n$/.test(t) ? "" : "<br>";
+    }
+  } catch (err) { /* без позиции — просто с новой строки */ lead = "<br>"; }
+  document.execCommand("insertHTML", false, lead + COM_SEP + "<br>");
+}
+
 function comEditorToMd(ed) {
   return comKidsToMd(ed).replace(/ /g, " ").replace(/\s+$/, "");
 }
@@ -166,6 +186,8 @@ function openComEditor(id, anchor, k) {
       <span class="com-tsep"></span>
       <button type="button" data-a="undo" title="Отменить (Ctrl+Z)">↶</button>
       <button type="button" data-a="redo" title="Повторить (Ctrl+Y)">↷</button>
+      <span class="com-tsep"></span>
+      <button type="button" data-a="hr" title="Вставить разделитель отдельной строкой">———</button>
     </div>
     <div class="com-body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${ph}"></div>
     <div class="com-ed-row">
@@ -205,6 +227,7 @@ function openComEditor(id, anchor, k) {
     else if (a === "c") document.execCommand("foreColor", false, btn.dataset.c);
     else if (a === "undo") document.execCommand("undo");
     else if (a === "redo") document.execCommand("redo");
+    else if (a === "hr") comInsertSep(ed);
     else if (a === "copy") {
       const txt = comPlain(comEditorToMd(ed));
       try {
