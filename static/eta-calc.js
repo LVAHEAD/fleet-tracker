@@ -230,7 +230,7 @@ const EtaCalc = (() => {
     }
     const kmv = Math.round(r.km);
     $("#ec-km-n").value = kmv;
-    const notes = applySeed(r.seed, r.noSeedNote);
+    const notes = applySeed(r.seed, r.noSeedNote, true);   // v3.479: срок 24ки у строки Флота уже взят из r.weekly — seed строки его не несёт и не должен затирать
     st.src = { unit: r.unit, point: r.point, label: r.label || "", km: kmv, polyline: r.polyline || null, via: r.via || null, note: notes.join(" · ") };
     st.srcShown = true;
     st.mapFit = true;
@@ -255,9 +255,9 @@ const EtaCalc = (() => {
     const dl = w && w.need ? (w.mapon > 1e9 ? w.mapon : w.ddd) : 0;
     st.wkDl = dl > 1e9 ? { ms: dl * 1000, h: Math.round(w.need / 3600) } : null;
   }
-  function applySeed(s, noSeedNote) {
+  function applySeed(s, noSeedNote, keepWk) {
     const notes = [];
-    setWkDl(s && s.weekly);
+    if (!keepWk) setWkDl(s && s.weekly);
     if (s) {
       st.team = !!s.team;
       const cn = crewSrcNote(s);
