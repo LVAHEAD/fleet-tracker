@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Паром EE-FIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* v3.480: календарь паромов Хельсинки ⇄ Таллин (из артефакта «Паромы 2027»); показывается во вкладке «Паром EE-FIN» через iframe */
+:root{--bg:#f3f6f8;--card:#fff;--ink:#14283a;--mute:#5d7082;--line:#d5dfe6;--sea:#0b5f8a;--warn:#a8481c;--soft:#fbeee6;color-scheme:light;
+--body:"IBM Plex Sans",system-ui,sans-serif;--head:"IBM Plex Sans Condensed",var(--body)}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 40px;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
+p{margin:0}.mute{color:var(--mute)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Паромы Хельсинки и Таллин</h1>
+<p class="mute">16 декабря 2026 – 30 ноября 2027. Выберите месяц и дату.</p>
+</header>
+<style>
+.ops{display:flex;gap:8px;margin-bottom:10px}.ops button{flex:1;padding:6px}
+.ops button[aria-pressed="true"]{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea);font-weight:600}
+.nav{display:flex;gap:8px;margin-bottom:10px}
+.nav button{padding:6px 16px}
+.nav select{flex:1;padding:6px 10px;min-width:0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;font-size:12px;color:var(--mute)}
+.day{padding:6px 0;display:flex;flex-direction:column;align-items:center;min-height:54px}
+.day b{font:600 19px/1.15 var(--head)}
+.day small{font-size:11px;color:var(--mute)}
+.day.chg{background:var(--soft)}
+.day.none small{color:var(--warn);font-weight:600}
+.day[aria-pressed="true"]{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea)}
+.legend{font-size:13px;margin-top:8px}
+</style>
+<section>
+<div class="ops" role="group" aria-label="Перевозчик"><button type="button" data-op="all" aria-pressed="true">Все</button><button type="button" data-op="eck" aria-pressed="false">Eckerö</button><button type="button" data-op="tk" aria-pressed="false">Tallink</button><button type="button" data-op="vk" aria-pressed="false">Viking</button></div>
+<div class="nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><select id="month" aria-label="Месяц"></select><button type="button" id="next" aria-label="Следующий месяц">›</button></div>
+<div class="grid" id="cal"></div>
+<p class="legend mute">Под датой: число рейсов из Таллина / из Хельсинки. Цветной фон: у Eckerö или Viking расписание отличается от обычного.</p>
+</section>
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.dir{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.dir h3{font-size:17px;color:var(--sea);margin-bottom:6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+li b{font-size:17px}
+li span:last-child{text-align:right;font-size:13px;color:var(--mute)}
+li.off b{text-decoration:line-through;color:var(--mute);font-weight:400}
+li em{font-style:normal;color:var(--warn);font-weight:600}
+/* цвета операторов */
+.op-eck,[data-op="eck"]{--op:#1a7f4b;--tint:#e5f4ec}
+.op-tk,[data-op="tk"]{--op:#2456c9;--tint:#e8eefc}
+.op-vk,[data-op="vk"]{--op:#c2242f;--tint:#fcebec}
+li[class*="op-"]{background:var(--tint);border:0;border-left:5px solid var(--op);border-radius:6px;padding:8px 10px;margin-top:6px}
+li[class*="op-"] strong{color:var(--op)}
+.ops [data-op]:not([data-op="all"]){border-bottom:5px solid var(--op)}
+</style>
+<section aria-live="polite">
+<h2 id="title"></h2>
+<div class="cols" id="dirs"></div>
+</section>
+<p class="mute" style="font-size:13px">* прибытие на следующий день. Расписание снято 16.12.2026 и может измениться: Eckerö с грузового портала, Tallink с общего сайта tallink.com (берут ли на конкретный рейс грузовики, уточняйте). Прибытие у Eckerö взято из обычного недельного расписания. Viking: опубликованное расписание перевозчика; берут ли грузовики на Gabriella и Cinderella, уточняйте. Туннель в порту Vuosaari планируют открыть 07.01.2027.</p>
+<style>
+.ref h2{font-size:19px;margin-bottom:8px}.ref .cols{margin-top:0}
+.ref .dir{font-size:13px;overflow-wrap:anywhere}.ref p{margin-top:6px}.ref a{color:var(--sea)}
+</style>
+<section class="ref">
+<h2>Порты на карте</h2>
+<div class="dir"><ul><li><span><strong>Таллин, терминал D</strong><br>Tallink</span><span><a href="https://www.google.com/maps/search/?api=1&query=59.44350,24.76518" target="_blank" rel="noopener">59.44350, 24.76518</a></span></li><li><span><strong>Таллин, терминал A</strong><br>Eckerö, Viking XPRS</span><span><a href="https://www.google.com/maps/search/?api=1&query=59.44652,24.76120" target="_blank" rel="noopener">59.44652, 24.76120</a></span></li><li><span><strong>Muuga</strong><br>Eckerö Finbo Cargo, Huckleberry Finn</span><span><a href="https://www.google.com/maps/search/?api=1&query=59.48199,24.97981" target="_blank" rel="noopener">59.48199, 24.97981</a></span></li><li><span><strong>Хельсинки, Länsisatama</strong><br>Eckerö, Tallink</span><span><a href="https://www.google.com/maps/search/?api=1&query=60.15663,24.92263" target="_blank" rel="noopener">60.15663, 24.92263</a></span></li><li><span><strong>Хельсинки, Vuosaari</strong><br>Eckerö Finbo Cargo, Huckleberry Finn</span><span><a href="https://www.google.com/maps/search/?api=1&query=60.22214,25.17942" target="_blank" rel="noopener">60.22214, 25.17942</a></span></li><li><span><strong>Хельсинки, Katajanokka</strong><br>Viking XPRS</span><span><a href="https://www.google.com/maps/search/?api=1&query=Katajanokanlaituri%208%2C%20Helsinki" target="_blank" rel="noopener">по адресу на карте</a></span></li></ul></div>
+<h2 style="margin-top:14px">Грузовая регистрация в Länsisatama</h2>
+<div class="dir"><p style="margin:0">Länsisatama (West Harbour) это весь порт; T2 это пассажирский терминал в нём (Tyynenmerenkatu 14). Охраняемая зона начинается у ворот A, они открыты круглосуточно.</p>
+<ul style="margin-top:8px">
+<li><span><strong>Eckerö</strong><br>+358 9 685 3957 · rahti@eckeroline.fi</span><span>Пн–Пт 7:30–23:45<br>Сб 7:00–15:30<br>Вс 7:30–15:30 и 19:30–22:00</span></li>
+<li><span><strong>Tallink</strong><br>+372 612 8686 · booking.cargo@tallink.ee</span><span>Пн–Пт и Вс 6:00–22:30<br>Сб 6:00–19:30</span></li>
+</ul>
+<p>По данным <a href="https://www.portofhelsinki.fi/index.php/en/cargo-traffic-and-ships/west-harbour" target="_blank" rel="noopener">Port of Helsinki</a> на 16.12.2026. В праздники часы могут отличаться, уточняйте у перевозчика.</p></div>
+<h2 style="margin-top:14px">Сайты, адреса и контакты</h2>
+<div class="cols">
+<div class="dir"><h3>Eckerö Line Cargo</h3>
+<p><a href="https://www.eckeroline.com/cargo" target="_blank" rel="noopener">eckeroline.com/cargo</a> · бронирование <a href="https://cargo.eckeroline.com/" target="_blank" rel="noopener">cargo.eckeroline.com</a> · <a href="https://www.eckeroline.com/harbours" target="_blank" rel="noopener">порты</a></p>
+<p>cargo@eckeroline.fi · +358 9 685 3957</p>
+<p>Länsisatama: Valtamerenlaituri, 00220 Helsinki<br>Vuosaari: Vuosaaren Satamatie, A-Gate<br>Таллин, терминал A: Sadama 25-2, 10111<br>Muuga: Põhjaranna tee 1, 74114 Maardu</p>
+<p>Регистрация закрывается за 1 час до отхода (негабарит и опасный груз: за 2 часа).</p></div>
+<div class="dir"><h3>Tallink Cargo</h3>
+<p><a href="https://www.tallink.com/timetables" target="_blank" rel="noopener">расписание</a> · <a href="https://freight.tallink.com/" target="_blank" rel="noopener">freight.tallink.com</a></p>
+<p>Хельсинки: cargo.booking@tallinksilja.com · +358 20 374 266<br>Таллин: booking.cargo@tallink.ee · +372 612 8686</p>
+<p>Länsiterminaali 2: Tyynenmerenkatu 14, 00220 Helsinki<br>Таллин, терминал D: Uus-Sadama 24<br>Въезд на регистрацию транспорта: Pikksilma 19/2</p></div>
+<div class="dir"><h3>Viking Line Cargo</h3>
+<p><a href="https://www.vikingline.com/viking-line-cargo/" target="_blank" rel="noopener">viking-line-cargo</a> · <a href="https://www.vikingline.com/viking-line-cargo/routes-timetables/helsinki-tallinn/" target="_blank" rel="noopener">расписание XPRS</a> · <a href="https://www.sales.vikingline.com/timetable/vuosaari-muuga/" target="_blank" rel="noopener">расписание Vuosaari–Muuga</a></p>
+<p>cargo.booking@vikingline.com · +358 9 123 5333<br>Директор по грузам Harri Tamminen: harri.tamminen@vikingline.com · +358 40 848 11 05</p>
+<p>Katajanokka: Katajanokanlaituri 8, Helsinki (грузовой въезд: ворота B)<br>Таллин, терминал A: Sadama 25, 10111<br>Huckleberry Finn: порты Vuosaari и Muuga; точку регистрации уточняйте.</p></div>
+</div>
+</section>
+</main>
+<script>
+// b = паром Finbo Cargo (Muuga / Vuosaari). Индекс дня недели: 0 = вс
+const sp=s=>s?s.split(" "):[];
+const T_MON="06:00 07:00b 12:00 16:30b 18:30 23:30b", T_MID="06:00 09:30b 12:00 16:30b 18:30 23:30b", T_SUN="12:00 16:30b 18:30 23:30b", T_F="06:00 12:00 18:30";
+const H_MON="09:00 13:00b 15:15 20:00b 21:40", H_MID="06:00b 09:00 13:00b 15:15 20:00b 21:40", H_SUN="09:00 15:15 20:00b 21:40", H_F="09:00 15:15 21:40";
+const BASE={T:[T_SUN,T_MON,T_MID,T_MID,T_MID,"06:00 09:30b 12:00 16:30b 18:30",T_F],H:[H_SUN,H_MON,H_MID,H_MID,H_MID,H_MID,"09:00 15:15"]};
+// даты, где портал отличается от обычной недели
+const EX={
+T:{"2026-12-24":"06:00 12:00","2026-12-25":"","2026-12-26":"12:00 18:30","2026-12-27":"12:00 18:30","2026-12-28":T_F,"2026-12-29":T_F,"2026-12-30":T_F,"2026-12-31":T_F,"2027-01-01":"12:00 18:30","2027-01-03":"12:00 18:30","2027-01-04":T_F,"2027-01-05":T_F,"2027-01-06":T_F,"2027-01-07":T_MON,"2027-03-26":T_F,"2027-03-28":"12:00 18:30","2027-03-29":T_SUN,"2027-03-30":T_MON,"2027-05-07":"09:30b 12:00 16:30b 18:30","2027-06-25":T_F},
+H:{"2026-12-24":"09:00","2026-12-25":"","2026-12-27":H_F,"2026-12-28":H_F,"2026-12-29":H_F,"2026-12-30":H_F,"2026-12-31":"09:00 15:15","2027-01-01":H_F,"2027-01-03":H_F,"2027-01-04":H_F,"2027-01-05":H_F,"2027-01-06":H_SUN,"2027-01-07":H_MON,"2027-03-26":"06:00b 09:00 15:15 21:40","2027-03-28":"09:00 15:15","2027-03-29":H_SUN,"2027-03-30":H_MON,"2027-05-06":"06:00b 09:00 13:00b 15:15 20:00b","2027-06-25":"06:00b 09:00 15:15 21:40"}};
+const ARR={T:{"06:00":"08:15","07:00b":"09:45","09:30b":"12:15","12:00":"14:15","16:30b":"19:15","18:30":"21:00","23:30b":"05:15*"},H:{"06:00b":"08:45","09:00":"11:15","13:00b":"15:45","15:15":"17:30","20:00b":"22:45","21:40":"00:10*"}};
+const DIRS=[["T","Таллин → Хельсинки","терм. A → Länsi","Muuga → Vuosaari"],["H","Хельсинки → Таллин","Länsi → терм. A","Vuosaari → Muuga"]];
+const FIRST="2026-12-16", LAST="2027-11-30";
+// Tallink: M = MyStar, G = Megastar, V = Victoria I; по одному номеру шаблона на каждый день с FIRST
+const TK_P=["?", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1835-2245V 1930-2130M 2230-0030G", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1835-2245V 1930-2130M", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1835-2245V 1930-2130G 2230-0030M", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1930-2130G", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1930-2130M", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1835-2245V 1930-2130G", "1030-1230G 1330-1530M 1630-1830G 1835-2245V 1930-2130M 2230-0030G", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1900-2245V 1930-2130M", "1030-1230M 1630-1830M 1835-2245V 2230-0030M", "1030-1230M 1630-1830M 1835-2245V", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1835-2245V 1930-2130G 2300-0100M", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1930-2130G 2230-0030M", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1835-2245V", "0730-0930G 1030-1230M 1330-1530G 1630-1830M 1930-2130G 2300-0100M", "0730-0930G 1030-1230M 1330-1530G", "1030-1230G 1630-1830G 1835-2245V 2230-0030G", "0730-0930G 1030-1230M 1230-1600V 1330-1530G 1630-1830M 1930-2130G 2230-0030M", "0730-0930G 1030-1230M 1230-1600V 1330-1530G 1630-1830M 1930-2130G", "0730-0930M 1030-1230G 1230-1600V 1330-1530M 1630-1830G 1930-2130M 2230-0030G", "0730-0930M 1030-1230G 1230-1600V 1330-1530M 1630-1830G 1930-2130M", "1030-1230M 1230-1600V 1330-1530G 1630-1830M 1930-2130G 2230-0030M", "0730-0930M 1230-1600V 1330-1530M 1930-2130M", "0730-0930M 1030-1230G 1230-1600V 1330-1530M 1630-1830G 1930-2130M 2300-0100G", "0730-0930M 1030-1230G 1035-1300V 1330-1530M 1630-1830G 1930-2130M 2230-0030G", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1930-2130M 2230-0030G", "0730-0930M 1030-1230G 1330-1530M 1630-1830G 1930-2130M 2300-0100G", "0730-0930M 1030-1230G 1230-1600V", "0730-0930G 1230-1600V 1330-1530G 1930-2130G"];
+const TK={H:[0,1,1,2,3,3,3,3,4,5,6,1,1,1,1,2,7,1,1,1,1,1,1,1,8,3,9,9,9,9,9,9,9,9,9,9,9,9,9,10,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,12,12,3,13,3,3,12,12,3,3,11,3,3,3,3,3,3,11,12,12,12,12,12,12,11,12,12,12,12,12,12,11,12,12,12,12,12,12,11,12,12,12,12,12,12,14,12,12,12,12,12,12,11,3,3,12,12,12,12,11,3,3,12,12,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,11,3,3,3,3,3,3,3,3,3,3,6,1,1,1,1,1,1,2,3,3,3,3,3,15,6,1,1,1,1,1,1,2,3,3,3,3,3,3,6,1,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,7,1,1,2,3,3,11],T:[0,17,17,18,19,19,19,19,5,4,20,17,17,17,17,18,21,17,17,17,17,17,17,17,18,20,22,22,22,22,22,22,22,22,22,22,22,22,22,22,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,24,25,25,20,19,19,24,25,25,19,23,19,19,19,19,19,19,23,24,25,25,25,25,25,26,24,25,25,25,25,25,26,24,25,25,25,25,25,26,24,25,25,25,25,25,26,25,25,25,25,25,25,26,19,19,24,25,25,25,26,19,19,24,25,25,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,23,19,19,19,19,19,19,19,19,19,19,20,17,17,17,17,17,17,18,19,19,19,19,19,27,20,17,17,17,17,17,17,18,19,19,19,19,19,19,20,18,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,17,17,17,18,19,19,23]};
+const wd=iso=>new Date(iso+"T00:00Z").getUTCDay();
+const actual=(k,iso)=>sp(iso in EX[k]?EX[k][iso]:BASE[k][wd(iso)]);
+function sailings(k,iso){
+ const a=actual(k,iso), b=sp(BASE[k][wd(iso)]);
+ return [...new Set([...a,...b])].sort().map(t=>({t,off:!a.includes(t),extra:!b.includes(t)}));
+}
+const SHIP={M:"MyStar",G:"Megastar",V:"Victoria I"};
+const tallink=(k,iso)=>{const v=TK_P[TK[k][(Date.parse(iso)-Date.parse(FIRST))/864e5]];return v==="?"?null:v.split(" ")};
+const hm=x=>x.slice(0,2)+":"+x.slice(2);
+let op="all";
+const eck=(k,iso)=>op==="all"||op==="eck"?actual(k,iso).length:0, tal=(k,iso)=>op==="all"||op==="tk"?(tallink(k,iso)||[]).length:0;
+// Viking XPRS: [отправление, прибытие, дни (0 = вс), судно или пометка]
+const D7=[0,1,2,3,4,5,6], SK=[6,0,1,2,3,4], MTS=[1,2,3,4,6], GC="Gabriella / Cinderella", FR="только груз без водителя";
+const X1={H:[["07:45","10:00",[5]],["10:30","13:10",SK],["14:15","16:45",[5]],["19:00","21:30",[0]],["20:30","23:10",MTS],["21:00","23:30",[5]]],
+ T:[["04:00","06:45",[5],FR],["07:00","09:30",SK],["10:45","13:15",[5]],["15:30","18:00",[0]],["17:00","19:30",MTS],["17:30","20:00",[5]],["22:15","00:30",[0]]]};
+const X2={H:[["07:45","10:00",[5]],["10:30","13:15",D7,GC],["11:30","14:00",SK],["14:15","16:45",[5]],["19:00","21:30",[0]],["21:00","23:30",[5]],["21:15","23:45",MTS]],
+ T:[["04:00","06:45",[5],FR],["08:00","10:30",SK],["10:45","13:15",[5]],["14:00","16:50",D7,GC],["15:30","18:00",[0]],["17:30","20:00",[5]],["18:00","20:15",MTS],["22:15","00:30",[0]]]};
+const X3={H:X1.H.map(r=>r[0]==="10:30"?["10:30","13:00",SK]:r[0]==="20:30"?["20:30","23:00",MTS]:r),T:X1.T};
+// праздничные расписания Viking XPRS (заменяют обычный день)
+const day=l=>l.split(" ").map(x=>x.split("-"));
+const LIKE_FRI={H:day("07:45-10:00 14:15-16:45 21:00-23:30"),T:[["04:00","06:45",null,FR],...day("10:45-13:15 17:30-20:00")]};
+const EASTER={H:day("10:30-13:10 20:30-23:10"),T:day("07:00-09:30 17:00-19:30")};
+const XEX={"2026-12-23":{H:LIKE_FRI.H,T:day("10:45-13:15 17:30-20:00")},"2026-12-24":{H:day("10:30-13:10"),T:day("07:00-09:30")},"2026-12-25":{H:day("21:00-23:30"),T:day("17:30-20:00")},"2027-01-01":EASTER,
+ "2027-03-25":LIKE_FRI,"2027-03-26":EASTER,"2027-03-27":EASTER,"2027-03-28":EASTER,"2027-03-29":{H:day("10:30-13:10 19:00-21:30"),T:day("07:00-09:30 15:30-18:00 22:15-00:30")},"2027-06-24":LIKE_FRI};
+function xprs(k,iso){
+ const base=iso<"2027-06-22"?X1:iso<="2027-08-08"?X2:X3, w=wd(iso);
+ let l=base[k].filter(r=>r[2].includes(w));
+ if(iso in XEX) l=[...XEX[iso][k], ...l.filter(r=>r[3]===GC)];
+ return l.map(r=>({t:r[0],arr:r[1],ship:r[3]===GC?GC:"Viking XPRS",extra:r[3]===FR?FR:""}));
+}
+// Huckleberry Finn (Viking Line + TT-Line), Vuosaari–Muuga с 27.01.2027
+const HF={H:[["04:45","08:05",[3,5]],["09:45","12:45",[2,4]],["15:00","18:00",[3,5]],["15:30","18:30",[1]],["18:45","22:00",[2,4]],["23:30","04:30",[0]],["23:55","03:30",[1,3]],["23:55","05:30",[5]]],
+ T:[["05:00","08:15",[2,4]],["08:00","11:30",[1]],["10:30","13:30",[3,5]],["14:15","17:15",[2,4]],["18:30","22:00",[0]],["19:30","22:30",[3,5]],["20:00","23:00",[1]],["23:45","03:15",[2,4]]]};
+const huck=(k,iso)=>HF[k].filter(r=>r[2].includes(wd(iso))&&iso+" "+r[0]>="2027-01-27 15:00").map(r=>({t:r[0],arr:r[1],ship:"Huckleberry Finn (с TT-Line)",extra:""}));
+const viking=(k,iso)=>op==="all"||op==="vk"?[...xprs(k,iso),...huck(k,iso)]:[];
+const fmt=(iso,o)=>new Intl.DateTimeFormat("ru-RU",{timeZone:"UTC",...o}).format(new Date(iso+"T00:00Z"));
+const $=id=>document.getElementById(id), cal=$("cal"), sel=$("month");
+const months=["2026-12",...Array.from({length:11},(_,i)=>"2027-"+String(i+1).padStart(2,"0"))];
+months.forEach(m=>sel.add(new Option(fmt(m+"-01",{month:"long",year:"numeric"}).replace(" г.",""),m)));
+let chosen=FIRST;
+function show(iso){
+ chosen=iso;
+ cal.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.id==="d"+iso));
+ $("title").textContent=fmt(iso,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ $("dirs").innerHTML=DIRS.map(([k,name,f,c])=>{
+  const sun=wd(iso)===0, rows=[];
+  if(op==="all"||op==="eck")for(const s of sailings(k,iso)){
+   const fin=s.t.endsWith("b"), arr=sun&&s.t==="23:30b"?"02:15*":ARR[k][s.t];
+   rows.push({t:s.t.slice(0,5),arr:s.off?"":arr,off:s.off,note:s.off?"<em>нет рейса</em> · ":s.extra?"<em>особый рейс</em> · ":"",ship:"Eckerö · "+(fin?"Finbo Cargo":"Finlandia"),port:fin?c:f});
+  }
+  const tk=op==="all"||op==="tk"?tallink(k,iso):[];
+  for(const x of tk||[]){const d=x.slice(0,4),a=x.slice(5,9);
+   rows.push({t:hm(d),arr:hm(a)+(a<d?"*":""),note:"",ship:"Tallink · "+SHIP[x[9]],port:k==="T"?"терм. D → Länsi T2":"Länsi T2 → терм. D"});}
+  for(const v of viking(k,iso)){const hf=v.ship.startsWith("Huck");
+   rows.push({t:v.t,arr:v.arr+(v.arr<v.t?"*":""),note:v.extra?"<em>"+v.extra+"</em> · ":"",ship:"Viking · "+v.ship,port:hf?(k==="T"?"Muuga → Vuosaari":"Vuosaari → Muuga"):(k==="T"?"терм. A → Katajanokka":"Katajanokka → терм. A")});}
+  rows.sort((a,b)=>a.t.localeCompare(b.t));
+  return `<div class="dir"><h3>${name}</h3>${rows.some(r=>!r.off)?"":"<p><b>В этот день рейсов нет.</b></p>"}${tk===null?"<p class='mute'>Tallink: на эту дату данных нет.</p>":""}<ul>${rows.map(r=>`<li class="op-${r.ship.startsWith("Eck")?"eck":r.ship.startsWith("Tal")?"tk":"vk"}${r.off?" off":""}"><span><b>${r.t}</b>${r.off?"":" – "+r.arr}</span><span>${r.note}<strong>${r.ship}</strong><br>${r.port}</span></li>`).join("")}</ul></div>`}).join("");
+}
+function month(m,pick){
+ sel.value=m;
+ const i=months.indexOf(m); $("prev").disabled=i===0; $("next").disabled=i===months.length-1;
+ cal.innerHTML=["пн","вт","ср","чт","пт","сб","вс"].map(w=>`<div class="wd">${w}</div>`).join("")+"<span></span>".repeat((wd(m+"-01")+6)%7);
+ const [y,mo]=m.split("-").map(Number), len=new Date(Date.UTC(y,mo,0)).getUTCDate();
+ let first;
+ for(let d=1;d<=len;d++){
+  const iso=m+"-"+String(d).padStart(2,"0"), out=iso<FIRST||iso>LAST, b=document.createElement("button");
+  b.type="button";b.id="d"+iso;b.className="day";
+  if(out){b.disabled=true;b.innerHTML=`<b>${d}</b>`}
+  else{
+   first=first||iso;
+   const n=DIRS.map(x=>eck(x[0],iso)+tal(x[0],iso)+viking(x[0],iso).length), none=!n[0]&&!n[1];
+   if(((op==="all"||op==="eck")&&(iso in EX.T||iso in EX.H))||((op==="all"||op==="vk")&&iso in XEX))b.classList.add("chg");
+   if(none)b.classList.add("none");
+   b.innerHTML=`<b>${d}</b><small>${none?"нет":n[0]+" / "+n[1]}</small>`;
+   b.setAttribute("aria-label",`${fmt(iso,{day:"numeric",month:"long"})}: из Таллина ${n[0]}, из Хельсинки ${n[1]}`);
+   b.onclick=()=>show(iso);
+  }
+  cal.appendChild(b);
+ }
+ show(pick&&pick.startsWith(m)?pick:first);
+}
+sel.onchange=()=>month(sel.value,chosen);
+$("prev").onclick=()=>month(months[months.indexOf(sel.value)-1],chosen);
+$("next").onclick=()=>month(months[months.indexOf(sel.value)+1],chosen);
+document.querySelectorAll(".ops button").forEach(b=>b.onclick=()=>{op=b.dataset.op;document.querySelectorAll(".ops button").forEach(x=>x.setAttribute("aria-pressed",x===b));month(sel.value,chosen)});
+month("2026-12",FIRST);
+</script>
+</body>
+</html>

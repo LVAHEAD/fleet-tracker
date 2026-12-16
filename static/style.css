@@ -2149,3 +2149,6 @@ body.list-on .own-flt, body.list-on button[data-flt] { opacity: .45; }   /* v3.4
 
 /* НекстБилд: клик по времени ETA копирует его */
 .eta-cell .eta-tacho, .eta-cell .eta-x-t, .eta-cell .eta-arr { cursor: copy; }
+
+/* v3.480: вкладка «Паром EE-FIN» — страница-календарь во весь экран под шапкой */
+.ferry-ee-frame { display: block; width: 100%; height: calc(100vh - 70px); min-height: 480px; border: 0; background: #f3f6f8; }
