@@ -204,7 +204,7 @@ const EtaCalc = (() => {
     setCalcUnit(r.unit || "");
     st.tz = r.tz || null;
     // v3.333: срок начала недельного отдыха (как в метке «⚠ 45ка» у ETA): Mapon, иначе ddd
-    { const w = r.weekly, dl = w && w.need ? (w.mapon > 1e9 ? w.mapon : w.ddd) : 0;
+    { const w = r.weekly || (r.seed && r.seed.weekly), dl = w && w.need ? (w.mapon > 1e9 ? w.mapon : w.ddd) : 0;
       st.wkDl = dl > 1e9 ? { ms: dl * 1000, h: Math.round(w.need / 3600) } : null; }
     if (!fromFT) { $("#ec-from").value = ""; $("#ec-to").value = ""; ftStatus(""); ftKey = ""; }   // v3.51: строка Флота / From → To — поля From / To чистые
     if (r.unitOnly) {                           // v3.159: пройденная точка — только машина на карте, зум 5, маршрута нет
