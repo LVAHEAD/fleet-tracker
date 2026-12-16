@@ -6,15 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* v3.480: календарь паромов Хельсинки ⇄ Таллин (из артефакта «Паромы 2027»); показывается во вкладке «Паром EE-FIN» через iframe */
-:root{--bg:#f3f6f8;--card:#fff;--ink:#14283a;--mute:#5d7082;--line:#d5dfe6;--sea:#0b5f8a;--warn:#a8481c;--soft:#fbeee6;color-scheme:light;
---body:"IBM Plex Sans",system-ui,sans-serif;--head:"IBM Plex Sans Condensed",var(--body)}
+:root{--bg:#fafafa;--card:#fff;--ink:#1a1a1a;--mute:#6b7280;--line:#e0e0e0;--sea:#2f6fd6;--warn:#a8481c;--soft:#fbeee6;--blue:#2f6fd6;color-scheme:light;
+--body:-apple-system,"Segoe UI",Roboto,sans-serif;--head:var(--body)}
 *{box-sizing:border-box}
-body{margin:0;padding:24px 16px 40px;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
-main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+body{margin:0;padding:19px 13px 40px;background:var(--bg);color:var(--ink);font:13px/1.45 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
+h1{font-size:19px}
 p{margin:0}.mute{color:var(--mute)}
-button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+/* «Синий Кальк»: неактивная — белая, синий текст и контур; наведение, нажатие, включённая — синий фон, белый текст */
+button,select{font:inherit;color:var(--blue);background:#fff;border:1px solid var(--blue);border-radius:5px;cursor:pointer}
+button:hover:not(:disabled),button:active:not(:disabled),button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:hover:not(:disabled) small,button[aria-pressed="true"] small{color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 </style>
 </head>
@@ -26,18 +30,24 @@ button:disabled{opacity:.35;cursor:default}
 </header>
 <style>
 .ops{display:flex;gap:8px;margin-bottom:10px}.ops button{flex:1;padding:6px}
-.ops button[aria-pressed="true"]{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea);font-weight:600}
+.ops button[aria-pressed="true"]{font-weight:600}
 .nav{display:flex;gap:8px;margin-bottom:10px}
 .nav button{padding:6px 16px}
-.nav select{flex:1;padding:6px 10px;min-width:0;font-weight:600}
+.nav select{flex:1;padding:6px 10px;min-width:0;font-weight:600;background:#fff}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wd{text-align:center;font-size:12px;color:var(--mute)}
-.day{padding:6px 0;display:flex;flex-direction:column;align-items:center;min-height:54px}
+.day{padding:6px 0;border-radius:5px;display:flex;flex-direction:column;align-items:center;min-height:54px}
 .day b{font:600 19px/1.15 var(--head)}
 .day small{font-size:11px;color:var(--mute)}
 .day.chg{background:var(--soft)}
 .day.none small{color:var(--warn);font-weight:600}
-.day[aria-pressed="true"]{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea)}
+.day[aria-pressed="true"] b{color:#fff}
+.day b{color:var(--blue)}
+.day.chg:hover:not(:disabled),.day.chg[aria-pressed="true"]{background:var(--blue)}
+.day:hover:not(:disabled) b{color:#fff}
+.day:disabled b{color:var(--mute)}
+.day.none small{color:var(--warn)}
+.day.none:hover small,.day.none[aria-pressed="true"] small{color:#fff}
 .legend{font-size:13px;margin-top:8px}
 </style>
 <section>
@@ -48,7 +58,7 @@ button:disabled{opacity:.35;cursor:default}
 </section>
 <style>
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
-.dir{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.dir{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
 .dir h3{font-size:17px;color:var(--sea);margin-bottom:6px}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -63,6 +73,7 @@ li em{font-style:normal;color:var(--warn);font-weight:600}
 li[class*="op-"]{background:var(--tint);border:0;border-left:5px solid var(--op);border-radius:6px;padding:8px 10px;margin-top:6px}
 li[class*="op-"] strong{color:var(--op)}
 .ops [data-op]:not([data-op="all"]){border-bottom:5px solid var(--op)}
+.ref a,a{color:var(--blue)}
 </style>
 <section aria-live="polite">
 <h2 id="title"></h2>
