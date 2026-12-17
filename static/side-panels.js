@@ -150,8 +150,18 @@ function ecFromRow(id, force, k) {
       unitOnly: { lat: pinPos.unitLat, lng: pinPos.unitLng } });
     return;
   }
+  // v3.481: все точки трипа для меток на шкале ⏱: номер, имя, км от машины, ETA как во Флоте; пройденные — со временем факта
+  const pts = [{ target: row.target }].concat(row.extra || []).map((x, j) => {
+    const ce = j >= 1 ? (c.extra || [])[j - 1] : null, fl = (c.doneFlags || [])[j] || {};
+    const man = (row.done || {})[j], done = man === true ? true : man === false ? false : !!fl.done;
+    if (ce && ce.error) return null;
+    const at = done ? (j >= 1 ? (ce && ce.done_at) : fl.at) : null;
+    const kmj = done ? null : (j === first ? c.ecKm : (ce && ce.dist_km != null ? Number(ce.dist_km) : null));
+    const eta = done ? null : (j === first ? c.etaStr : ce && (ce.eta_tacho || ce.eta_local));
+    return { n: j + 1, name: String(x.target || "").trim(), done, at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null };
+  }).filter(Boolean);
   window.etaCalc.fromRow({
-    unit: row.unit || "", point: ((STOP_NUM[at + 1] || "") + " " + String(pt || "").trim()).trim(),
+    unit: row.unit || "", pts, point: ((STOP_NUM[at + 1] || "") + " " + String(pt || "").trim()).trim(),
     km, seed: c.ecSeed || null, tz: (k == null || k === first) ? (c.ecTz || null) : null, polyline: poly, via, pins, weekly: c.weekly || null,   // v3.333: срок недельного отдыха — красные отметки в ⏱
   });
 }

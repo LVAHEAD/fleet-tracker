@@ -198,3 +198,13 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-rn-form .ec-seg.ec-sm button { padding: 0 5px; }
 .ec-rn-ok, .ec-rn-no { padding: 0 6px; }
 .ec-rn-form .ec-rn-ok { margin-left: auto; }   /* v3.287: «ОК / Сброс» — к правому краю */
+
+/* v3.481: метки точек трипа — кружок с номером на шкале (по км) и в строке дня (по ETA); пройденные — серые */
+.ec-ptr { position: relative; margin-top: 2px; }
+.ec-pt { position: absolute; top: 0; transform: translateX(-50%); min-width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; background: #2f6fd6; color: #fff;
+  font-size: 9px; line-height: 13px; text-align: center; font-weight: 600; cursor: pointer; z-index: 3; font-variant-numeric: tabular-nums; }
+.ec-pt:hover { outline: 1px solid #1a1a1a; }
+.ec-pt.dp { top: 0; }
+.ec-pt.done { background: #fff; color: #666; border: 1px solid #999; line-height: 11px; cursor: help; }
+.ec-passed { color: #666; font-size: 10px; margin: 0 0 2px; }
+.ec-passed span { cursor: help; }

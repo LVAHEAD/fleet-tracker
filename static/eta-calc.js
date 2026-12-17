@@ -231,7 +231,7 @@ const EtaCalc = (() => {
     const kmv = Math.round(r.km);
     $("#ec-km-n").value = kmv;
     const notes = applySeed(r.seed, r.noSeedNote, true);   // v3.479: срок 24ки у строки Флота уже взят из r.weekly — seed строки его не несёт и не должен затирать
-    st.src = { unit: r.unit, point: r.point, label: r.label || "", km: kmv, polyline: r.polyline || null, via: r.via || null, note: notes.join(" · ") };
+    st.src = { unit: r.unit, point: r.point, label: r.label || "", km: kmv, polyline: r.polyline || null, via: r.via || null, pts: r.pts || null, note: notes.join(" · ") };
     st.srcShown = true;
     st.mapFit = true;
     restUI(); srcUI(); calc();
@@ -665,6 +665,51 @@ const EtaCalc = (() => {
     const kind = restKind(e);
     return "Отдых " + span(e) + " · " + hmm(h) + (kind ? " · " + kind : "");
   }
+  // v3.481: точки трипа (из строки Флота) на шкале и в таблице дней. Время — те же ETA, что во Флоте (местное время точки),
+  // на шкале место — по км; на карте ⏱ клик по метке центрирует точку. С расчётом ⏱ (езда без остановок) метки могут расходиться — так задумано.
+  const escapeAttr = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  function tripPts() { const s = st.src; return s && st.srcShown && Array.isArray(s.pts) ? s.pts : []; }
+  function wallOf(txt) {
+    const m = String(txt || "").match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+    return m ? { d: +m[1], mo: +m[2], min: +m[3] * 60 + +m[4] } : null;
+  }
+  function tableDays() { return euDays(S.etd - Date.now() > 15 * 60e3 ? Date.now() : S.etd, S.eta + 1); }
+  function ptInDays(w, days) { return !!w && days.some((x) => x.w.getUTCDate() === w.d && x.w.getUTCMonth() + 1 === w.mo); }
+  function ptTip(p) {
+    const nm = (STOP_NUM[p.n] || p.n) + " " + (p.name || "—");
+    return p.done ? nm + " · пройдена" + (p.at ? " " + p.at : "") : nm + " · ETA " + (p.eta || "—") + (p.km != null ? " · " + km(p.km) : "");
+  }
+  function kmMs(k0) {
+    const ds = S.ev.filter((e) => e.k === "d");
+    const e = ds.find((x) => k0 <= x.km1 + 1e-6);
+    if (!e) return S.eta;
+    return S.at(e.t0 + Math.max(0, Math.min(1, (k0 - e.km0) / ((e.km1 - e.km0) || 1))) * (e.t1 - e.t0));
+  }
+  function ptsStripHtml() {
+    const arr = tripPts().filter((p) => !p.done && p.km != null && p.km <= S.dist + 0.5).map((p) => ({ p, x: pos(kmMs(p.km)) })).sort((a, b) => a.x - b.x);
+    if (!arr.length) return "";
+    const last = [];
+    const html = arr.map(({ p, x }) => {
+      let l = 0; while (last[l] != null && x - last[l] < 3.4) l++;
+      last[l] = x;
+      return `<span class="ec-pt" data-n="${p.n}" data-km="${p.km}" style="left:${x.toFixed(2)}%;top:${l * 15}px" title="${escapeAttr(ptTip(p))}">${p.n}</span>`;
+    }).join("");
+    return `<div class="ec-ptr" style="height:${last.length * 15}px">${html}</div>`;
+  }
+  function ptsDayHtml(day) {
+    const wd = day.w.getUTCDate(), wm = day.w.getUTCMonth() + 1, lane = [];
+    return tripPts().map((p) => ({ p, w: wallOf(p.done ? p.at : p.eta) })).filter((o) => o.w && o.w.d === wd && o.w.mo === wm)
+      .sort((a, b) => a.w.min - b.w.min).map(({ p, w }) => {
+        const x = w.min / 1440 * 100;
+        let l = 0; while (lane[l] != null && x - lane[l] < 2.6) l++;
+        lane[l] = x;
+        return `<span class="ec-pt dp${p.done ? " done" : ""}" data-n="${p.n}" data-km="${p.done ? "" : p.km}" style="left:${x.toFixed(2)}%;margin-left:${l * 13}px" title="${escapeAttr(ptTip(p))}">${p.n}</span>`;
+      }).join("");
+  }
+  function passedLine() {
+    const days = tableDays(), arr = tripPts().filter((p) => p.done && !ptInDays(wallOf(p.at), days));
+    return arr.length ? `<div class="ec-passed">пройдено: ${arr.map((p) => `<span title="${escapeAttr(ptTip(p))}">${STOP_NUM[p.n] || p.n}</span>`).join(" ")}</div>` : "";
+  }
   function drawStrip() {
     const tot = (S.eta - S.etd) / 3600e3 || 1, rs = S.ev.filter((e) => e.k === "r"), mids = midnights(), dr = st.drag;
     const bar = S.ev.map((e) => `<div class="${e.k}" title="${tip(e)}" style="width:${((e.t1 - e.t0) / tot * 100).toFixed(3)}%"></div>`).join("");
@@ -679,8 +724,8 @@ const EtaCalc = (() => {
       `<div class="ec-above">${pins}</div><div class="ec-bar">${bar}</div>` +
       `<div class="ec-ov">${mids.map((d) => `<div class="ec-mid" style="left:${pos(d)}%"></div>`).join("")}${S.wk ? `<div class="ec-wkl" style="left:${pos(S.wk.ms)}%"></div>` : ""}${S.wr ? `<div class="ec-wkl ec-wrl" title="Срок недельного отдыха (${S.wr.h}ка) ${fdt(new Date(S.wr.ms))} — ${S.wr.after ? "срок вскоре после ETA" : "ETA позже"}" style="left:${pos(S.wr.ms)}%"></div>` : ""}</div>` +
       `<div class="ec-hs">${hdls}</div>` +
-      `<div class="ec-ticks">${mids.map((d) => `<div class="ec-tick" style="left:${pos(d)}%"><span>${fd(new Date(d))}</span></div>`).join("")}</div>`;
-    $(".ec-wnote").innerHTML = (S.wk
+      `<div class="ec-ticks">${mids.map((d) => `<div class="ec-tick" style="left:${pos(d)}%"><span>${fd(new Date(d))}</span></div>`).join("")}</div>` + ptsStripHtml();
+    $(".ec-wnote").innerHTML = passedLine() + (S.wk
       ? `<div class="ec-warn" title="Клик — показать на карте (зум 7)">⚠ Недельный остаток ${hmm(S.wkLeft)} кончается ${fdt(new Date(S.wk.ms))} на ${km(S.wk.km)} — только отметка, ETA не сдвигаем.</div>` : "")
       + (S.wr ? `<div class="ec-warn ec-warn-wr" title="Клик — показать на карте (зум 7)">⚠ Недельный отдых (${S.wr.h}ка) должен начаться до ${fdt(new Date(S.wr.ms))} (на ${km(S.wr.km)}) — ${S.wr.after ? "срок вскоре после ETA" : "ETA позже срока"}, только отметка.</div>` : "");
   }
@@ -714,7 +759,7 @@ const EtaCalc = (() => {
         return one("l", S.at(e.t0), fdt(new Date(S.at(e.t0)))) + one("r", S.at(e.t1), hm(e.t1 - e.t0));
       }).join("");
       cum += kmd;
-      rows.push(`<span class="ec-dl">${WD[day.w.getUTCDay()]} ${fd(d0)}</span><div class="ec-day" data-len="${len}">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${wt}${segs}${wk}${wr}${hd}</div>` +
+      rows.push(`<span class="ec-dl">${WD[day.w.getUTCDay()]} ${fd(d0)}</span><div class="ec-day" data-len="${len}">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${wt}${segs}${wk}${wr}${hd}${ptsDayHtml(day)}</div>` +
         `<span class="ec-dv">${hmm(drv)} <span>(${km(kmd)})</span></span><span class="ec-dr">${S.eta <= d1 ? "🏁 " + ft(new Date(S.eta)) : km(Math.max(0, S.dist - cum))}</span>`);
     }
     const axis = Array.from({ length: 13 }, (_, k) => `<span style="left:${k * 2 / 24 * 100}%">${k * 2}</span>`).join("") +
@@ -837,11 +882,15 @@ const EtaCalc = (() => {
     if (Date.now() - liveAct > LIVE_IDLE_MS) { livePaused = true; return; }
     pollUnit();
   }, LIVE_POLL_MS);
-  let wkPt = null, wrPt = null;   // v3.419: точки «недельный остаток кончился» / «срок недельного отдыха» на карте — по клику на плашку центрируем, зум 7
+  let wkPt = null, wrPt = null, ptsPt = {};   // v3.419: точки «недельный остаток кончился» / «срок недельного отдыха» на карте — по клику на плашку центрируем, зум 7
   document.addEventListener("click", (ev) => {
     const w = ev.target.closest && ev.target.closest(".ec-wnote .ec-warn");
     const pt = w && (w.classList.contains("ec-warn-wr") ? wrPt : wkPt);
     if (pt && gmap) { gmap.setCenter(pt); gmap.setZoom(7); }
+  });
+  document.addEventListener("click", (ev) => {   // v3.481: клик по метке точки — она на мини-карте ⏱ (зум 8)
+    const m = ev.target.closest && ev.target.closest(".ec-pt:not(.done)"), q = m && ptsPt[m.dataset.n];
+    if (q && gmap) { gmap.setCenter(q); gmap.setZoom(8); }
   });
   let gmap = null, lays = [], codes = null, codesLoading = false, mapRaf = 0, lineKey = "", lineCache = null;
   function mapFold(folded, init) {
@@ -995,6 +1044,7 @@ const EtaCalc = (() => {
           (code ? " · " + code : "") + " · " + km(e.km0), "🛏" + (code ? " " + code : ""));
       }
     });
+    ptsPt = {}; tripPts().forEach((p) => { if (!p.done && p.km != null && p.km <= S.dist + 0.5) ptsPt[p.n] = pointAt(L, Math.min(p.km, S.dist) * 1000 * k); });
     wkPt = S.wk ? pointAt(L, S.wk.km * 1000 * k) : null; wrPt = S.wr ? pointAt(L, S.wr.km * 1000 * k) : null;
     if (S.wk) dot(pointAt(L, S.wk.km * 1000 * k), "#c0392b", 5, "Недельный остаток кончился " + fdt(new Date(S.wk.ms)));
     if (S.wr) dot(pointAt(L, S.wr.km * 1000 * k), "#9400ff", 6, "Срок недельного отдыха (" + S.wr.h + "ка) " + fdt(new Date(S.wr.ms)) + " · " + km(S.wr.km), "⚠ " + S.wr.h + "ка");
