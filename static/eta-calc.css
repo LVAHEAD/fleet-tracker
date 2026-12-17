@@ -106,6 +106,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-panel .d { background: #1D9E75; }
 .ec-panel .b { background: #EF9F27; }
 .ec-panel .r { background: #B4B2A9; }
+.ec-panel .s { background: #6f9de0; }   /* v3.482: стоянка на точке */
 .ec-panel .w { background: #c0392b; }
 .ec-panel .w.wr { background: #9400ff; }   /* срок недельного отдыха — фиолетовый, чтобы не путать с «остаток кончился» */
 .ec-ov { position: absolute; left: 0; right: 0; top: 24px; height: 16px; pointer-events: none; }

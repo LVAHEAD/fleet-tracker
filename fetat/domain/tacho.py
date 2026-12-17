@@ -21,6 +21,7 @@ TACHO_SPEED_KMH = 70
 REST_MARGIN_DAILY = 0           # v3.39: отдых — чистые 9 / 11 ч (было +1 ч запаса)
 
 
+STOP_SEC = 30 * 60               # v3.482: стоянка на промежуточной точке в ⏱ — как UNLOAD_STOP_SEC во Флоте (fleet_calc)
 REST_MARGIN_WEEKLY = 0          # v3.39: без запаса (было +30 мин)
 
 
@@ -520,13 +521,14 @@ def shift_window_end(start_ts, team=False, tz=TZ_DEFAULT):
 
 
 def plan(start_ts, dist_km, team=False, day_left=None, since_drive=0.0, rest_pref=9, shorts=3, first_rest=None,
-         ext_days=(), extras=None, shifts=None, week_left=None, shift_start=None, tz=TZ_DEFAULT):
+         ext_days=(), extras=None, shifts=None, week_left=None, shift_start=None, tz=TZ_DEFAULT, stops=None):
     """Расклад рейса с start_ts (сек). Скорость 70 км/ч. Соло: 9 ч в день (+1 ч в днях ext_days), 4:30 → перерыв
     45 мин, отдых 9 ч (rest_pref 9 и остались сокращения shorts) или 11 ч, первый — first_rest, если задан; экипаж:
     18 ч, отдых 9 ч. Отдых — чистый, без запаса. Окно смены — shift_window_end (день 0 — от shift_start).
     extras {№ отдыха: +сек} — отдых длиннее (от 24 ч — недельный: неделя и сокращения заново); shifts {№ отдыха: сек}
     — встать на отдых раньше (вождения в этот день меньше). Неделя (week_left, соло) — только отметка wk.
-    Возвращает {ev: [{k: d|b|r, t0, t1 (сек), km0, km1, i, short, extra, shift}], eta_ts, wk: {ts, km} | None}."""
+    stops — км промежуточных точек: на каждой стоянка STOP_SEC (k: s); это работа — не перерыв 45 мин, since не сбрасывается (v3.482).
+    Возвращает {ev: [{k: d|b|r|s, t0, t1 (сек), km0, km1, i, short, extra, shift}], eta_ts, wk: {ts, km} | None}."""
     v = TACHO_SPEED_KMH / 3600.0
     extras, shifts, ext = extras or {}, shifts or {}, set(ext_days or ())
     eps = 1e-6
@@ -554,9 +556,15 @@ def plan(start_ts, dist_km, team=False, day_left=None, since_drive=0.0, rest_pre
         wk = {"ts": t, "km": 0.0}
     ev = []
     n_rest = 0
+    stops = sorted(float(x) for x in (stops or ()) if float(x) > 0.05)
+    si = 0
     for _ in range(2000):
         if km_left <= 0.01:
             break
+        while si < len(stops) and stops[si] <= km_done + 0.05:   # v3.482: дошли до промежуточной точки — стоим 30 мин (как Флот)
+            ev.append({"k": "s", "t0": t, "t1": t + STOP_SEC, "km0": km_done, "km1": km_done})
+            t += STOP_SEC
+            si += 1
         win = win_end - t
         can = day if team else min(day, BREAK_AFTER_SEC - since)
         can = min(can, win)
@@ -591,6 +599,8 @@ def plan(start_ts, dist_km, team=False, day_left=None, since_drive=0.0, rest_pre
                     week_driven, week_cap, monday = 0.0, WEEK_MAX_SEC, _next_monday_utc(t)
             continue
         d = min(can, km_left / v)
+        if si < len(stops):
+            d = min(d, max(eps, (stops[si] - km_done) / v))   # не проезжаем точку: у неё стоянка
         if wk is None and week_cap is not None:
             room = week_cap - week_driven
             if d >= room - 1e-9 and t + room < monday:
@@ -972,7 +982,8 @@ def calc_plan(p):
     r = plan(etd, float(p.get("dist") or 0), team=team, day_left=day_left,
              rest_pref=int(p.get("rest") or 9), shorts=int(p.get("shorts") or 0),
              ext_days=[int(x) for x in (p.get("ext") or [])], extras=hrs(p.get("extras")), shifts=hrs(p.get("shifts")),
-             week_left=wk_left, shift_start=shift_start, tz=TZ_DEFAULT)
+             week_left=wk_left, shift_start=shift_start, tz=TZ_DEFAULT,
+             stops=[float(x) for x in (p.get("stops") or [])])
     ev = []
     for e in r["ev"]:
         x = dict(e, t0=(e["t0"] - etd) / H, t1=(e["t1"] - etd) / H)

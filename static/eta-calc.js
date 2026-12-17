@@ -145,7 +145,7 @@ const EtaCalc = (() => {
           <div class="ec-strip"></div>
           <div class="ec-days"></div>
           <div class="ec-wnote"></div>
-          <div class="ec-legend"><span><i class="d"></i>езда</span><span><i class="b"></i>перерыв 45 мин</span><span><i class="r"></i>суточный отдых</span><span><i class="w"></i>недельный остаток кончился</span><span><i class="w wr"></i>срок недельного отдыха</span></div>
+          <div class="ec-legend"><span><i class="d"></i>езда</span><span><i class="b"></i>перерыв 45 мин</span><span><i class="s"></i>стоянка на точке 30 мин</span><span><i class="r"></i>суточный отдых</span><span><i class="w"></i>недельный остаток кончился</span><span><i class="w wr"></i>срок недельного отдыха</span></div>
         </div>
         <div class="ec-sec ec-msec">
           <div class="ec-h"><a href="#" class="ec-mtg" title="Свернуть / развернуть карту">▾ Карта</a><span class="ec-mut ec-mnote"></span></div>
@@ -563,6 +563,7 @@ const EtaCalc = (() => {
       dist: Number($("#ec-km-n").value) || 0, shiftH: st.shH, leftH: st.lfH,
       leftManual: !!st.lfManual, team: st.team, rest: st.rest, shorts: st.shorts, wkLeft: Number($("#ec-wk-n").value),
       extras: st.extras, shifts: st.shifts, ext: st.team ? [] : Array.from(st.ext), nowMs: Date.now(), shiftStartMs: st.startMs || null, standH: st.standH || 0,
+      stops: tripPts().filter((q) => !q.done && q.km != null && q.km > 0.5 && q.km < (Number($("#ec-km-n").value) || 0) - 0.5).map((q) => q.km),   // v3.482: стоянка 30 мин на промежуточных точках, как во Флоте
       restEndMs: st.restEndMs && Date.now() - st.restEndMs < 12 * 3600000 ? st.restEndMs : null,
     };
   }
@@ -662,6 +663,7 @@ const EtaCalc = (() => {
     const h = e.t1 - e.t0;
     if (e.k === "d") return "Вождение " + span(e) + " · " + hmm(h) + " · " + Math.round(e.km0).toLocaleString("ru-RU") + " → " + km(e.km1);
     if (e.k === "b") return "Перерыв " + span(e) + " · 0:45";
+    if (e.k === "s") return "Стоянка на точке " + span(e) + " · 0:30 (работа, не перерыв)";
     const kind = restKind(e);
     return "Отдых " + span(e) + " · " + hmm(h) + (kind ? " · " + kind : "");
   }
@@ -1033,6 +1035,8 @@ const EtaCalc = (() => {
           strokeColor: day % 2 ? "#0F6E56" : "#1D9E75", strokeOpacity: 0.95, strokeWeight: 5 }));
         if (a1 > cut) add(new google.maps.Polyline({ map: gmap, path: slice(L, Math.max(a0, cut), a1), strokeOpacity: 0, clickable: false,
           icons: [{ icon: { path: google.maps.SymbolPath.CIRCLE, fillColor: "#2f6fd6", fillOpacity: 1, strokeOpacity: 0, scale: 2.5 }, offset: "0", repeat: "9px" }] }));
+      } else if (e.k === "s") {
+        dot(pointAt(L, e.km0 * 1000 * k), "#6f9de0", 4, "Стоянка на точке " + span(e) + " · 0:30");
       } else if (e.k === "b") {
         dot(pointAt(L, e.km0 * 1000 * k), "#EF9F27", 4, "Перерыв " + span(e) + " · 0:45");
       } else {
