@@ -995,4 +995,5 @@ def calc_plan(p):
     return {"ev": ev, "etd": etd * 1000, "eta": eta * 1000, "dist": dist, "drive": dist / TACHO_SPEED_KMH,
             "wk": {"ms": r["wk"]["ts"] * 1000, "km": r["wk"]["km"]} if r["wk"] else None,
             "wkLeft": (wk_left / H) if wk_left is not None else None,
+            "dayLeft": r["day_left"] / H, "winLeft": r["win_left"] / H,   # остаток вождения дня и окна смены на прибытии (ч) — штриховка на шкале дней
             "win0": shift_window_end(float(shift_start if shift_start is not None else etd), team, TZ_DEFAULT) * 1000}   # конец окна смены дня 1 (подсказка у «д1 +1 ч»)

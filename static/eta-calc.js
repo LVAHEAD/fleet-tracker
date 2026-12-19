@@ -732,6 +732,27 @@ const EtaCalc = (() => {
       + (S.wr ? `<div class="ec-warn ec-warn-wr" title="Клик — показать на карте (зум 7)">⚠ Недельный отдых (${S.wr.h}ка) должен начаться до ${fdt(new Date(S.wr.ms))} (на ${km(S.wr.km)}) — ${S.wr.after ? "срок вскоре после ETA" : "ETA позже срока"}, только отметка.</div>` : "");
   }
 
+  // ---------- остаток после выгрузки: от прибытия штриховка «вождения ещё» (зелёная) и «окно смены ещё» (серая) ----------
+  // Данные — dayLeft / winLeft из /api/eta-plan (тот же движок). Рисуем только в строке дня прибытия, до полуночи.
+  function remInfo() {
+    if (S.dayLeft == null || S.winLeft == null || !(S.eta > S.etd)) return null;
+    const drive = Math.max(0, Math.min(S.dayLeft, S.winLeft)), win = Math.max(0, S.winLeft);
+    return { drive, win, tail: Math.max(0, win - drive), winEnd: S.eta + win * 3600e3 };
+  }
+  function remHatch(d0, d1, len) {
+    const r = remInfo();
+    if (!r || S.eta < d0 || S.eta > d1) return "";
+    const x0 = S.eta, xd = Math.min(d1, x0 + r.drive * 3600e3), xw = Math.min(d1, x0 + r.win * 3600e3);
+    const one = (a, b, cls, t) => b > a ? `<i class="${cls}" title="${t}" style="left:${((a - d0) / len * 100).toFixed(3)}%;width:${((b - a) / len * 100).toFixed(3)}%"></i>` : "";
+    return one(x0, xd, "rd", "Вождения ещё " + hmm(r.drive) + " после прибытия") +
+           one(xd, xw, "rw", "Окно смены ещё " + hmm(r.tail) + " сверх вождения, до " + ft(new Date(r.winEnd)));
+  }
+  function remNote() {
+    const r = remInfo();
+    if (!r) return "";
+    return `<div class="ec-rem"><span class="rd-k"></span>вождения ещё ${hmm(r.drive)} <span class="rw-k"></span>окно смены до ${ft(new Date(r.winEnd))} (ещё ${hmm(r.win)})</div>`;
+  }
+
   // ---------- расклад по дням: строка на сутки 00–24, вождение (км), остаток ----------
   function drawDays() {
     // v3.226: блок дней начинается с сегодняшнего дня, даже если выезд сдвинут на завтра: дни до выезда — «стоим»-строки
@@ -748,6 +769,7 @@ const EtaCalc = (() => {
         if (e.k === "d") { drv += (f - s) / 3600e3; kmd += (f - s) / 3600e3 * SPEED; }
         return `<i class="${e.k}" title="${tip(e)}" style="left:${((s - d0) / len * 100).toFixed(3)}%;width:${((f - s) / len * 100).toFixed(3)}%"></i>`;
       }).join("");
+      const rem = remHatch(d0, d1, len);
       const ws = Math.max(d0, nowMs), we = Math.min(d1, S.etd);
       const wt = waiting && we > ws
         ? `<i class="wt" title="Стоим до выезда ${fdt(new Date(S.etd))}" style="left:${((ws - d0) / len * 100).toFixed(3)}%;width:${((we - ws) / len * 100).toFixed(3)}%">выезд ${fdt(new Date(S.etd))}</i>` : "";
@@ -761,12 +783,12 @@ const EtaCalc = (() => {
         return one("l", S.at(e.t0), fdt(new Date(S.at(e.t0)))) + one("r", S.at(e.t1), hm(e.t1 - e.t0));
       }).join("");
       cum += kmd;
-      rows.push(`<span class="ec-dl">${WD[day.w.getUTCDay()]} ${fd(d0)}</span><div class="ec-day" data-len="${len}">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${wt}${segs}${wk}${wr}${hd}${ptsDayHtml(day)}</div>` +
+      rows.push(`<span class="ec-dl">${WD[day.w.getUTCDay()]} ${fd(d0)}</span><div class="ec-day" data-len="${len}">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${wt}${segs}${rem}${wk}${wr}${hd}${ptsDayHtml(day)}</div>` +
         `<span class="ec-dv">${hmm(drv)} <span>(${km(kmd)})</span></span><span class="ec-dr">${S.eta <= d1 ? "🏁 " + ft(new Date(S.eta)) : km(Math.max(0, S.dist - cum))}</span>`);
     }
     const axis = Array.from({ length: 13 }, (_, k) => `<span style="left:${k * 2 / 24 * 100}%">${k * 2}</span>`).join("") +
                  Array.from({ length: 25 }, (_, h) => `<i class="${h % 2 ? "" : "e"}" style="left:${h / 24 * 100}%"></i>`).join("");
-    $(".ec-days").innerHTML = `<div class="ec-dgrid"><span></span><div class="ec-hr">${axis}</div><span class="ec-dv">${ICO.drive} <span>(км)</span></span><span class="ec-dr">остаток</span>${rows.join("")}</div>`;
+    $(".ec-days").innerHTML = remNote() + `<div class="ec-dgrid"><span></span><div class="ec-hr">${axis}</div><span class="ec-dv">${ICO.drive} <span>(км)</span></span><span class="ec-dr">остаток</span>${rows.join("")}</div>`;
   }
 
   // ---------- ручки отдыха: правая — длина, левая — весь отдых раньше ----------
