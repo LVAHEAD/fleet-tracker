@@ -587,7 +587,8 @@ const EtaCalc = (() => {
     // показываем, что на деле ограничивает (значение поля и расчёт не меняем: окно в расчёте уже учтено)
     const wl = $("#ec-lf-win");
     const untilH = !auto && st.winEndMs && st.shH === 0 ? (st.winEndMs - Date.now()) / 3600000 : null;
-    wl.textContent = untilH != null && untilH > 0 ? "до отдыха " + fmtHM(untilH) + " (окно до " + new Date(st.winEndMs).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ")" : "";
+    wl.textContent = untilH != null && untilH > 0 ? "до отдыха " + fmtHM(untilH) : "";   // окно смены — в подсказке: подпись в одну строку, ряд полей ниже
+    wl.title = untilH != null && untilH > 0 ? "Окно смены до " + new Date(st.winEndMs).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
     lf.title = auto ? `Сдвиг выезда ≥ отдыха (${st.rest || 9} ч): день свежий. Впиши свой остаток, если смену нужно уменьшить` : "ЧЧ:ММ · ↑ ↓ — шаг 15 мин";
     $(".ec-wk").hidden = st.team;
     request();
