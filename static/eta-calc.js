@@ -573,7 +573,7 @@ const EtaCalc = (() => {
   function calc() {
     if (!panel) return;
     const m = lfMax();
-    $(".ec-now").textContent = "сейчас " + fdt(new Date());
+    for (const n of document.querySelectorAll(".ec-now:not(#ec-lf-win)")) { n.textContent = ""; const sp = n.previousElementSibling; if (sp) { if (sp.dataset.t0 == null) sp.dataset.t0 = sp.title; sp.title = (sp.dataset.t0 ? sp.dataset.t0 + "\n" : "") + "Сейчас " + fdt(new Date()); } }   // «сейчас» — в подсказке: подпись в одну строку
     // v3.185: сдвиг выезда (+ сколько уже стоит) ≥ отдыха — по умолчанию свежий день (18 ч экипаж / 9 ч соло, как считает сервер);
     // диспетчер может вписать свой остаток («холодный» расчёт с уменьшенной сменой) — тогда он учитывается (leftManual)
     const fresh = st.shH + (st.standH || 0) >= (st.rest || 9);
@@ -582,13 +582,14 @@ const EtaCalc = (() => {
     if (auto) { if (document.activeElement !== lf) lf.value = fmtHM(st.team ? 18 : 9 + (st.ext.has(0) ? 1 : 0)); }
     else if (st.lfAutoShown) lf.value = fmtHM(st.lfH);
     st.lfAutoShown = auto;
-    $("#ec-lf-lb").textContent = auto ? "Остаток вождения — свежий день" : "Остаток вождения, ч";
+    $("#ec-lf-lb").textContent = auto ? "Остаток — свежий день" : "Остаток вождения, ч";
     // v3.291: у реальной машины остаток вождения может быть больше, чем осталось до начала суточного отдыха (конец окна смены) —
     // показываем, что на деле ограничивает (значение поля и расчёт не меняем: окно в расчёте уже учтено)
     const wl = $("#ec-lf-win");
     const untilH = !auto && st.winEndMs && st.shH === 0 ? (st.winEndMs - Date.now()) / 3600000 : null;
     wl.textContent = untilH != null && untilH > 0 ? "до отдыха " + fmtHM(untilH) : "";   // окно смены — в подсказке: подпись в одну строку, ряд полей ниже
     wl.title = untilH != null && untilH > 0 ? "Окно смены до " + new Date(st.winEndMs).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
+    $(".ec-three").classList.toggle("ec-sub", !!wl.textContent);   // вторая строка подписи («до отдыха …») — только когда есть
     lf.title = auto ? `Сдвиг выезда ≥ отдыха (${st.rest || 9} ч): день свежий. Впиши свой остаток, если смену нужно уменьшить` : "ЧЧ:ММ · ↑ ↓ — шаг 15 мин";
     $(".ec-wk").hidden = st.team;
     request();

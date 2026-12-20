@@ -49,7 +49,8 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }   /* v3.149: три поля в одну строку, ползунков нет */
 /* v3.150: три колонки — одинаковая высота подписи, поля на одной линии */
 .ec-three > div { min-width: 0; }
-.ec-three .ec-lb { display: block; height: 25px; line-height: 12px; }   /* две строки подписи: название + «сейчас» / «до отдыха» (было 37 px — три) */
+.ec-three .ec-lb { display: block; height: 13px; line-height: 12px; }   /* одна строка подписи; две — только когда есть «до отдыха …» (было 37 px — три) */
+.ec-three.ec-sub .ec-lb { height: 25px; }
 .ec-three .ec-lb > span { display: block; }
 .ec-three .ec-ln { margin-top: 2px; }
 .ec-three .ec-ln input[type="number"], .ec-three .ec-hmw, .ec-three .ec-hmw input.ec-hm { width: 100%; box-sizing: border-box; }
