@@ -258,7 +258,7 @@ const EtaCalc = (() => {
         `<span class="ec-htot">езда ${fmtHM(tt.D / 3600)} · отдых ${fmtHM(tt.R / 3600)}${tt.S ? " · на точках " + fmtHM(tt.S / 3600) : ""} · ${tt.km} км</span></div>`;
     }).join("") + `<div class="ec-hsumall">За трип: езда ${fmtHM(t.D / 3600)} · перерывы ${fmtHM(t.B / 3600)} · на точках ${fmtHM(t.S / 3600)} · отдых ${fmtHM(t.R / 3600)} · ${t.km} км</div>`;
   }
-  const hmw = (ms) => new Date(ms).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  const hmw = (ms) => ft(ms);
   const STOPN = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
 
   function fromRow(r, fromFT) {
