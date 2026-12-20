@@ -32,16 +32,24 @@ snap = json.load(open(W + "/snap.json", encoding="utf-8"))
 # диспетчеры — обезличить
 dm = snap["gets"]["/api/dispatchers"]["json"]
 n = 2
-for x in dm["dispatchers"]:
+REAL = os.environ.get("REAL")   # 20.12: настоящие данные (выгрузка со страницы аппы) — почту диспетчеров не трогаем, пользователь — из /api/me
+for x in ([] if REAL else dm["dispatchers"]):
     e = x["email"]
     if e.endswith("@example.com"): continue   # уже обезличено (пересборка из опубликованной песочницы)
     if "vladimirs.head" in e: x["email"] = "dispatcher1@example.com"
     elif "jzemesarajs" in e: x["email"] = "dispatcher2@example.com"
     else:
         n += 1; x["email"] = "dispatcher%d@example.com" % n
-dm["user"] = "dispatcher1@example.com"
+if REAL:
+    me = (snap["gets"]["/api/me"]["json"] or {}).get("email") or "dispatcher1@example.com"
+    st = open(D + "/stub.js", encoding="utf-8").read().replace('var USER = "dispatcher1@example.com";', 'var USER = %s;' % json.dumps(me))
+    open(D + "/stub.js", "w", encoding="utf-8").write(st)
+    ix = open(D + "/index.html", encoding="utf-8").read().replace("dispatcher1@example.com", me)   # шапка «кто вошёл»
+    open(D + "/index.html", "w", encoding="utf-8").write(ix)
+else:
+    dm["user"] = "dispatcher1@example.com"
+    snap["gets"]["/api/me"]["json"] = {"email": "dispatcher1@example.com", "iap": True}
 dm["error"] = None
-snap["gets"]["/api/me"]["json"] = {"email": "dispatcher1@example.com", "iap": True}
 for k in ("error", "settings_error"):
     snap["gets"]["/api/freights"]["json"][k] = None
     snap["gets"]["/api/links"]["json"][k] = None
@@ -49,6 +57,8 @@ snap["gets"]["/api/addresses"]["json"]["error"] = None
 snap["calc"] = {json.dumps(json.loads(k), ensure_ascii=False, separators=(",", ":")): v for k, v in snap["calc"].items()}   # ключ как у JSON.stringify
 json.dump(snap, open(D + "/snap.json", "w", encoding="utf-8"), ensure_ascii=False)
 shutil.copy(W + "/fleet_anon.json", D + "/fleet.json")
+shutil.copy(W + "/changelog.json", D + "/changelog.json")
+if os.path.exists(W + "/eta-plan.json"): shutil.copy(W + "/eta-plan.json", D + "/eta-plan.json")
 for dd in ("ferries", "postcode-maps"):
     if os.path.isdir(ST + "/" + dd): shutil.copytree(ST + "/" + dd, D + "/" + dd)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(D) for f in fs)

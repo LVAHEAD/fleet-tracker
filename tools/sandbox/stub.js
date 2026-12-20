@@ -26,8 +26,9 @@
     for (var i = 0; i < items.length; i++) if (items[i].key === key) { hit = items[i]; break; }
     if (!hit) {
       var same = items.filter(function (x) { return x.team === !!b.team && Math.abs(x.dist - (b.dist || 0)) < 300; });
-      if (!same.length) return { error: "в песочнице расклад есть только у примеров ЭКИПАЖ / СОЛО (кнопки внизу)" };
-      hit = same[0];
+      if (!same.length) return { error: "в песочнице расклад посчитан только для строк Флота и примеров" };
+      same.sort(function (x, y) { return Math.abs(x.dist - (b.dist || 0)) - Math.abs(y.dist - (b.dist || 0)); });
+      hit = same[0];   // правка полей: ближайший по км ответ того же состава (цифры — от исходных значений)
     }
     return shiftTs(hit.res, (b.nowMs || Date.now()) - hit.now);
   }
@@ -95,7 +96,7 @@
       if (p === "/api/calc") return J(calcOne(bodyOf(opts)));
       if (p === "/api/calc-batch") return J({ results: (bodyOf(opts).items || []).map(calcOne) });   // v3.243
       if (p === "/api/changelog" && method === "GET") return origFetch("changelog.json");   // свежий журнал изменений (из кода аппы)
-      // 20.12 (v3.485): ⏱ расклад — ответы настоящего движка (calc_plan) для примеров «ЭКИПАЖ / СОЛО» из eta-plan.json,
+      // 20.12 (v3.485): ⏱ расклад — ответы настоящего движка (calc_plan) для строк Флота и примеров «экипаж / соло» из eta-plan.json,
       // время сдвинуто на «сейчас»; правка полей — ближайший ответ того же примера (числа на шкале — от исходных значений)
       if (p === "/api/eta-plan") return etaPlanP.then(function (ep) { return J(etaPlan(ep, bodyOf(opts))); });
       var g = snap.gets[p];
