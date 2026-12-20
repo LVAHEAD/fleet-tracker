@@ -7,6 +7,30 @@
   var snapP = origFetch("snap.json").then(function (r) { return r.json(); });
   var fleetP = origFetch("fleet.json").then(function (r) { return r.json(); });
   var USER = "dispatcher1@example.com";
+  var etaPlanP = origFetch("eta-plan.json").then(function (r) { return r.json(); }).catch(function () { return { items: [] }; });
+  function epKey(b) {   // ключ параметров ⏱ без «сейчас»: начало смены / конец отдыха — в минутах от «сейчас»
+    var k = Object.assign({}, b), n = b.nowMs || 0;
+    delete k.nowMs;
+    if (k.shiftStartMs) k.shiftStartMs = Math.round((k.shiftStartMs - n) / 60000);
+    if (k.restEndMs) k.restEndMs = Math.round((k.restEndMs - n) / 60000);
+    return JSON.stringify(k);
+  }
+  function shiftTs(o, d) {   // метки времени ответа (мс и с) — на «сейчас»
+    if (typeof o === "number") return o > 1e12 && o < 1e13 ? o + d : o > 1e9 && o < 1e10 ? o + d / 1000 : o;
+    if (Array.isArray(o)) return o.map(function (x) { return shiftTs(x, d); });
+    if (o && typeof o === "object") { var r = {}; for (var x in o) r[x] = shiftTs(o[x], d); return r; }
+    return o;
+  }
+  function etaPlan(ep, b) {
+    var items = ep.items || [], key = epKey(b), hit = null;
+    for (var i = 0; i < items.length; i++) if (items[i].key === key) { hit = items[i]; break; }
+    if (!hit) {
+      var same = items.filter(function (x) { return x.team === !!b.team && Math.abs(x.dist - (b.dist || 0)) < 300; });
+      if (!same.length) return { error: "в песочнице расклад есть только у примеров ЭКИПАЖ / СОЛО (кнопки внизу)" };
+      hit = same[0];
+    }
+    return shiftTs(hit.res, (b.nowMs || Date.now()) - hit.now);
+  }
   // v3.409: профили «грузовика» — настоящие значения Mapon (unit/list include fuel, can, weights; 30.11, 14 тягачей группы HEAD TRUCK, номера не сохранены).
   // AdBlue и вес прицепа / остальные оси Mapon по API этим тягачам не отдаёт — в макете их нет (в интерфейсе Mapon AdBlue показан).
   var TRUCKS = [
@@ -71,6 +95,9 @@
       if (p === "/api/calc") return J(calcOne(bodyOf(opts)));
       if (p === "/api/calc-batch") return J({ results: (bodyOf(opts).items || []).map(calcOne) });   // v3.243
       if (p === "/api/changelog" && method === "GET") return origFetch("changelog.json");   // свежий журнал изменений (из кода аппы)
+      // 20.12 (v3.485): ⏱ расклад — ответы настоящего движка (calc_plan) для примеров «ЭКИПАЖ / СОЛО» из eta-plan.json,
+      // время сдвинуто на «сейчас»; правка полей — ближайший ответ того же примера (числа на шкале — от исходных значений)
+      if (p === "/api/eta-plan") return etaPlanP.then(function (ep) { return J(etaPlan(ep, bodyOf(opts))); });
       var g = snap.gets[p];
       if (g && method === "GET") return J(g.json || {}, g.status === 200 ? 200 : 200);
       if (p.indexOf("/api/fleet/") === 0) return J({ ok: true, now: Date.now(), user: USER });
