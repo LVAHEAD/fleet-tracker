@@ -116,8 +116,7 @@ const EtaCalc = (() => {
           <div><div class="ec-lb"><span title="Конец окна смены — начало суточного отдыха">Окно до</span></div>
             <div class="ec-ln ec-win" id="ec-lf-win">—</div></div>
         </div>
-        <div class="ec-sec ec-restnow">
-          <button type="button" class="ec-rn-btn" title="Машина уже стоит на отдыхе: сколько стоит (тахо / GPS, можно поправить) и 9 или 11 ч — выезд посчитается после отдыха, день свежий">🌙 отдых</button>
+        <div class="ec-sec ec-restnow">   <!-- v3.486: кнопка «🌙 отдых» — в строке «Состав»; секция видна только с формой / итогом -->
           <div class="ec-rn-form" hidden>
             <span class="ec-hmw"><input type="text" class="ec-hm ec-rn-t" inputmode="numeric" value="00:00" title="ЧЧ:ММ · ↑ ↓ — шаг 15 мин"><span class="ec-spin"><button type="button" data-d="1" tabindex="-1" title="+15 мин">▴</button><button type="button" data-d="-1" tabindex="-1" title="−15 мин">▾</button></span></span>
             <span class="ec-rn-post">назад</span>
@@ -129,8 +128,8 @@ const EtaCalc = (() => {
         <div class="ec-sec ec-g2">
           <span class="ec-lb">Состав</span>
           <div class="ec-rl"><span class="ec-seg ec-team"><button type="button" data-v="1" class="on">Экипаж</button><button type="button" data-v="0">Соло</button></span>
-            <span class="ec-wk" hidden>неделя осталось, ч <input type="number" id="ec-wk-n" min="0" max="56" step="0.5" value="56"> <span class="ec-mut">из 56</span></span></div>
-          <span class="ec-lb">Отдых</span><div class="ec-rest"></div>
+            <span class="ec-mut2 ec-t9">· отдых всегда 9 ч</span><span class="ec-wk" hidden>неделя осталось, ч <input type="number" id="ec-wk-n" min="0" max="56" step="0.5" value="56"> <span class="ec-mut">из 56</span></span><button type="button" class="ec-rn-btn" title="Машина уже стоит на отдыхе: сколько стоит (тахо / GPS, можно поправить) и 9 или 11 ч — выезд посчитается после отдыха, день свежий">🌙 отдых</button></div>
+          <span class="ec-lb ec-rest-lb">Отдых</span><div class="ec-rest"></div>
         </div>
         <div class="ec-sec">
           <div class="ec-src" hidden></div>
@@ -141,8 +140,7 @@ const EtaCalc = (() => {
           </div>
         </div>
         <div class="ec-sec">
-          <div class="ec-h">Шкала <a href="#" class="ec-rst">сбросить отдыхи</a></div>
-          <p class="ec-note">Правый край отдыха — длиннее (шаг 15 мин), левый — весь отдых раньше. Двойной клик по ручке — вернуть. Те же ручки есть в таблице по дням.</p>
+          <div class="ec-h"><span>Шкала <span class="ec-hi" tabindex="0" title="Правый край отдыха — длиннее (шаг 15 мин), левый — весь отдых раньше. Двойной клик по ручке — вернуть. Те же ручки есть в таблице по дням.">ⓘ</span> <a href="#" class="ec-lgt" title="Показать / скрыть легенду цветов">легенда ▸</a></span><a href="#" class="ec-rst">сбросить отдыхи</a></div>
           <div class="ec-ext ec-rl"></div>
           <div class="ec-strip"></div>
           <div class="ec-days"></div>
@@ -169,6 +167,11 @@ const EtaCalc = (() => {
     }, true);
     $(".ec-body").addEventListener("click", (e) => { if (e.target.closest(".ec-team button, .ec-rest button")) manual(false); }, true);
     $(".ec-mtg").addEventListener("click", (e) => { e.preventDefault(); mapFold(!st.mapFolded); });
+    $(".ec-lgt").addEventListener("click", (e) => {   // v3.486: легенда шкалы свёрнута, по ссылке — показать
+      e.preventDefault();
+      const on = panel.classList.toggle("ec-leg-on");
+      e.target.textContent = on ? "легенда ▾" : "легенда ▸";
+    });
     $(".ec-ext").addEventListener("click", (e) => {        // v3.39: 10-й час — вкл / выкл на дне
       const b = e.target.closest("button[data-i]");
       if (!b) return;
@@ -550,7 +553,8 @@ const EtaCalc = (() => {
   function clampLeft() { setLf(st.lfH); }   // смена экипаж / соло — остаток в новый предел
   function restUI() {
     const box = $(".ec-rest");
-    if (st.team) { box.innerHTML = '<span class="ec-mut2">всегда 9 ч</span>'; return; }
+    box.closest(".ec-g2").classList.toggle("team", !!st.team);   // v3.486: у экипажа «отдых всегда 9 ч» — в строке «Состав»
+    if (st.team) { box.innerHTML = ""; return; }
     box.innerHTML = '<div class="ec-rl"><span class="ec-seg ec-sm ec-r911">' +
       [9, 11].map((v) => `<button type="button" data-v="${v}" class="${st.rest === v ? "on" : ""}">${v} ч</button>`).join("") + "</span>" +
       (st.rest === 9 ? '<span class="ec-mut2">9-к осталось</span><span class="ec-seg ec-sm ec-sh">' +

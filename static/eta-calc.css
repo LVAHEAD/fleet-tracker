@@ -96,7 +96,9 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 /* шкала рейса */
 .ec-h { font-size: 10.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
 .ec-h a { font-size: 9.5px; font-weight: 400; color: #2f6fd6; text-decoration: none; }
-.ec-note { color: #888; font-size: 9px; margin: 2px 0 5px; }
+.ec-hi { color: #2f6fd6; font-weight: 400; cursor: help; }   /* v3.486: подсказка шкалы — в значке ⓘ */
+.ec-h .ec-lgt { margin-left: 6px; }
+.ec-panel:not(.ec-leg-on) .ec-legend { display: none; }   /* v3.486: легенда свёрнута под «легенда ▸» */
 .ec-strip { position: relative; margin: 0 5px; }
 .ec-above { position: relative; height: 24px; }
 .ec-pin { position: absolute; bottom: 2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
@@ -197,6 +199,11 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 
 /* v3.140: «🌙 Встал на отдых» — Синий Кальк */
 .ec-restnow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ec-restnow:not(:has(.ec-rn-form:not([hidden]))):not(:has(.ec-rn-info:not(:empty))) { display: none; }   /* v3.486: кнопка — в строке «Состав»; секция — только с формой / итогом */
+.ec-g2 .ec-rl:has(.ec-rn-btn) { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ec-g2 .ec-rn-btn { margin-left: auto; }
+.ec-t9, .ec-g2.team > .ec-rest-lb, .ec-g2.team > .ec-rest { display: none; }
+.ec-g2.team .ec-t9 { display: inline; }
 .ec-rn-form { flex: 1 1 auto; display: inline-flex; flex-wrap: nowrap; white-space: nowrap; align-items: center; gap: 3px; font-size: 9.5px; }
 .ec-rn-form[hidden] { display: none; }
 .ec-rn-form input.ec-rn-t { width: 52px; text-align: center; }
