@@ -107,12 +107,14 @@ const EtaCalc = (() => {
           <div class="ec-ftg"><span class="ec-ftk">From</span><input type="text" id="ec-from" list="points-list" autocomplete="off" placeholder="машина, ГПС, город или код">
             <span class="ec-ftk">To</span><input type="text" id="ec-to" list="points-list" autocomplete="off" placeholder="ГПС, город или код"></div></div>
         <div class="ec-sec ec-three">
-          <div><div class="ec-lb"><span>Расстояние, км</span></div>
+          <div><div class="ec-lb"><span title="Расстояние, км">Км</span></div>
             <div class="ec-ln"><input type="number" id="ec-km-n" min="70" step="10" value="1500"></div></div>
-          <div><div class="ec-lb"><span title="Через сколько часов выезд. Если машина уже стоит на отдыхе — сколько ей осталось отдыхать: остаток вождения и смена начнутся заново">Сдвиг выезда / отдых, ч</span><span class="ec-now"></span></div>
+          <div><div class="ec-lb"><span title="Сдвиг выезда / отдых, ч. Через сколько часов выезд. Если машина уже стоит на отдыхе — сколько ей осталось отдыхать: остаток вождения и смена начнутся заново">Сдвиг, ч</span><span class="ec-now"></span></div>
             <div class="ec-ln"><span class="ec-hmw"><input type="text" id="ec-sh-n" class="ec-hm" inputmode="numeric" value="00:00" title="ЧЧ:ММ · ↑ ↓ — шаг 30 мин"><span class="ec-spin"><button type="button" data-d="1" tabindex="-1" title="+30 мин">▴</button><button type="button" data-d="-1" tabindex="-1" title="−30 мин">▾</button></span></span></div></div>
-          <div><div class="ec-lb"><span id="ec-lf-lb">Остаток вождения, ч</span><span class="ec-now" id="ec-lf-win"></span></div>
+          <div><div class="ec-lb"><span id="ec-lf-lb">Вождение, ч</span></div>
             <div class="ec-ln"><span class="ec-hmw"><input type="text" id="ec-lf-n" class="ec-hm" inputmode="numeric" value="18:00" title="ЧЧ:ММ · ↑ ↓ — шаг 15 мин"><span class="ec-spin"><button type="button" data-d="1" tabindex="-1" title="+15 мин">▴</button><button type="button" data-d="-1" tabindex="-1" title="−15 мин">▾</button></span></span></div></div>
+          <div><div class="ec-lb"><span title="Конец окна смены — начало суточного отдыха">Окно до</span></div>
+            <div class="ec-ln ec-win" id="ec-lf-win">—</div></div>
         </div>
         <div class="ec-sec ec-restnow">
           <button type="button" class="ec-rn-btn" title="Машина уже стоит на отдыхе: сколько стоит (тахо / GPS, можно поправить) и 9 или 11 ч — выезд посчитается после отдыха, день свежий">🌙 отдых</button>
@@ -582,14 +584,15 @@ const EtaCalc = (() => {
     if (auto) { if (document.activeElement !== lf) lf.value = fmtHM(st.team ? 18 : 9 + (st.ext.has(0) ? 1 : 0)); }
     else if (st.lfAutoShown) lf.value = fmtHM(st.lfH);
     st.lfAutoShown = auto;
-    $("#ec-lf-lb").textContent = auto ? "Остаток — свежий день" : "Остаток вождения, ч";
+    $("#ec-lf-lb").textContent = "Вождение, ч";   // v3.486: короткие подписи — четыре колонки в одну строку
+    $("#ec-lf-lb").title = auto ? "Остаток вождения — свежий день" : "Остаток вождения, ч";
     // v3.291: у реальной машины остаток вождения может быть больше, чем осталось до начала суточного отдыха (конец окна смены) —
-    // показываем, что на деле ограничивает (значение поля и расчёт не меняем: окно в расчёте уже учтено)
+    // показываем конец окна в 4-й колонке «Окно до» (значение поля и расчёт не меняем: окно в расчёте уже учтено)
     const wl = $("#ec-lf-win");
     const untilH = !auto && st.winEndMs && st.shH === 0 ? (st.winEndMs - Date.now()) / 3600000 : null;
-    wl.textContent = untilH != null && untilH > 0 ? "до отдыха " + fmtHM(untilH) : "";   // окно смены — в подсказке: подпись в одну строку, ряд полей ниже
-    wl.title = untilH != null && untilH > 0 ? "Окно смены до " + new Date(st.winEndMs).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
-    $(".ec-three").classList.toggle("ec-sub", !!wl.textContent);   // вторая строка подписи («до отдыха …») — только когда есть
+    const wEnd = untilH != null && untilH > 0 ? new Date(st.winEndMs) : null;   // v3.486: колонка «Окно до» — время на часах (+ день недели, если не сегодня)
+    wl.textContent = wEnd ? wEnd.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + (wEnd.toDateString() !== new Date().toDateString() ? " " + WD[wEnd.getDay()] : "") : "—";
+    wl.title = wEnd ? "Окно смены до " + fdt(wEnd) + " — ещё " + fmtHM(untilH) + " до начала суточного отдыха" : "Окна смены нет: свежий день, отдых или сдвиг выезда";
     lf.title = auto ? `Сдвиг выезда ≥ отдыха (${st.rest || 9} ч): день свежий. Впиши свой остаток, если смену нужно уменьшить` : "ЧЧ:ММ · ↑ ↓ — шаг 15 мин";
     $(".ec-wk").hidden = st.team;
     request();

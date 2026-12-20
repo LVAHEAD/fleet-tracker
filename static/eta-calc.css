@@ -46,11 +46,11 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-spin button + button { border-top: 1px solid #e0e0e0; }
 .ec-spin button:hover { background: #2f6fd6; color: #fff; }   /* v3.147: наведение — синий фон, белый текст */
 .ec-panel input[type="number"]:focus, .ec-panel input.ec-hm:focus { border-color: #888; }
-.ec-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }   /* v3.149: три поля в одну строку, ползунков нет */
+.ec-three { display: grid; grid-template-columns: 1fr 1fr 1fr .8fr; gap: 8px; }   /* v3.149: поля в одну строку, ползунков нет; v3.486: 4-я колонка «Окно до» */
 /* v3.150: три колонки — одинаковая высота подписи, поля на одной линии */
 .ec-three > div { min-width: 0; }
-.ec-three .ec-lb { display: block; height: 13px; line-height: 12px; }   /* одна строка подписи; две — только когда есть «до отдыха …» (было 37 px — три) */
-.ec-three.ec-sub .ec-lb { height: 25px; }
+.ec-three .ec-lb { display: block; height: 13px; line-height: 12px; }   /* одна строка подписи (v3.486: «до отдыха …» — колонка «Окно до») */
+.ec-three .ec-win { height: 24px; line-height: 24px; white-space: nowrap; cursor: help; }
 .ec-three .ec-lb > span { display: block; }
 .ec-three .ec-ln { margin-top: 2px; }
 .ec-three .ec-ln input[type="number"], .ec-three .ec-hmw, .ec-three .ec-hmw input.ec-hm { width: 100%; box-sizing: border-box; }
