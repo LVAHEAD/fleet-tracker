@@ -237,6 +237,51 @@ def api_unit_track():
                     "from": _utc_iso(frm), "till": _utc_iso(till), "segments": segs})
 
 
+_TRIP_HIST = {}   # (unit_id, начало) → (когда взяли, отрезки route/list); v3.486
+
+
+@bp.route("/api/trip-history", methods=["POST"])
+def api_trip_history():
+    """v3.486: ⏱ «История трипа» — факт по дням с начала трипа. Тело: {unit, marks: [{n, at: «дд/мм ЧЧ:ММ»}]} (время ✓ по Риге).
+    Отрезки Mapon route/list (до 31 суток, кусками по 7) — кеш 10 мин на машину и начало трипа."""
+    from fetat.domain.trip_history import build
+    if not MAPON_API_KEY:
+        return jsonify({"error": "MAPON_API_KEY не настроен"}), 500
+    from fetat.domain.trip_history import parse_marks
+    b = request.get_json(silent=True) or {}
+    now = _time.time()
+    marks = parse_marks(b.get("marks"), now)   # [{n, at: «дд/мм ЧЧ:ММ» по Риге}] → [{n, ts}]
+    start = min((m["ts"] for m in marks), default=0)   # начало трипа — первая пройденная точка
+    if not start or start >= now:
+        return jsonify({"error": "точек ещё не пройдено"}), 400
+    start = max(start, now - 31 * 86400 + 600)
+    try:
+        unit = _find_unit(b.get("unit"))
+    except Exception as e:
+        return jsonify({"error": f"Mapon: {e}"}), 502
+    if not unit:
+        return jsonify({"error": "трак не найден"}), 404
+    key = (unit["unit_id"], int(start // 600))
+    hit = _TRIP_HIST.get(key)
+    if hit and now - hit[0] < 600:
+        raw = hit[1]
+    else:
+        raw, a = [], start - 3600
+        try:
+            while a < now:
+                c = min(now, a + 7 * 86400)
+                raw += _route_list(unit["unit_id"], a, c, polyline=False)
+                a = c
+        except Exception as e:
+            return jsonify({"error": f"Mapon route/list: {e}"}), 502
+        if len(_TRIP_HIST) > 200:
+            _TRIP_HIST.clear()
+        _TRIP_HIST[key] = (now, raw)
+    out = build(raw, start, now, marks)
+    out["unit"] = unit.get("number") or unit.get("label")
+    return jsonify(out)
+
+
 @bp.route("/api/truck-rest-stop")
 def api_truck_rest_stop():
     """v3.360: где трак стоял во время отдыха водителя (Truck Info, клик по строке отдыха): ?unit=номер&from=ts&to=ts."""

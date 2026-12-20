@@ -26,6 +26,7 @@ open(D + "/index.html", "w", encoding="utf-8").write(html)
 if os.environ.get("SKIP_DATA"):   # v3.409: snap.json / fleet.json / ferries / postcode-maps копируются между артефактами на сервере (copy_file), changelog.json — свежий
     shutil.copy(W + "/changelog.json", D + "/changelog.json")
     if os.path.exists(W + "/eta-plan.json"): shutil.copy(W + "/eta-plan.json", D + "/eta-plan.json")   # 20.12: ⏱ примеры (eta_plan_snap.py)
+    if os.path.exists(W + "/trip-history.json"): shutil.copy(W + "/trip-history.json", D + "/trip-history.json")   # 20.12: ⏱ «История трипа» (trip_history_snap.py)
     print("files", sum(len(fs) for _, _, fs in os.walk(D)), "SKIP_DATA"); sys.exit(0)
 snap = json.load(open(W + "/snap.json", encoding="utf-8"))
 # диспетчеры — обезличить
@@ -58,6 +59,7 @@ json.dump(snap, open(D + "/snap.json", "w", encoding="utf-8"), ensure_ascii=Fals
 shutil.copy(W + "/fleet_anon.json", D + "/fleet.json")
 shutil.copy(W + "/changelog.json", D + "/changelog.json")
 if os.path.exists(W + "/eta-plan.json"): shutil.copy(W + "/eta-plan.json", D + "/eta-plan.json")
+if os.path.exists(W + "/trip-history.json"): shutil.copy(W + "/trip-history.json", D + "/trip-history.json")   # 20.12: ⏱ «История трипа» (trip_history_snap.py)
 for dd in ("ferries", "postcode-maps"):
     if os.path.isdir(ST + "/" + dd): shutil.copytree(ST + "/" + dd, D + "/" + dd)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(D) for f in fs)

@@ -224,3 +224,17 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-pt.done { background: #fff; color: #666; border: 1px solid #999; line-height: 11px; cursor: help; }
 .ec-passed { color: #666; font-size: 10px; margin: 0 0 2px; }
 .ec-passed span { cursor: help; }
+
+/* v3.486: «История трипа» — факт по дням (h-цвета как в легенде шкалы) */
+.ec-htg { font-size: 10.5px; font-weight: 600; color: #1a1a1a !important; }
+.ec-hsum { font-weight: 400; margin-left: 4px; }
+.ec-hbox { margin-top: 6px; }
+.ec-hrow { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 6px; align-items: center; margin-bottom: 3px; }
+.ec-hday { position: relative; height: 12px; background: #f3f5f8; border-radius: 2px; overflow: visible; }
+.ec-hday .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: #e2e6ec; }
+.ec-hday i { position: absolute; top: 1px; bottom: 1px; min-width: 1px; }
+.ec-hday i.hD { background: #2f9e6f; } .ec-hday i.hB { background: #f0a030; } .ec-hday i.hS { background: #6c9be0; }
+.ec-hday i.hR { background: #b8bec8; } .ec-hday i.hW { background: #8a929e; } .ec-hday i.hP { background: #dde1e7; }
+.ec-hmk { position: absolute; top: -3px; transform: translateX(-50%); font-size: 10px; line-height: 1; color: #2f6fd6; font-weight: 400; background: #fff; border-radius: 50%; }
+.ec-htot { grid-column: 2; font-size: 9px; color: #777; }
+.ec-hsumall { font-size: 9.5px; color: #444; margin-top: 4px; }

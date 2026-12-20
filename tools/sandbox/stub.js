@@ -7,6 +7,7 @@
   var snapP = origFetch("snap.json").then(function (r) { return r.json(); });
   var fleetP = origFetch("fleet.json").then(function (r) { return r.json(); });
   var USER = "dispatcher1@example.com";
+  var histP = origFetch("trip-history.json").then(function (r) { return r.json(); }).catch(function () { return {}; });
   var etaPlanP = origFetch("eta-plan.json").then(function (r) { return r.json(); }).catch(function () { return { items: [] }; });
   function epKey(b) {   // ключ параметров ⏱ без «сейчас»: начало смены / конец отдыха — в минутах от «сейчас»
     var k = Object.assign({}, b), n = b.nowMs || 0;
@@ -98,6 +99,8 @@
       if (p === "/api/changelog" && method === "GET") return origFetch("changelog.json");   // свежий журнал изменений (из кода аппы)
       // 20.12 (v3.485): ⏱ расклад — ответы настоящего движка (calc_plan) для строк Флота и примеров «экипаж / соло» из eta-plan.json,
       // время сдвинуто на «сейчас»; правка полей — ближайший ответ того же примера (числа на шкале — от исходных значений)
+      // 20.12 (v3.486): ⏱ «История трипа» — ответы настоящего движка (trip_history.build) по отрезкам Mapon, снятым со страницы аппы
+      if (p === "/api/trip-history") return histP.then(function (h) { var k = (opts && opts.body) || ""; return J(h[k] || { error: "в песочнице истории для этой строки нет" }); });
       if (p === "/api/eta-plan") return etaPlanP.then(function (ep) { return J(etaPlan(ep, bodyOf(opts))); });
       var g = snap.gets[p];
       if (g && method === "GET") return J(g.json || {}, g.status === 200 ? 200 : 200);

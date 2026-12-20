@@ -139,6 +139,10 @@ const EtaCalc = (() => {
             <div><span class="ec-k">ETA</span><b class="ec-eta"></b></div>
           </div>
         </div>
+        <div class="ec-sec ec-hist" hidden>   <!-- v3.486: «История трипа» — факт по дням с начала трипа, свёрнута -->
+          <div class="ec-h"><span><a href="#" class="ec-htg" title="Что машина делала с начала трипа: езда, перерывы, стоянки на точках, отдых — по Mapon">История трипа ▸</a> <span class="ec-mut ec-hsum"></span></span></div>
+          <div class="ec-hbox" hidden></div>
+        </div>
         <div class="ec-sec">
           <div class="ec-h"><span>Шкала <span class="ec-hi" tabindex="0" title="Правый край отдыха — длиннее (шаг 15 мин), левый — весь отдых раньше. Двойной клик по ручке — вернуть. Те же ручки есть в таблице по дням.">ⓘ</span> <a href="#" class="ec-lgt" title="Показать / скрыть легенду цветов">легенда ▸</a></span><a href="#" class="ec-rst">сбросить отдыхи</a></div>
           <div class="ec-ext ec-rl"></div>
@@ -167,6 +171,7 @@ const EtaCalc = (() => {
     }, true);
     $(".ec-body").addEventListener("click", (e) => { if (e.target.closest(".ec-team button, .ec-rest button")) manual(false); }, true);
     $(".ec-mtg").addEventListener("click", (e) => { e.preventDefault(); mapFold(!st.mapFolded); });
+    $(".ec-htg").addEventListener("click", (e) => { e.preventDefault(); histOpen(!hist.open); });
     $(".ec-lgt").addEventListener("click", (e) => {   // v3.486: легенда шкалы свёрнута, по ссылке — показать
       e.preventDefault();
       const on = panel.classList.toggle("ec-leg-on");
@@ -204,8 +209,61 @@ const EtaCalc = (() => {
     window.workSrc = u ? "calc" : (window.workRowId != null ? "row" : "map");   // v3.149: последнее действие — ⏱ (или строка / карта, если ⏱ закрыт)
     if (typeof markSelectedRow === "function") markSelectedRow();
   }
+  // v3.486: «История трипа» — /api/trip-history (Mapon route/list с первой пройденной точки), грузим при раскрытии
+  const hist = { trip: null, key: "", data: null, open: false, busy: false };
+  const HK = { D: "езда", P: "короткая стоянка", B: "перерыв", S: "на точке", R: "суточный отдых", W: "недельный отдых" };
+  function histSet(trip) {
+    const key = trip && trip.marks.length ? trip.unit + "|" + trip.marks.map((m) => m.n + "@" + m.at).join(",") : "";
+    hist.trip = key ? trip : null;
+    if (key !== hist.key) { hist.key = key; hist.data = null; }
+    histUI();
+    if (hist.open && !hist.data) histLoad();
+  }
+  function histOpen(on) {
+    hist.open = on;
+    histUI();
+    if (on && !hist.data) histLoad();
+  }
+  async function histLoad() {
+    if (!hist.trip || hist.busy) return;
+    const key = hist.key;
+    hist.busy = true; histUI();
+    let j;
+    try { j = await fetch("/api/trip-history", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(hist.trip) }).then((r) => r.json()); }
+    catch (e) { j = { error: "нет связи" }; }
+    hist.busy = false;
+    if (key !== hist.key) return;
+    hist.data = j;
+    histUI();
+  }
+  function histUI() {
+    const sec = $(".ec-hist");
+    if (!sec) return;
+    sec.hidden = !hist.trip;
+    if (!hist.trip) return;
+    const d = hist.data, t = d && !d.error ? d.tot : null;
+    $(".ec-htg").textContent = "История трипа " + (hist.open ? "▾" : "▸");
+    $(".ec-hsum").textContent = hist.busy ? "загружаю…" : t ? "езда " + fmtHM(t.D / 3600) + " · отдых " + fmtHM(t.R / 3600) + " · " + t.km + " км"
+      : d && d.error ? d.error : "с " + hist.trip.marks[0].at.split(" ")[0];
+    const box = $(".ec-hbox");
+    box.hidden = !hist.open || !t;
+    if (box.hidden) return;
+    const mk = (ms) => d.marks.filter((m) => m.ts >= ms[0] && m.ts < ms[1]);
+    box.innerHTML = d.days.map((day) => {
+      const len = day.t1 - day.t0, pc = (v) => ((v - day.t0) / len * 100).toFixed(2) + "%";
+      const segs = day.segs.map(([a, b, k]) => `<i class="h${k}" style="left:${pc(a)};width:${((b - a) / len * 100).toFixed(2)}%" title="${HK[k]} ${hmw(a)}–${hmw(b)} (${fmtHM((b - a) / 3600000)})"></i>`).join("");
+      const ms = mk([day.t0, day.t1]).map((m) => `<b class="ec-hmk" style="left:${pc(m.ts)}" title="точка ${m.n} пройдена ${hmw(m.ts)}">${STOPN[m.n] || m.n}</b>`).join("");
+      const tt = day.tot;
+      return `<div class="ec-hrow"><span class="ec-dl">${WD[day.w]} ${day.d.slice(8, 10)}/${day.d.slice(5, 7)}</span><div class="ec-hday">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${segs}${ms}</div>` +
+        `<span class="ec-htot">езда ${fmtHM(tt.D / 3600)} · отдых ${fmtHM(tt.R / 3600)}${tt.S ? " · на точках " + fmtHM(tt.S / 3600) : ""} · ${tt.km} км</span></div>`;
+    }).join("") + `<div class="ec-hsumall">За трип: езда ${fmtHM(t.D / 3600)} · перерывы ${fmtHM(t.B / 3600)} · на точках ${fmtHM(t.S / 3600)} · отдых ${fmtHM(t.R / 3600)} · ${t.km} км</div>`;
+  }
+  const hmw = (ms) => new Date(ms).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  const STOPN = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+
   function fromRow(r, fromFT) {
     if (!panel) return;
+    histSet(r.unit && r.pts ? { unit: r.unit, marks: r.pts.filter((p) => p.done && p.at).map((p) => ({ n: p.n, at: p.at })) } : null);
     setCalcUnit(r.unit || "");
     st.tz = r.tz || null;
     // v3.333: срок начала недельного отдыха (как в метке «⚠ 45ка» у ETA): Mapon, иначе ddd
