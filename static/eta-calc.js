@@ -737,7 +737,7 @@ const EtaCalc = (() => {
   // ---------- остаток после выгрузки: от прибытия штриховка «вождения ещё» (зелёная) и «окно смены ещё» (серая) ----------
   // Данные — dayLeft / winLeft из /api/eta-plan (тот же движок). Рисуем только в строке дня прибытия, до полуночи.
   function remInfo() {
-    if (S.dayLeft == null || S.winLeft == null || !(S.eta > S.etd)) return null;
+    if (S.dayLeft == null || S.winLeft == null) return null;   // и при 0 км (машина уже на последней точке): остаток от текущего момента
     const drive = Math.max(0, Math.min(S.dayLeft, S.winLeft)), win = Math.max(0, S.winLeft);
     return { drive, win, tail: Math.max(0, win - drive), winEnd: S.eta + win * 3600e3 };
   }
