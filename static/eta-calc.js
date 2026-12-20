@@ -735,7 +735,7 @@ const EtaCalc = (() => {
   }
 
   // ---------- остаток после выгрузки: от прибытия штриховка «вождения ещё» (зелёная) и «окно смены ещё» (серая) ----------
-  // Данные — dayLeft / winLeft из /api/eta-plan (тот же движок). Рисуем только в строке дня прибытия, до полуночи.
+  // Данные — dayLeft / winLeft из /api/eta-plan (тот же движок). Рисуем от прибытия; если окно смены идёт за полночь — строкой следующего дня.
   function remInfo() {
     if (S.dayLeft == null || S.winLeft == null) return null;   // и при 0 км (машина уже на последней точке): остаток от текущего момента
     const drive = Math.max(0, Math.min(S.dayLeft, S.winLeft)), win = Math.max(0, S.winLeft);
@@ -743,8 +743,9 @@ const EtaCalc = (() => {
   }
   function remHatch(d0, d1, len) {
     const r = remInfo();
-    if (!r || S.eta < d0 || S.eta > d1) return "";
-    const x0 = S.eta, xd = Math.min(d1, x0 + r.drive * 3600e3), xw = Math.min(d1, x0 + r.win * 3600e3);
+    if (!r || S.eta >= d1 || r.winEnd <= d0) return "";
+    const cl = (x) => Math.min(d1, Math.max(d0, x));
+    const x0 = cl(S.eta), xd = cl(S.eta + r.drive * 3600e3), xw = cl(r.winEnd);
     const one = (a, b, cls, t) => b > a ? `<i class="${cls}" title="${t}" style="left:${((a - d0) / len * 100).toFixed(3)}%;width:${((b - a) / len * 100).toFixed(3)}%"></i>` : "";
     return one(x0, xd, "rd", "Вождения ещё " + hmm(r.drive) + " после прибытия") +
            one(xd, xw, "rw", "Окно смены ещё " + hmm(r.tail) + " сверх вождения, до " + ft(new Date(r.winEnd)));
@@ -759,11 +760,13 @@ const EtaCalc = (() => {
   function drawDays() {
     // v3.226: блок дней начинается с сегодняшнего дня, даже если выезд сдвинут на завтра: дни до выезда — «стоим»-строки
     const nowMs = Date.now(), waiting = S.etd - nowMs > 15 * 60e3;
-    const rows = [], days = euDays(waiting ? nowMs : S.etd, S.eta + 1);
+    const ri = remInfo(), endMs = ri ? Math.max(S.eta, ri.winEnd) : S.eta;   // день после прибытия — если там ещё окно смены
+    const rows = [], days = euDays(waiting ? nowMs : S.etd, endMs + 1);
     let cum = 0;
     for (let di = 0; di < days.length; di++) {
       const day = days[di], d0 = day.ms, d1 = di + 1 < days.length ? days[di + 1].ms : fromWall(day.w.getTime() + 86400e3), len = d1 - d0;
-      if (d0 >= S.eta) break;
+      if (d0 >= endMs) break;
+      const tail = d0 >= S.eta;   // строка после дня прибытия: только остаток смены
       let drv = 0, kmd = 0;
       const segs = S.ev.map((e) => {
         const a = S.at(e.t0), b = S.at(e.t1), s = Math.max(a, d0), f = Math.min(b, d1);
@@ -786,7 +789,8 @@ const EtaCalc = (() => {
       }).join("");
       cum += kmd;
       rows.push(`<span class="ec-dl">${WD[day.w.getUTCDay()]} ${fd(d0)}</span><div class="ec-day" data-len="${len}">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${wt}${segs}${rem}${wk}${wr}${hd}${ptsDayHtml(day)}</div>` +
-        `<span class="ec-dv">${hmm(drv)} <span>(${km(kmd)})</span></span><span class="ec-dr">${S.eta <= d1 ? "🏁 " + ft(new Date(S.eta)) : km(Math.max(0, S.dist - cum))}</span>`);
+        (tail ? `<span class="ec-dv"></span><span class="ec-dr"></span>` :
+        `<span class="ec-dv">${hmm(drv)} <span>(${km(kmd)})</span></span><span class="ec-dr">${S.eta <= d1 ? "🏁 " + ft(new Date(S.eta)) : km(Math.max(0, S.dist - cum))}</span>`));
     }
     const axis = Array.from({ length: 13 }, (_, k) => `<span style="left:${k * 2 / 24 * 100}%">${k * 2}</span>`).join("") +
                  Array.from({ length: 25 }, (_, h) => `<i class="${h % 2 ? "" : "e"}" style="left:${h / 24 * 100}%"></i>`).join("");
