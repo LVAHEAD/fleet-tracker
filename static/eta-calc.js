@@ -595,7 +595,7 @@ const EtaCalc = (() => {
     const wl = $("#ec-lf-win");
     const untilH = !auto && st.winEndMs && st.shH === 0 ? (st.winEndMs - Date.now()) / 3600000 : null;
     const wEnd = untilH != null && untilH > 0 ? new Date(st.winEndMs) : null;   // v3.486: колонка «Окно до» — время на часах (+ день недели, если не сегодня)
-    wl.textContent = wEnd ? wEnd.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + (wEnd.toDateString() !== new Date().toDateString() ? " " + WD[wEnd.getDay()] : "") : "—";
+    wl.textContent = wEnd ? ft(wEnd) + (euDay(+wEnd) !== euDay(Date.now()) ? " " + WD[wall(+wEnd).getUTCDay()] : "") : "—";   // v3.487: EU time, как весь ⏱ (было — пояс компьютера)
     wl.title = wEnd ? "Окно смены до " + fdt(wEnd) + " — ещё " + fmtHM(untilH) + " до начала суточного отдыха" : "Окна смены нет: свежий день, отдых или сдвиг выезда";
     lf.title = auto ? `Сдвиг выезда ≥ отдыха (${st.rest || 9} ч): день свежий. Впиши свой остаток, если смену нужно уменьшить` : "ЧЧ:ММ · ↑ ↓ — шаг 15 мин";
     $(".ec-wk").hidden = st.team;
