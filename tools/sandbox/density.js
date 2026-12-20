@@ -14,7 +14,7 @@
 
 /* Только песочница: собираем нижние панельки в одну ленту #sbx-bars (они создаются разными скриптами и не должны перекрываться) */
 (function () {
-  const IDS = ["dn-bar", "tkv-bar", "etv-bar", "sbx-bar", "sbx-bar2", "tip-bar"];
+  const IDS = ["dn-bar", "tkv-bar", "etv-bar", "cmp-bar", "sbx-bar", "sbx-bar2", "tip-bar"];
   let box = null;
   function gather() {
     IDS.forEach((id) => {
