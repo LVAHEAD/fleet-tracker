@@ -101,7 +101,7 @@ class SidePanelWidthTest(unittest.TestCase):
         self.assertIn(".nb-resize", read("static/notebook.css"))
 
     def test_table_reserve_unchanged(self):
-        self.assertIn("--side-res: var(--sidew)", read("static/style.css"))
+        self.assertIn("--side-res: max(var(--sidew), var(--sidepw, 0px))", read("static/style.css"))
 
 
 if __name__ == "__main__":
