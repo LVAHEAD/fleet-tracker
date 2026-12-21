@@ -9,10 +9,10 @@
   transition: right .25s ease, opacity .15s;
 }
 .nb-tab:hover { opacity: 1; background: #f0f0f0; }
-.nb-tab.open { right: var(--sidepw, var(--sidew, 405px)); opacity: 1; }   /* v3.26: по ширине панели; v3.31: общая ширина 500 */
+.nb-tab.open { right: var(--sidepw, var(--sidew, 500px)); opacity: 1; }   /* v3.26: по ширине панели; v3.31: общая ширина 500 */
 
 .nb-panel {
-  position: fixed; top: 0; right: calc(-1 * var(--sidepw, var(--sidew, 405px)) - 19px); width: var(--sidepw, var(--sidew, 405px));   /* v3.15: шесть тегов категорий в одну строку; v3.31: 500 */ height: 100vh; z-index: 1500;
+  position: fixed; top: 0; right: calc(-1 * var(--sidepw, var(--sidew, 500px)) - 19px); width: var(--sidepw, var(--sidew, 500px));   /* v3.15: шесть тегов категорий в одну строку; v3.31: 500 */ height: 100vh; z-index: 1500;
   display: flex; flex-direction: column;
   background: #fafafa; border-left: 1px solid #d0d0d0; box-shadow: -3px 0 13px rgba(0,0,0,.10);
   transition: right .25s ease; font-size: 10.5px; color: #1a1a1a;
