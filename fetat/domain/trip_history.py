@@ -110,8 +110,11 @@ def build(raw_segments, start_ts, now_ts, marks=None, tz_name=WEST_TZ_NAME):
     start_ts — начало трипа (первая пройденная точка или дата ①), секунды; marks — [{"n": номер точки, "ts": время ✓}]."""
     tz = ZoneInfo(tz_name)
     marks = [m for m in (marks or []) if m.get("ts")]
+    norm = norm_segments(raw_segments)
+    if norm and norm[-1][2] < now_ts - 600:   # v3.489: идущая стоянка (Mapon отдаёт отрезок только когда он кончился) — до «сейчас»
+        norm.append(("stop", norm[-1][2], now_ts, 0.0))
     segs = [(k, max(a, start_ts), min(b, now_ts), km * (min(b, now_ts) - max(a, start_ts)) / (b - a) if b > a else 0)
-            for k, a, b, km in classify(norm_segments(raw_segments), marks) if b > start_ts and a < now_ts]
+            for k, a, b, km in classify(norm, marks) if b > start_ts and a < now_ts]
     day0 = datetime.fromtimestamp(start_ts, tz).replace(hour=0, minute=0, second=0, microsecond=0)
     days, tot, d = [], _tot(), day0
     while d.timestamp() < now_ts:

@@ -33,6 +33,12 @@ class TripHistoryTest(unittest.TestCase):
         self.assertEqual(r["tot"]["km"], 740)
         self.assertEqual(r["days"][1]["tot"]["R"], 5 * 3600)
 
+    def test_open_stop_till_now(self):
+        """v3.489: машина стоит сейчас — Mapon ещё не отдал этот отрезок; стоянка тянется до «сейчас»."""
+        r = build([seg("route", "2026-12-20 12:00", "2026-12-20 22:00", 800)], t("2026-12-20 12:00"), t("2026-12-21 07:00"))
+        self.assertEqual(r["days"][1]["segs"][-1][2], "R")
+        self.assertEqual(r["tot"]["R"], 9 * 3600)
+
     def test_weekly_and_parse(self):
         r = build([seg("stop", "2026-12-16 00:00", "2026-12-17 06:00")], t("2026-12-16 00:00"), t("2026-12-17 06:00"))
         self.assertEqual({s[2] for d in r["days"] for s in d["segs"]}, {"W"})
