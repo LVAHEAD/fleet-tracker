@@ -119,7 +119,7 @@ const EtaCalc = (() => {
         <div class="ec-sec ec-g2">
           <span class="ec-lb">Состав</span>
           <div class="ec-rl"><span class="ec-seg ec-team"><button type="button" data-v="1" class="on">Экипаж</button><button type="button" data-v="0">Соло</button></span>
-            <span class="ec-mut2 ec-t9">· отдых всегда 9 ч</span><span class="ec-wk" hidden>неделя осталось, ч <input type="number" id="ec-wk-n" min="0" max="56" step="0.5" value="56"> <span class="ec-mut">из 56</span></span><button type="button" class="ec-rn-btn" title="Машина уже стоит на отдыхе: сколько стоит (тахо / GPS, можно поправить) и 9 или 11 ч — выезд посчитается после отдыха, день свежий">🌙 отдых</button></div>
+            <span class="ec-mut2 ec-t9">· отдых всегда 9 ч</span><span class="ec-wk" hidden>неделя осталось, ч <input type="number" id="ec-wk-n" min="0" max="56" step="any" value="56"> <span class="ec-mut">из 56</span></span><button type="button" class="ec-rn-btn" title="Машина уже стоит на отдыхе: сколько стоит (тахо / GPS, можно поправить) и 9 или 11 ч — выезд посчитается после отдыха, день свежий">🌙 отдых</button></div>
           <span class="ec-lb ec-rest-lb">Отдых</span><div class="ec-rest"></div>
         </div>
         <div class="ec-sec ec-restnow">   <!-- v3.486: кнопка «🌙 отдых» — в строке «Состав»; секция видна только с формой / итогом; v3.487: под «Состав» — кнопка не прыгает -->

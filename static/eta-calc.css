@@ -70,7 +70,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-rl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ec-wk { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; color: #666; }
 .ec-wk[hidden] { display: none; }
-.ec-panel .ec-wk input[type="number"] { width: 47px; height: 19px; font-size: 9.5px; }
+.ec-panel .ec-wk input[type="number"] { width: 56px; height: 19px; font-size: 9.5px; }
 .ec-mut { color: #767676; font-size: 9px; }
 .ec-mut2 { color: #666; font-size: 9.5px; }
 
