@@ -7,6 +7,7 @@
 Итоги: езда, отдых (R + W), на точках (S), перерывы (B), км.
 Перецепы (v3.492): история идёт за грузом — участки по тягачам (swap_moments → split_legs → build(legs=…)):
 старый тягач до перецепа, новый после; езда соседних участков — разных водителей, поэтому итоги есть и по тягачам."""
+import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -202,3 +203,90 @@ def build(raw_segments, start_ts, now_ts, marks=None, tz_name=WEST_TZ_NAME, legs
         out["legs"] = [{"unit": g["unit"], "from": int(g["from"] * 1000), "to": int(g["to"] * 1000), "tot": x, "empty": not g["raw"]}
                        for g, x in zip(legs, ltot)]
     return out
+
+
+# ---------- v3.493: хронология завершённого трипа (архив) — всё берём из сохранённой строки ----------
+KEEP_SEC = 31 * 86400 - 600        # столько Mapon отдаёт route/list
+_AT_RE = re.compile(r"\d{2}/\d{2} \d{2}:\d{2}")
+
+
+def clean_marks(v):
+    """Отметки ✓ из браузера при «✓ Завершён»: [{i, at, msrc, auto}] — только верный формат."""
+    out = []
+    for m in (v if isinstance(v, list) else [])[:40]:
+        if isinstance(m, dict) and isinstance(m.get("i"), int) and _AT_RE.fullmatch(str(m.get("at") or "")):
+            out.append({"i": m["i"], "at": m["at"], "auto": bool(m.get("auto")),
+                        "msrc": m["msrc"] if m.get("msrc") in ("mapon", "click") else None})
+    return out
+
+
+def row_marks(row, given=None):
+    """Строка трипа → (метки [{n, at}], перецепы — как у /api/trip-history). given — clean_marks (точнее: ручная ✓ со
+    временем отъезда по Mapon); без них — запомненная авто-✓ (doneSeen), иначе время нажатия (doneBy.eu)."""
+    by_i = {m["i"]: m for m in given or []}
+    done, by, seen = row.get("done") or {}, row.get("doneBy") or {}, row.get("doneSeen") or {}
+    marks, swaps = [], []
+    for i, p in enumerate([row] + [x for x in row.get("extra") or [] if isinstance(x, dict)]):
+        tgt = p.get("target")
+        man = done.get(str(i), done.get(i))
+        if not tgt or man is False:
+            continue
+        m = by_i.get(i)
+        if not m and seen.get(tgt):
+            m = {"at": seen[tgt], "auto": True}
+        if not m and man is True and (by.get(str(i)) or {}).get("eu"):
+            m = {"at": by[str(i)]["eu"], "msrc": "click"}
+        m = m or {}
+        if m.get("at"):
+            marks.append({"n": i + 1, "at": m["at"]})
+        sw = p.get("swap")
+        if isinstance(sw, dict) and sw.get("from") and sw.get("to"):
+            swaps.append({"n": i + 1, "from": sw["from"], "to": sw["to"], "swap_at": sw.get("at"),
+                          "at": m.get("at"), "msrc": m.get("msrc"), "auto": m.get("auto")})
+    return marks, swaps
+
+
+def chain_ok(moments, unit):
+    """Цепочка тягачей без разрывов: каждый следующий перецеп — с того, кто вёз, последний — на машину строки."""
+    norm = lambda x: re.sub(r"[^0-9a-zа-я]", "", str(x or "").lower())
+    nxt = [m["from"] for m in moments[1:]] + [unit]
+    return all(norm(m["to"]) == norm(f) for m, f in zip(moments, nxt))
+
+
+def done_window(row, created, completed, now, given=None):
+    """Завершённый трип → {marks, moments, start, end, flags} или None, если времени нет / старше 31 суток.
+    Начало — первая пройденная точка (она одна — когда завели трип, флаг created); конец — ✓ последней точки, нет её — завершение
+    (дальше машина везёт уже другой груз). Флаги: cut — начало старше 31 суток; chain — цепочка тягачей неполная."""
+    raw, swaps = row_marks(row, given)
+    moments = swap_moments(swaps, completed + 60)
+    marks = leg_marks(parse_marks(raw, completed), moments)
+    if not marks:
+        return None
+    pts = [row] + [x for x in row.get("extra") or [] if isinstance(x, dict)]
+    last = max((i + 1 for i, p in enumerate(pts) if p.get("target")), default=0)
+    end = min([m["ts"] for m in marks if m["n"] == last] + [completed])
+    start, flags = min(m["ts"] for m in marks), []
+    if start >= end - 60:
+        if not created or created >= end - 60:
+            return None
+        start = created
+        flags.append("created")
+    if end <= now - KEEP_SEC:
+        return None
+    if start < now - KEEP_SEC:
+        start = now - KEEP_SEC
+        flags.append("cut")
+    if not chain_ok(moments, row.get("unit")) or len(moments) < len(swaps):
+        flags.append("chain")
+    return {"marks": marks, "moments": [m for m in moments if m["ts"] <= end], "start": start, "end": end, "flags": flags}
+
+
+def compact(raw, a, b):
+    """Отрезки Mapon для хранения: [[0 стоянка / 1 езда, нач, кон, км, lat, lng]] (секунды, место начала) — из них можно пересчитать разметку."""
+    pos = {}
+    for r in raw or []:
+        st = r.get("start")
+        if isinstance(st, dict) and st.get("lat") is not None:
+            pos[_ts(st.get("time"))] = (st["lat"], st.get("lng"))
+    return [[1 if t == "route" else 0, int(s), int(e), round(km, 1), *pos.get(s, (None, None))]
+            for t, s, e, km in norm_segments(raw) if e > a and s < b]

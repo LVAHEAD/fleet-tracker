@@ -5,8 +5,8 @@ import os
 import re
 
 
-from fetat.clients.firestore import (FLEET_META_FIELDS, FS_BASE, _fs_check, _fs_decode, fs_delete, fs_get, fs_query,
-                                    fs_request, fs_set)
+from fetat.clients.firestore import (FLEET_META_FIELDS, FS_BASE, _decode_doc, _fs_check, _fs_decode, fs_delete, fs_get, fs_query,
+                                    fs_request, fs_set, fs_update)
 from fetat.config import FLEET_ADMINS
 from fetat.utils.text import canon_email
 
@@ -218,8 +218,8 @@ def chg_apply(d, user, set_data, unset, now):
 FLEET_DONE_COLL = "fleet_done"
 
 
-def done_record(d, user, now):
-    """Запись архива из документа строки Флота."""
+def done_record(d, user, now, marks=None):
+    """Запись архива из документа строки Флота. marks — времена ✓ из браузера (v3.493, для хронологии)."""
     row = dict(d.get("data") or {})
     pts = [row.get("target")] + [x.get("target") for x in (row.get("extra") or []) if isinstance(x, dict)]
     return {
@@ -233,6 +233,7 @@ def done_record(d, user, now):
         "created_at": int((d.get("meta") or {}).get("created_at") or 0),
         "completed_by": user,
         "completed_at": int(now),
+        "hist_marks": json.dumps(marks or [], ensure_ascii=False),
     }
 
 
@@ -260,6 +261,18 @@ class FleetDoneFS:
     def all(self):
         return fs_query(FLEET_DONE_COLL)
 
+    def recent(self, since):
+        """v3.493: завершённые с since (мс) — только поля очереди хронологии."""
+        q = {"from": [{"collectionId": FLEET_DONE_COLL}],
+             "select": {"fields": [{"fieldPath": f} for f in ("completed_at", "hist_state", "hist_tries")]},
+             "where": {"fieldFilter": {"field": {"fieldPath": "completed_at"}, "op": "GREATER_THAN_OR_EQUAL",
+                                       "value": {"integerValue": str(int(since))}}}}
+        r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=20))
+        return [_decode_doc(x["document"]) for x in r.json() if x.get("document")]
+
+    def update(self, rid, fields):
+        fs_update(FLEET_DONE_COLL, rid, fields)      # документа нет (трип вернули) — ошибка
+
     def remove(self, rid):
         fs_delete(FLEET_DONE_COLL, rid)
 
@@ -278,8 +291,49 @@ class FleetDoneMem:
     def all(self):
         return [dict(d) for d in self.docs.values()]
 
+    def recent(self, since):
+        return [dict(d) for d in self.docs.values() if int(d.get("completed_at") or 0) >= since]
+
+    def update(self, rid, fields):
+        if rid not in self.docs:
+            raise RuntimeError("нет документа")
+        self.docs[rid].update(fields)
+
     def remove(self, rid):
         self.docs.pop(rid, None)
 
 
 FLEET_DONE = FleetDoneMem() if os.environ.get("FLEET_STORE") == "memory" else FleetDoneFS()
+
+
+# ---------- v3.493: хронология завершённого трипа — отдельная коллекция (тяжёлая, список «Завершённые» её не читает) ----------
+# hist — «История трипа» (как /api/trip-history) + flags; raw — отрезки Mapon по тягачам: Mapon хранит их ~31 сутки, мы — всегда.
+FLEET_HIST_COLL = "fleet_hist"
+
+
+class FleetHistFS:
+    def put(self, rid, rec):
+        fs_set(FLEET_HIST_COLL, rid, rec)
+
+    def get(self, rid):
+        return fs_get(FLEET_HIST_COLL, rid)
+
+    def remove(self, rid):
+        fs_delete(FLEET_HIST_COLL, rid)
+
+
+class FleetHistMem(FleetHistFS):
+    def __init__(self):
+        self.docs = {}
+
+    def put(self, rid, rec):
+        self.docs[rid] = dict(rec, id=rid)
+
+    def get(self, rid):
+        return self.docs.get(rid)
+
+    def remove(self, rid):
+        self.docs.pop(rid, None)
+
+
+FLEET_HIST = FleetHistMem() if os.environ.get("FLEET_STORE") == "memory" else FleetHistFS()

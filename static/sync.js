@@ -452,8 +452,12 @@
   };
   window.fleetComplete = async function (id) {
     try {
+      // v3.493: времена ✓ с экрана (у ручной ✓ — отъезд по Mapon, в строке его нет) — для хронологии в архиве
+      const c = typeof lastCalcText !== "undefined" && lastCalcText[id];
+      const marks = ((c && c.doneFlags) || []).map((f, i) => ({ i, at: f.at, msrc: f.msrc || null, auto: !!f.auto, done: f.done }))
+        .filter((m) => m.done && m.at);
       const r = await fetch("/api/fleet/complete", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: String(id) }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: String(id), marks }),
       });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || r.status);

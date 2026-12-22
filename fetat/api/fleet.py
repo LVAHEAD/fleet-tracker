@@ -10,8 +10,9 @@ from fetat.config import FLEET_ADMINS
 from fetat.utils.text import canon_email
 from fetat.domain.dispatchers import _disp_cache, can_assign, get_dispatchers
 from fetat.domain.presence import presence_tags
+from fetat.domain.trip_history import clean_marks
 from fetat.store.fleet_store import (
-    _fleet_can_delete, _fleet_clean, FLEET_DONE, FLEET_FIELD_RE, FLEET_LOCK_MS, _fleet_rid, _fleet_row_out,
+    _fleet_can_delete, _fleet_clean, FLEET_DONE, FLEET_HIST, FLEET_FIELD_RE, FLEET_LOCK_MS, _fleet_rid, _fleet_row_out,
     FLEET_STORE, FLEET_TRASH_MS, chg_apply, done_out, done_record, fleet_owner,
 )
 from fetat.utils.timefmt import _now_ms
@@ -84,7 +85,7 @@ def can_complete(user, d):
 
 @bp.route("/api/fleet/complete", methods=["POST"])
 def api_fleet_complete():
-    """{id} — трип целиком в архив fleet_done (навсегда), во Флоте строка помечается завершённой."""
+    """{id, marks: [{i, at, msrc, auto}] — времена ✓ на экране (v3.493)} — трип целиком в архив fleet_done (навсегда), во Флоте строка помечается завершённой."""
     body = request.get_json(force=True, silent=True) or {}
     user, now = _fleet_user(), _now_ms()
     try:
@@ -94,7 +95,7 @@ def api_fleet_complete():
             return jsonify({"ok": False, "error": "строки уже нет во Флоте"}), 404
         if not can_complete(user, d):
             return jsonify({"ok": False, "error": "завершить трип может его хозяин или назначающий"}), 403
-        FLEET_DONE.put(rid, done_record(d, user, now))
+        FLEET_DONE.put(rid, done_record(d, user, now, clean_marks(body.get("marks"))))
         FLEET_STORE.patch(rid, meta={"completed": True, "completed_by": user, "completed_at": now,
                                      "updated_by": user, "updated_at": now, "lock_by": "", "lock_until": 0})
         return jsonify({"ok": True, "now": now})
@@ -122,7 +123,38 @@ def api_fleet_reopen():
             "deleted": False, "completed": False, "completed_by": "", "completed_at": 0,
             "updated_by": user, "updated_at": now, "edited_at": now})
         FLEET_DONE.remove(rid)
+        try:
+            FLEET_HIST.remove(rid)      # v3.493: завершат снова — хронология запишется заново
+        except Exception as _e:
+            warn("fleet:hist", _e)
         return jsonify({"ok": True, "now": now})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 503
+
+
+@bp.route("/api/fleet/hist")
+def api_fleet_hist():
+    """v3.493: ?id= — сохранённая хронология завершённого трипа: hist (как /api/trip-history) и raw — отрезки Mapon."""
+    try:
+        rec = FLEET_HIST.get(_fleet_rid(request.args.get("id")))
+        if rec is None:
+            return jsonify({"ok": False, "error": "хронологии нет"}), 404
+        return jsonify({"ok": True, "unit": rec.get("unit"), "at": rec.get("at"), "completed_at": rec.get("completed_at"),
+                        "hist": json.loads(rec.get("hist") or "{}"), "raw": json.loads(rec.get("raw") or "[]")})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 503
+
+
+@bp.route("/api/fleet/hist-fill", methods=["POST"])
+def api_fleet_hist_fill():
+    """v3.493: дозаписать хронологию завершённых трипов сейчас, не дожидаясь /api/warm: {limit, rescan}. Только назначающий."""
+    from fetat.services.trip_hist import fill_pending
+    if not can_assign(_fleet_user()) and _fleet_user() != "local":
+        return jsonify({"ok": False, "error": "только назначающий"}), 403
+    body = request.get_json(force=True, silent=True) or {}
+    try:
+        n = max(1, min(int(body.get("limit") or 5), 20))
+        return jsonify({"ok": True, "res": fill_pending(n, force=bool(body.get("rescan")))})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
 
@@ -251,7 +283,7 @@ _warm_last = {"at": 0.0}
 @bp.route("/api/warm", methods=["POST"])
 def api_warm():
     """v3.124: прогрев кешей Mapon (тахограф, история водителей) для машин, которые открыты в таблице.
-    Зовёт сама страница раз в ~4 мин, пока вкладка видна, — к ↻ данные уже свежие. Ничего не пишет."""
+    Зовёт сама страница раз в ~4 мин, пока вкладка видна, — к ↻ данные уже свежие. v3.493: заодно дописывает хронологию завершённых трипов."""
     from fetat.services.warm import warm_units
     import time as _t
     if _t.time() - _warm_last["at"] < WARM_MIN_GAP:
@@ -260,6 +292,11 @@ def api_warm():
     body = request.get_json(force=True, silent=True) or {}
     names = [str(x) for x in (body.get("units") or [])][:60]
     n = warm_units(names, workers=6)   # v3.442: то же, что прогрев при старте инстанса (fetat/services/warm.py)
+    try:
+        from fetat.services.trip_hist import fill_pending
+        fill_pending(3)      # v3.493: хронология завершённых трипов — понемногу в архив
+    except Exception as e:
+        warn("trip-hist", e)
     return jsonify({"ok": True, "warmed": n})
 
 
