@@ -143,13 +143,6 @@ function ecFromRow(id, force, k) {
   const passed = !!(c.doneFlags && c.doneFlags[at] && c.doneFlags[at].done);
   // завершённый трип (все точки ✓): клик по строке или флагу — тоже машина на карте, подпись — последняя точка
   const finished = !!(c.doneFlags && c.doneFlags.length && c.doneFlags.every((f) => f.done));
-  if ((k != null || finished) && passed && pinPos && pinPos.unitLat != null) {
-    const n = k != null ? at : c.doneFlags.length - 1;
-    const tgt = n === 0 ? row.target : ((row.extra || [])[n - 1] || {}).target;
-    window.etaCalc.fromRow({ unit: row.unit || "", point: ((STOP_NUM[n + 1] || "") + " " + String(tgt || "").trim()).trim(),
-      unitOnly: { lat: pinPos.unitLat, lng: pinPos.unitLng } });
-    return;
-  }
   // v3.481: все точки трипа для меток на шкале ⏱: номер, имя, км от машины, ETA как во Флоте; пройденные — со временем факта
   const pts = [{ target: row.target }].concat(row.extra || []).map((x, j) => {
     const ce = j >= 1 ? (c.extra || [])[j - 1] : null, fl = (c.doneFlags || [])[j] || {};
@@ -160,6 +153,13 @@ function ecFromRow(id, force, k) {
     const eta = done ? null : (j === first ? c.etaStr : ce && (ce.eta_tacho || ce.eta_local));
     return { n: j + 1, name: String(x.target || "").trim(), done, at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null };
   }).filter(Boolean);
+  if ((k != null || finished) && passed && pinPos && pinPos.unitLat != null) {
+    const n = k != null ? at : c.doneFlags.length - 1;
+    const tgt = n === 0 ? row.target : ((row.extra || [])[n - 1] || {}).target;
+    window.etaCalc.fromRow({ unit: row.unit || "", point: ((STOP_NUM[n + 1] || "") + " " + String(tgt || "").trim()).trim(),
+      unitOnly: { lat: pinPos.unitLat, lng: pinPos.unitLng }, pts });   // v3.491: pts — для «Истории трипа» и у пройденной точки / завершённого трипа
+    return;
+  }
   window.etaCalc.fromRow({
     unit: row.unit || "", pts, point: ((STOP_NUM[at + 1] || "") + " " + String(pt || "").trim()).trim(),
     km, seed: c.ecSeed || null, tz: (k == null || k === first) ? (c.ecTz || null) : null, polyline: poly, via, pins, weekly: c.weekly || null,   // v3.333: срок недельного отдыха — красные отметки в ⏱
