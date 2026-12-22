@@ -237,20 +237,40 @@ def api_unit_track():
                     "from": _utc_iso(frm), "till": _utc_iso(till), "segments": segs})
 
 
-_TRIP_HIST = {}   # (unit_id, начало) → (когда взяли, отрезки route/list); v3.486
+_TRIP_HIST = {}   # (unit_id, начало, конец) → (когда взяли, отрезки route/list); v3.486
+
+
+def _trip_hist_raw(unit_id, frm, till, now):
+    """Отрезки route/list за [frm, till] кусками по 7 суток, кеш 10 мин (открытый конец «сейчас» — один ключ)."""
+    key = (unit_id, int(frm // 600), 0 if till >= now else int(till // 60))
+    hit = _TRIP_HIST.get(key)
+    if hit and now - hit[0] < 600:
+        return hit[1]
+    raw, a = [], frm
+    while a < till:
+        c = min(till, a + 7 * 86400)
+        raw += _route_list(unit_id, a, c, polyline=False)
+        a = c
+    if len(_TRIP_HIST) > 200:
+        _TRIP_HIST.clear()
+    _TRIP_HIST[key] = (now, raw)
+    return raw
 
 
 @bp.route("/api/trip-history", methods=["POST"])
 def api_trip_history():
-    """v3.486: ⏱ «История трипа» — факт по дням с начала трипа. Тело: {unit, marks: [{n, at: «дд/мм ЧЧ:ММ»}]} (время ✓ по Риге).
+    """v3.486: ⏱ «История трипа» — факт по дням с начала трипа. Тело: {unit, marks: [{n, at: «дд/мм ЧЧ:ММ»}]} (время ✓ по Берлину),
+    swaps — перецепы [{n, from, to, at, msrc, auto, swap_at}] (v3.492): история за грузом, участки по тягачам.
     Отрезки Mapon route/list (до 31 суток, кусками по 7) — кеш 10 мин на машину и начало трипа."""
     from fetat.domain.trip_history import build
     if not MAPON_API_KEY:
         return jsonify({"error": "MAPON_API_KEY не настроен"}), 500
-    from fetat.domain.trip_history import parse_marks
+    from fetat.domain.trip_history import leg_marks, parse_marks, split_legs, swap_moments
     b = request.get_json(silent=True) or {}
     now = _time.time()
-    marks = parse_marks(b.get("marks"), now)   # [{n, at: «дд/мм ЧЧ:ММ» по Риге}] → [{n, ts}]
+    marks = parse_marks(b.get("marks"), now)   # [{n, at: «дд/мм ЧЧ:ММ»}] → [{n, ts}]
+    moments = swap_moments(b.get("swaps"), now)
+    marks = leg_marks(marks, moments)
     start = min((m["ts"] for m in marks), default=0)   # начало трипа — первая пройденная точка
     if not start or start >= now:
         return jsonify({"error": "точек ещё не пройдено"}), 400
@@ -261,23 +281,20 @@ def api_trip_history():
         return jsonify({"error": f"Mapon: {e}"}), 502
     if not unit:
         return jsonify({"error": "трак не найден"}), 404
-    key = (unit["unit_id"], int(start // 600))
-    hit = _TRIP_HIST.get(key)
-    if hit and now - hit[0] < 600:
-        raw = hit[1]
-    else:
-        raw, a = [], start - 3600
-        try:
-            while a < now:
-                c = min(now, a + 7 * 86400)
-                raw += _route_list(unit["unit_id"], a, c, polyline=False)
-                a = c
-        except Exception as e:
-            return jsonify({"error": f"Mapon route/list: {e}"}), 502
-        if len(_TRIP_HIST) > 200:
-            _TRIP_HIST.clear()
-        _TRIP_HIST[key] = (now, raw)
-    out = build(raw, start, now, marks)
+    legs = split_legs(moments, b.get("unit"), start, now)
+    try:
+        if len(legs) == 1:
+            out = build(_trip_hist_raw(unit["unit_id"], start - 3600, now, now), start, now, marks)
+        else:
+            parts = []
+            for i, (no, a, till) in enumerate(legs):
+                u = unit if i == len(legs) - 1 else _find_unit(no)
+                # запас 12 ч до участка: стоянка тягача перед встречей началась раньше
+                raw = _trip_hist_raw(u["unit_id"], a - 12 * 3600, till, now) if u else []
+                parts.append({"unit": (u and (u.get("number") or u.get("label"))) or no, "from": a, "to": till, "raw": raw})
+            out = build(None, start, now, marks, legs=parts)
+    except Exception as e:
+        return jsonify({"error": f"Mapon route/list: {e}"}), 502
     out["unit"] = unit.get("number") or unit.get("label")
     return jsonify(out)
 

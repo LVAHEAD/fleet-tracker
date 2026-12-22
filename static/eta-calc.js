@@ -213,7 +213,7 @@ const EtaCalc = (() => {
   const hist = { trip: null, key: "", data: null, open: false, busy: false };
   const HK = { D: "езда", P: "короткая стоянка", B: "перерыв", S: "на точке", R: "суточный отдых", W: "недельный отдых" };
   function histSet(trip) {
-    const key = trip && trip.marks.length ? trip.unit + "|" + trip.marks.map((m) => m.n + "@" + m.at).join(",") : "";
+    const key = trip && (trip.marks.length || trip.swaps.length) ? trip.unit + "|" + trip.marks.map((m) => m.n + "@" + m.at).join(",") + "|" + trip.swaps.map((w) => [w.n, w.from, w.to, w.swap_at].join("@")).join(",") : "";
     hist.trip = key ? trip : null;
     if (key !== hist.key) { hist.key = key; hist.data = null; }
     histUI();
@@ -244,26 +244,30 @@ const EtaCalc = (() => {
     const d = hist.data, t = d && !d.error ? d.tot : null;
     $(".ec-htg").textContent = "История трипа " + (hist.open ? "▾" : "▸");
     $(".ec-hsum").textContent = hist.busy ? "загружаю…" : t ? "езда " + fmtHM(t.D / 3600) + " · отдых " + fmtHM(t.R / 3600) + " · " + t.km + " км"
-      : d && d.error ? d.error : "с " + hist.trip.marks[0].at.split(" ")[0];
+      : d && d.error ? d.error : hist.trip.marks.length ? "с " + hist.trip.marks[0].at.split(" ")[0] : "";
     const box = $(".ec-hbox");
     box.hidden = !hist.open || !t;
     if (box.hidden) return;
     const mk = (ms) => d.marks.filter((m) => m.ts >= ms[0] && m.ts < ms[1]);
+    const lg = d.legs || null, un = (i) => escapeAttr(lg[i].unit);   // v3.492: перецепы — участки по тягачам
     box.innerHTML = d.days.map((day) => {
       const len = day.t1 - day.t0, pc = (v) => ((v - day.t0) / len * 100).toFixed(2) + "%";
-      const segs = day.segs.map(([a, b, k]) => `<i class="h${k}" style="left:${pc(a)};width:${((b - a) / len * 100).toFixed(2)}%" title="${HK[k]} ${hmw(a)}–${hmw(b)} (${fmtHM((b - a) / 3600000)})"></i>`).join("");
-      const ms = mk([day.t0, day.t1]).map((m) => `<b class="ec-hmk" style="left:${pc(m.ts)}" title="точка ${m.n} пройдена ${hmw(m.ts)}">${STOPN[m.n] || m.n}</b>`).join("");
+      const segs = day.segs.map(([a, b, k, g]) => `<i class="h${k}" style="left:${pc(a)};width:${((b - a) / len * 100).toFixed(2)}%" title="${HK[k]} ${hmw(a)}–${hmw(b)} (${fmtHM((b - a) / 3600000)})${lg ? " · " + un(g) : ""}"></i>`).join("");
+      const ms = mk([day.t0, day.t1]).map((m) => m.swap ? `<b class="ec-hsw" style="left:${pc(m.ts)}" title="точка ${m.n} — перецеп ${escapeAttr(m.swap[0])} → ${escapeAttr(m.swap[1])} ${hmw(m.ts)}"></b>` : `<b class="ec-hmk" style="left:${pc(m.ts)}" title="точка ${m.n} пройдена ${hmw(m.ts)}">${STOPN[m.n] || m.n}</b>`).join("");
       const tt = day.tot;
+      const who = lg ? `<b>${lg.map((g, i) => ({ g, i })).filter((o) => o.g.from < day.t1 && o.g.to > day.t0).map((o) => un(o.i)).join(" → ")}</b> · ` : "";
       return `<div class="ec-hrow"><span class="ec-dl">${WD[day.w]} ${day.d.slice(8, 10)}/${day.d.slice(5, 7)}</span><div class="ec-hday">${[6, 12, 18].map((h) => `<span class="gl" style="left:${h / 24 * 100}%"></span>`).join("")}${segs}${ms}</div>` +
-        `<span class="ec-htot">езда ${fmtHM(tt.D / 3600)} · отдых ${fmtHM(tt.R / 3600)}${tt.S ? " · на точках " + fmtHM(tt.S / 3600) : ""} · ${tt.km} км</span></div>`;
-    }).join("") + `<div class="ec-hsumall">За трип: езда ${fmtHM(t.D / 3600)} · перерывы ${fmtHM(t.B / 3600)} · на точках ${fmtHM(t.S / 3600)} · отдых ${fmtHM(t.R / 3600)} · ${t.km} км</div>`;
+        `<span class="ec-htot">${who}езда ${fmtHM(tt.D / 3600)} · отдых ${fmtHM(tt.R / 3600)}${tt.S ? " · на точках " + fmtHM(tt.S / 3600) : ""} · ${tt.km} км</span></div>`;
+    }).join("") + `<div class="ec-hsumall">${lg ? "Груз в пути (все тягачи)" : "За трип"}: езда ${fmtHM(t.D / 3600)} · перерывы ${fmtHM(t.B / 3600)} · на точках ${fmtHM(t.S / 3600)} · отдых ${fmtHM(t.R / 3600)} · ${t.km} км</div>` +
+      (lg ? lg.map((g, i) => `<div class="ec-hleg">${un(i)}: ${g.empty ? "нет данных Mapon" : `езда ${fmtHM(g.tot.D / 3600)} · отдых ${fmtHM(g.tot.R / 3600)} · ${g.tot.km} км`}</div>`).join("") : "");
   }
   const hmw = (ms) => ft(ms);
   const STOPN = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
 
   function fromRow(r, fromFT) {
     if (!panel) return;
-    histSet(r.unit && r.pts ? { unit: r.unit, marks: r.pts.filter((p) => p.done && p.at).map((p) => ({ n: p.n, at: p.at })) } : null);
+    histSet(r.unit && r.pts ? { unit: r.unit, marks: r.pts.filter((p) => p.done && p.hat).map((p) => ({ n: p.n, at: p.hat })),
+      swaps: r.pts.filter((p) => p.done && p.swap).map((p) => Object.assign({ n: p.n, at: p.hat }, p.swap)) } : null);   // v3.492: перецепы
     setCalcUnit(r.unit || "");
     st.tz = r.tz || null;
     // v3.333: срок начала недельного отдыха (как в метке «⚠ 45ка» у ETA): Mapon, иначе ddd

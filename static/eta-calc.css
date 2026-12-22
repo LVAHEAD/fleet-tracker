@@ -238,3 +238,7 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-hmk { position: absolute; top: -3px; transform: translateX(-50%); font-size: 10px; line-height: 1; color: #2f6fd6; font-weight: 400; background: #fff; border-radius: 50%; }
 .ec-htot { grid-column: 2; font-size: 9px; color: #777; }
 .ec-hsumall { font-size: 9.5px; color: #444; margin-top: 4px; }
+/* v3.492: перецеп в «Истории трипа» — тягач сбоку (как именная плашка) и итоги по тягачам */
+.ec-hsw { position: absolute; top: -3px; width: 18px; height: 18px; transform: translateX(-50%); background: #2f6fd6 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' fill-rule='evenodd' d='M2 14h20v2H2zM12 6h6l4 5v3H12zM14 8h3.2l2 3H14z'/><path fill='white' d='M3 12h8v2H3z'/><path fill='white' d='M4.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z'/><path fill='white' d='M14.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z'/></svg>") center / 14px no-repeat; border-radius: 3px; }
+.ec-htot b { font-weight: 600; color: #444; }
+.ec-hleg { font-size: 9px; color: #666; }
