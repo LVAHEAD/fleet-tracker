@@ -1316,7 +1316,7 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
     margin-left: var(--side-ml, 0px);
     margin-right: calc(var(--side-res) + 6px);
     max-width: none;
-   --side-res: max(var(--sidew), var(--sidepw, 0px)); }
+   --side-res: var(--sidepw, var(--sidew)); }
   body.map-resizing, body.ec-resizing, body.bp-resizing { transition: none; }
   body.map-resizing .map-tab, body.map-resizing .nb-tab { transition: none; }
 }
