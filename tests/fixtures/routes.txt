@@ -16,6 +16,7 @@
 /api/endpoints GET
 /api/eta-plan POST
 /api/fleet GET
+/api/fleet/archive GET
 /api/fleet/complete POST
 /api/fleet/done GET
 /api/fleet/hist GET

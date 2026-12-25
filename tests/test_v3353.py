@@ -44,7 +44,7 @@ class TabsLayoutTest(unittest.TestCase):
             nav = f.read().split('<nav class="main-tabs">')[1].split("</nav>")[0]
         tabs = re.findall(r'data-tab="(\w+)"|class="(main-tabs-spacer)"', nav)
         order = [a or b for a, b in tabs]
-        self.assertEqual(order, ["fleet", "truckinfo", "ferries", "maps", "maps", "main-tabs-spacer", "gf", "route", "rating", "notes"])
+        self.assertEqual(order, ["fleet", "truckinfo", "ferries", "maps", "maps", "archive", "main-tabs-spacer", "gf", "route", "rating", "notes"])
         self.assertNotRegex(nav, r'data-tab="truckinfo"[^>]*data-wip')
         self.assertRegex(nav, r'data-tab="gf" data-wip')
 

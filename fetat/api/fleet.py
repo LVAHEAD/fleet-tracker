@@ -10,6 +10,7 @@ from fetat.config import FLEET_ADMINS
 from fetat.utils.text import canon_email
 from fetat.domain.dispatchers import _disp_cache, can_assign, get_dispatchers
 from fetat.domain.presence import presence_tags
+from fetat.domain.trip_archive import archive_row
 from fetat.domain.trip_history import clean_marks
 from fetat.store.fleet_store import (
     _fleet_can_delete, _fleet_clean, FLEET_DONE, FLEET_HIST, FLEET_FIELD_RE, FLEET_LOCK_MS, _fleet_rid, _fleet_row_out,
@@ -98,6 +99,8 @@ def api_fleet_complete():
         FLEET_DONE.put(rid, done_record(d, user, now, clean_marks(body.get("marks"))))
         FLEET_STORE.patch(rid, meta={"completed": True, "completed_by": user, "completed_at": now,
                                      "updated_by": user, "updated_at": now, "lock_by": "", "lock_until": 0})
+        from fetat.services.trip_codes import save_codes
+        save_codes(rid, d.get("data") or {})     # v3.495: коды загрузки и выгрузки для архива
         return jsonify({"ok": True, "now": now})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
@@ -149,14 +152,38 @@ def api_fleet_hist():
 
 @bp.route("/api/fleet/hist-fill", methods=["POST"])
 def api_fleet_hist_fill():
-    """v3.493: дозаписать хронологию завершённых трипов сейчас, не дожидаясь /api/warm: {limit, rescan}. Только назначающий."""
+    """v3.493: дозаписать хронологию завершённых трипов сейчас, не дожидаясь /api/warm: {limit, rescan}. Только назначающий.
+    v3.495: {codes: N} — вместо этого коды загрузки / выгрузки N старым трипам."""
     from fetat.services.trip_hist import fill_pending
     if not can_assign(_fleet_user()) and _fleet_user() != "local":
         return jsonify({"ok": False, "error": "только назначающий"}), 403
     body = request.get_json(force=True, silent=True) or {}
     try:
+        if body.get("codes"):
+            from fetat.services.trip_codes import fill_codes
+            return jsonify({"ok": True, "res": fill_codes(max(1, min(int(body["codes"]), 300)))})
         n = max(1, min(int(body.get("limit") or 5), 20))
         return jsonify({"ok": True, "res": fill_pending(n, force=bool(body.get("rescan")))})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 503
+
+
+@bp.route("/api/fleet/archive")
+def api_fleet_archive():
+    """v3.495: вкладка «Архив трипов»: ?since=мс (0 — все) — трипы, завершённые с этого момента, свежие сверху. Видят все;
+    can — этот пользователь может вернуть трип во Флот."""
+    user = _fleet_user()
+    try:
+        since = max(0, int(request.args.get("since") or 0))
+    except ValueError:
+        return jsonify({"ok": False, "error": "since — число (мс)"}), 400
+    try:
+        boss = user == "local" or can_assign(user)
+        rows = [archive_row(r) for r in FLEET_DONE.period(since)]
+        for r in rows:
+            r["can"] = boss or not r["owner"] or r["owner"].lower() == user.lower()
+        rows.sort(key=lambda r: r["at"], reverse=True)
+        return jsonify({"ok": True, "now": _now_ms(), "rows": rows})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
 

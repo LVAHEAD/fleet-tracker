@@ -221,23 +221,31 @@ def clean_marks(v):
     return out
 
 
+def point_mark(row, i, p, by_i):
+    """Время ✓ точки i (0 — таргет строки): {at, auto, msrc} или {}. msrc "click" — время нажатия, а не отъезда."""
+    m, tgt = by_i.get(i), p.get("target")
+    if m:
+        return m
+    if (row.get("doneSeen") or {}).get(tgt):
+        return {"at": row["doneSeen"][tgt], "auto": True}
+    done, by = row.get("done") or {}, (row.get("doneBy") or {}).get(str(i)) or {}
+    if done.get(str(i), done.get(i)) is True and by.get("eu"):
+        return {"at": by["eu"], "msrc": "click"}
+    return {}
+
+
 def row_marks(row, given=None):
     """Строка трипа → (метки [{n, at}], перецепы — как у /api/trip-history). given — clean_marks (точнее: ручная ✓ со
     временем отъезда по Mapon); без них — запомненная авто-✓ (doneSeen), иначе время нажатия (doneBy.eu)."""
     by_i = {m["i"]: m for m in given or []}
-    done, by, seen = row.get("done") or {}, row.get("doneBy") or {}, row.get("doneSeen") or {}
+    done = row.get("done") or {}
     marks, swaps = [], []
     for i, p in enumerate([row] + [x for x in row.get("extra") or [] if isinstance(x, dict)]):
         tgt = p.get("target")
         man = done.get(str(i), done.get(i))
         if not tgt or man is False:
             continue
-        m = by_i.get(i)
-        if not m and seen.get(tgt):
-            m = {"at": seen[tgt], "auto": True}
-        if not m and man is True and (by.get(str(i)) or {}).get("eu"):
-            m = {"at": by[str(i)]["eu"], "msrc": "click"}
-        m = m or {}
+        m = point_mark(row, i, p, by_i)
         if m.get("at"):
             marks.append({"n": i + 1, "at": m["at"]})
         sw = p.get("swap")

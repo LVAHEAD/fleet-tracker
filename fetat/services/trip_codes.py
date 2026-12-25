@@ -1,0 +1,75 @@
+"""v3.495: архив трипов — код зоны первой загрузки (lc) и последней выгрузки (uc): «ES30», «SE25», как плашки во Флоте.
+Место — по названию точки (адресная база, зоны Mapon, GPS — как во Флоте), не нашлось — где стоял трак при ✓ (fleet_hist.raw).
+Пишется при «✓ Завершён»; старым трипам — дозапись через /api/fleet/hist-fill {codes: N}."""
+import json
+import time
+
+from fetat.domain.points import resolve_fleet_target, target_badge_info
+from fetat.domain.trip_archive import ends, place_at
+from fetat.utils.log import warn
+
+
+def _units():
+    from fetat.clients.mapon import fetch_units
+    from fetat.config import MAPON_API_KEY
+    return fetch_units(MAPON_API_KEY) or []
+
+
+def _by_name(target, units):
+    try:
+        t = resolve_fleet_target(target, units)
+        if t.get("target_is_truck") or t.get("lat") is None:
+            return ""
+        return target_badge_info(target, t["lat"], t["lng"], t.get("target_address"))[0] or ""
+    except Exception:                  # названия нет ни в базе, ни на карте — обычное дело
+        return ""
+
+
+def trip_codes(row, units, hist=None, memo=None):
+    """-> (lc, uc); "" — точки нет или место неизвестно. hist — документ fleet_hist (или None), memo — {название: код} на пачку."""
+    memo = {} if memo is None else memo
+    out = []
+    for x in ends(row):
+        if not x:
+            out.append("")
+            continue
+        n, name = x[0], str(x[1]["target"]).strip()
+        if name not in memo:
+            memo[name] = _by_name(name, units)
+        code = memo[name]
+        if not code and hist:
+            m = next((m for m in json.loads(hist.get("hist") or "{}").get("marks") or [] if m.get("n") == n), None)
+            at = place_at(json.loads(hist.get("raw") or "[]"), m["ts"] / 1000) if m else None
+            code = (target_badge_info(name, at[0], at[1])[0] or "") if at else ""
+        out.append(code)
+    return tuple(out)
+
+
+def save_codes(rid, row):
+    """Коды только что завершённого трипа (точки уже в кеше расчёта строки). Ошибка завершению не мешает."""
+    from fetat.store.fleet_store import FLEET_DONE
+    try:
+        lc, uc = trip_codes(row, _units())
+        FLEET_DONE.update(rid, {"lc": lc, "uc": uc})
+    except Exception as e:
+        warn("trip-codes", e)
+
+
+def fill_codes(limit, budget=20.0):
+    """Дозаписать коды трипам, у которых их ещё нет. -> {ok, empty, left}."""
+    from fetat.store.fleet_store import FLEET_DONE, FLEET_HIST
+    t0, memo, units = time.time(), {}, _units()
+    todo = [r for r in FLEET_DONE.all() if "lc" not in r]
+    res = {"ok": 0, "empty": 0, "left": len(todo)}
+    for r in todo[:limit]:
+        if time.time() - t0 > budget:
+            break
+        rid = str(r["id"])
+        try:
+            lc, uc = trip_codes(json.loads(r.get("row") or "{}"), units, FLEET_HIST.get(rid) if r.get("hist_state") == "ok" else None, memo)
+            FLEET_DONE.update(rid, {"lc": lc, "uc": uc})
+            res["ok" if lc and uc else "empty"] += 1
+            res["left"] -= 1
+        except Exception as e:
+            warn("trip-codes", e)
+    return res

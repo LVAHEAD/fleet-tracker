@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='notebook.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='eta-calc.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='bell-panel.css', v=app_version) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='trip-archive.css', v=app_version) }}">
 <meta name="theme-color" content="#fafafa">
 </head>
 <body>
@@ -25,6 +26,7 @@
   <button class="main-tab-btn" data-tab="ferry-ee">Паром EE-FIN</button>
   <button class="main-tab-btn m-only" data-tab="maps" data-locator>Локатор</button>
   <button class="main-tab-btn ref-tab" data-tab="maps">Локатор</button>
+  <button class="main-tab-btn ref-tab" data-tab="archive" title="Завершённые трипы: точки, путь на карте, езда и отдых">Архив трипов</button>
   <span class="main-tabs-spacer"></span>
   <button class="main-tab-btn" data-tab="gf" data-wip>GF построитель</button>
   <button class="main-tab-btn" data-tab="route">From → To</button>
@@ -359,6 +361,25 @@
   <div id="rt-out" class="ti-out"><div class="truckinfo-empty"><b>Рейтинг «быстрых» экипажей</b><p>Нажми «Показать»: экипажи по среднему км за сутки (по GPS).</p></div></div>
 </div>
 
+<!-- ==================== Вкладка: Архив трипов (v3.495, static/trip-archive.js) ==================== -->
+<div id="tab-archive" class="tab-panel" hidden>
+  <div class="ar-flt">
+    <input id="ar-q" type="search" placeholder="Машина, прицеп, реф, точка, код" aria-label="Поиск по архиву">
+    <select id="ar-cl" aria-label="Клиент"><option value="">Все клиенты</option></select>
+    <div class="ar-g" id="ar-per"></div>
+    <div class="ar-g"><input id="ar-d1" type="date" aria-label="Завершён с"> – <input id="ar-d2" type="date" aria-label="Завершён по"></div>
+    <div class="ar-g" id="ar-dsp"></div>
+    <button type="button" class="ar-btn" id="ar-swp" title="Только трипы, где меняли тягач">⇄ с перецепом</button>
+    <button type="button" class="ar-btn" id="ar-rst">Сбросить</button>
+    <div class="ar-cw"><button type="button" class="ar-btn" id="ar-cb" aria-expanded="false">Столбцы ▾</button><div class="ar-cp" id="ar-cp" hidden></div></div>
+  </div>
+  <p class="ar-sum" id="ar-sum"></p>
+  <div class="ar-lay" id="ar-lay">
+    <div class="ar-box"><table class="ar-t"><thead id="ar-hd"></thead><tbody id="ar-tb"></tbody></table><div class="ar-more"><button type="button" class="ar-btn" id="ar-more" hidden></button></div></div>
+    <aside class="ar-card" id="ar-card" hidden aria-label="Карточка трипа"></aside>
+  </div>
+</div>
+
 <!-- ==================== Вкладка: From → To ==================== -->
 <div id="tab-route" class="tab-panel" hidden>
 <div class="rt-cols">
@@ -459,6 +480,7 @@
 <script src="{{ url_for('static', filename='links-panel.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='truckinfo.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='rating.js', v=app_version) }}"></script>
+<script src="{{ url_for('static', filename='trip-archive.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='gusage.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='fuel-btn.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='changelog.js', v=app_version) }}"></script>

@@ -481,7 +481,7 @@
     const pop = document.createElement("div");
     pop.id = "done-pop";
     pop.className = "trash-pop done-pop";
-    pop.innerHTML = '<div class="tp-h"><span>Завершённые <span class="tp-sub">— трипы хранятся всегда</span></span><button class="tp-x" title="Закрыть">×</button></div>'
+    pop.innerHTML = '<div class="tp-h"><span>Завершённые <span class="tp-sub">— трипы хранятся всегда</span> <button type="button" class="dp-arch" title="Открыть вкладку «Архив трипов»: путь, точки, отдых">архив →</button></span><button class="tp-x" title="Закрыть">×</button></div>'
       + '<input class="dp-q" type="search" placeholder="Поиск: машина или точка">'
       + '<div class="tp-b">загружаю…</div>';
     document.body.appendChild(pop);
@@ -489,6 +489,7 @@
     pop.style.top = (window.scrollY + r.bottom + 4) + "px";
     pop.style.left = Math.max(8, window.scrollX + r.right - 420) + "px";
     pop.querySelector(".tp-x").addEventListener("click", closeDone);
+    pop.querySelector(".dp-arch").addEventListener("click", () => { closeDone(); if (window.tripArchive) window.tripArchive.show(); });
     const qi = pop.querySelector(".dp-q");
     qi.value = q || "";
     let qt = null;
