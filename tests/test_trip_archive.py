@@ -6,9 +6,10 @@ from unittest import mock
 from zoneinfo import ZoneInfo
 
 from tests import A
-from fetat.domain.trip_history import clean_marks, done_window, row_marks
+from fetat.domain.trip_history import clean_marks, done_window, row_marks, track
 from fetat.services import trip_hist
 from fetat.store.fleet_store import FLEET_DONE, FLEET_HIST, done_record
+from fetat.utils.geo import _decode_polyline, _encode_polyline
 
 B = ZoneInfo("Europe/Berlin")
 
@@ -80,6 +81,7 @@ class FillTest(unittest.TestCase):
         with mock.patch.object(trip_hist, "_route_list", return_value=RAW):
             r = trip_hist.fill_pending(5)
         self.assertEqual((r["ok"], r["err"], r["left"]), (1, 0, 1))
+        self.assertEqual(FLEET_DONE.get("1")["track_tries"], 1)      # линий Mapon не дал — путь остаётся в очереди
         rec = FLEET_HIST.get("1")
         h = json.loads(rec["hist"])
         self.assertEqual((h["tot"]["km"], h["tot"]["D"]), (500, 7 * 3600))      # езда после последней точки не попала
@@ -111,6 +113,29 @@ class FillTest(unittest.TestCase):
         with mock.patch.object(trip_hist, "_route_list", return_value=RAW):
             self.assertEqual(trip_hist.fill_pending(5)["ok"], 1)
         self.assertEqual([g["unit"] for g in json.loads(FLEET_HIST.get("1")["hist"])["legs"]], ["ZZ-9", "AB-1"])
+
+    def test_track_saved_and_backfilled(self):
+        line = [(50.0, 10.0), (50.0001, 10.5), (50.0, 11.0), (51.0, 11.0)]       # вторая точка — ~11 м от прямой
+        raw = [dict(r, polyline=_encode_polyline(line)) if r["type"] == "route" else r for r in RAW]
+        self._done("1", t("2026-12-21 09:00"))
+        with mock.patch.object(trip_hist, "_route_list", return_value=RAW):
+            trip_hist.fill_pending(5)                                            # хронология без пути (как v3.493)
+        with mock.patch.object(trip_hist, "_route_list", return_value=raw):
+            self.assertEqual(trip_hist.fill_pending(5, force=True)["track"], 1)
+        c = A.app.test_client()
+        j = c.get("/api/fleet/hist?id=1&track=1").get_json()
+        segs = j["track"][0]["segs"]
+        self.assertEqual(len(segs), 2)                                           # езда после последней точки не попала
+        self.assertEqual(_decode_polyline(segs[0][2]), [(50.0, 10.0), (50.0, 11.0), (51.0, 11.0)])
+        self.assertNotIn("track", c.get("/api/fleet/hist?id=1").get_json())
+        self.assertEqual(trip_hist.fill_pending(5, force=True)["left"], 0)
+
+    def test_track_cut_at_leg_edge(self):
+        line = [(50.0, 10.0 + i / 10) for i in range(11)]
+        r = dict(seg("route", "2026-12-18 10:00", "2026-12-18 14:00", 70), polyline=_encode_polyline(line))
+        got = track([r], t("2026-12-18 12:00"), t("2026-12-20 00:00"))
+        self.assertEqual(got[0][0], int(t("2026-12-18 12:00")))
+        self.assertAlmostEqual(_decode_polyline(got[0][2])[0][1], 10.5, delta=0.11)
 
 
 if __name__ == "__main__":

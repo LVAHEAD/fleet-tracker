@@ -3,13 +3,15 @@
 
 Mapon хранит отрезки ~31 сутки, поэтому хронологию пишем сами. Очередь — завершённые за 31 сутки без hist_state; заполняет
 /api/warm (страницы зовут раз в ~4 мин) понемногу, спустя DELAY после завершения: Mapon отдаёт отрезок, только когда он кончился.
-Ошибка Mapon — трип остаётся в очереди."""
+Ошибка Mapon — трип остаётся в очереди.
+v3.494: туда же — путь по дорогам для карты (track): Mapon отдаёт его те же ~31 сутки. Трипы, записанные раньше без пути, добираем
+той же очередью (hist_state = ok, hist_track пусто)."""
 import json
 import threading
 import time
 
 from fetat.clients.mapon import _route_list
-from fetat.domain.trip_history import KEEP_SEC, build, compact, done_window, split_legs
+from fetat.domain.trip_history import KEEP_SEC, build, compact, done_window, split_legs, track
 from fetat.utils.log import warn
 
 _TRIP_HIST = {}   # (unit_id, начало, конец) → (когда взяли, отрезки route/list); v3.486
@@ -69,6 +71,8 @@ def fill_one(rid, find, now):
     """Хронология одного завершённого трипа. -> "ok" | "none" | "skip" (вернули во Флот / уже записана); ошибка Mapon — исключение."""
     from fetat.store.fleet_store import FLEET_DONE, FLEET_HIST
     rec = FLEET_DONE.get(rid)
+    if rec and rec.get("hist_state") == "ok" and not rec.get("hist_track"):
+        return track_one(rid, rec, find, now)
     if not rec or rec.get("hist_state"):
         return "skip"
 
@@ -101,21 +105,52 @@ def fill_one(rid, find, now):
     except Exception:
         FLEET_HIST.remove(rid)      # трип успели вернуть во Флот — хронология не нужна
         raise
+    try:
+        track_one(rid, {}, find, now)
+    except Exception as e:          # хронология уже записана, путь доберёт очередь
+        warn("trip-track", e)
     return "ok"
+
+
+def track_one(rid, rec, find, now):
+    """v3.494: путь по дорогам записанного трипа → fleet_hist.track: [{unit, segs: [[нач, кон, polyline]]}]. -> "track" | "none"."""
+    from fetat.store.fleet_store import FLEET_DONE, FLEET_HIST
+    doc = FLEET_HIST.get(rid)
+    h = json.loads((doc or {}).get("hist") or "{}")
+    if not h.get("from"):
+        return "skip"
+    legs = h.get("legs") or [{"unit": doc.get("unit"), "from": h["from"], "to": h["to"]}]
+    out = []
+    for g in legs:
+        a, b, u, raw = max(g["from"] / 1000, now - KEEP_SEC), g["to"] / 1000, find(g["unit"]), []
+        while u and a < b:                    # Mapon — кусками по 7 суток
+            c = min(b, a + 7 * 86400)
+            raw += _route_list(u["unit_id"], a, c)
+            a = c
+        out.append({"unit": g["unit"], "segs": track(raw, g["from"] / 1000, b)})
+    if not any(g["segs"] for g in out):       # Mapon ответил без линий: пробуем ещё, потом сдаёмся
+        n = int(rec.get("track_tries") or 0) + 1
+        FLEET_DONE.update(rid, {"hist_track": "none"} if n >= EMPTY_TRIES else {"track_tries": n})
+        if n >= EMPTY_TRIES:
+            return "none"
+        raise RuntimeError("Mapon не отдал путь")
+    FLEET_HIST.update(rid, {"track": json.dumps(out, ensure_ascii=False)})
+    FLEET_DONE.update(rid, {"hist_track": "ok"})
+    return "track"
 
 
 def _scan(now, force=False):
     if force or now - _queue["at"] > SCAN_TTL:
         from fetat.store.fleet_store import FLEET_DONE
-        lst = [r for r in FLEET_DONE.recent(int((now - KEEP_SEC) * 1000)) if not r.get("hist_state")]
-        lst.sort(key=lambda r: (int(r.get("hist_tries") or 0), int(r.get("completed_at") or 0)))   # старые раньше: у них Mapon скоро всё сотрёт
+        lst = [r for r in FLEET_DONE.recent(int((now - KEEP_SEC) * 1000)) if not r.get("hist_state") or (r["hist_state"] == "ok" and not r.get("hist_track"))]
+        lst.sort(key=lambda r: (int(r.get("hist_tries") or 0) + int(r.get("track_tries") or 0), int(r.get("completed_at") or 0)))   # старые раньше: у них Mapon скоро всё сотрёт
         _queue.update(at=now, ids=[(str(r["id"]), int(r.get("completed_at") or 0) / 1000) for r in lst])
     return _queue["ids"]
 
 
 def fill_pending(limit=3, force=False, budget=20.0):
-    """Дозаписать до limit трипов из очереди (не дольше budget с). -> {ok, none, skip, err, left}."""
-    res = {"ok": 0, "none": 0, "skip": 0, "err": 0, "left": 0}
+    """Дозаписать до limit трипов из очереди (не дольше budget с). -> {ok, track, none, skip, err, left}."""
+    res = {"ok": 0, "track": 0, "none": 0, "skip": 0, "err": 0, "left": 0}
     if not _lock.acquire(blocking=False):
         return dict(res, busy=True)
     try:

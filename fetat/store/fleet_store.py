@@ -264,7 +264,7 @@ class FleetDoneFS:
     def recent(self, since):
         """v3.493: завершённые с since (мс) — только поля очереди хронологии."""
         q = {"from": [{"collectionId": FLEET_DONE_COLL}],
-             "select": {"fields": [{"fieldPath": f} for f in ("completed_at", "hist_state", "hist_tries")]},
+             "select": {"fields": [{"fieldPath": f} for f in ("completed_at", "hist_state", "hist_tries", "hist_track", "track_tries")]},
              "where": {"fieldFilter": {"field": {"fieldPath": "completed_at"}, "op": "GREATER_THAN_OR_EQUAL",
                                        "value": {"integerValue": str(int(since))}}}}
         r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=20))
@@ -308,6 +308,7 @@ FLEET_DONE = FleetDoneMem() if os.environ.get("FLEET_STORE") == "memory" else Fl
 
 # ---------- v3.493: хронология завершённого трипа — отдельная коллекция (тяжёлая, список «Завершённые» её не читает) ----------
 # hist — «История трипа» (как /api/trip-history) + flags; raw — отрезки Mapon по тягачам: Mapon хранит их ~31 сутки, мы — всегда.
+# track (v3.494) — путь по дорогам по тягачам, для карты.
 FLEET_HIST_COLL = "fleet_hist"
 
 
@@ -317,6 +318,9 @@ class FleetHistFS:
 
     def get(self, rid):
         return fs_get(FLEET_HIST_COLL, rid)
+
+    def update(self, rid, fields):
+        fs_update(FLEET_HIST_COLL, rid, fields)      # документа нет — ошибка
 
     def remove(self, rid):
         fs_delete(FLEET_HIST_COLL, rid)
@@ -331,6 +335,9 @@ class FleetHistMem(FleetHistFS):
 
     def get(self, rid):
         return self.docs.get(rid)
+
+    def update(self, rid, fields):
+        self.docs[rid].update(fields)
 
     def remove(self, rid):
         self.docs.pop(rid, None)

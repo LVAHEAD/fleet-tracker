@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fetat.config import WEST_TZ_NAME
+from fetat.utils.geo import _decode_polyline, _encode_polyline, haversine_km, simplify_line
 
 BREAK_MIN_SEC = 40 * 60
 DAILY_MIN_SEC = 7 * 3600
@@ -290,3 +291,36 @@ def compact(raw, a, b):
             pos[_ts(st.get("time"))] = (st["lat"], st.get("lng"))
     return [[1 if t == "route" else 0, int(s), int(e), round(km, 1), *pos.get(s, (None, None))]
             for t, s, e, km in norm_segments(raw) if e > a and s < b]
+
+
+def cut_line(pts, f0, f1):
+    """Кусок линии от доли f0 до доли f1 её длины (0…1): отрезок Mapon шире участка — на стыке перецепа, в начале и в конце трипа."""
+    if len(pts) < 2 or (f0 <= 0 and f1 >= 1):
+        return pts
+    acc = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        acc.append(acc[-1] + haversine_km(p[0], p[1], q[0], q[1]))
+    lo, hi = f0 * acc[-1], f1 * acc[-1]
+    return [p for p, d in zip(pts, acc) if lo <= d <= hi]
+
+
+def track(raw, a, b):
+    """v3.494: путь тягача за [a, b] для карты: [[нач, кон, линия]] по отрезкам езды (секунды; линия — polyline, упрощена до ~50 м)."""
+    out, seen = [], set()
+    for r in raw or []:
+        st, en = r.get("start") or {}, r.get("end") or {}
+        if r.get("type") != "route" or not r.get("polyline") or not isinstance(r["polyline"], str):
+            continue
+        s, e = _ts(st.get("time")), _ts(en.get("time"))
+        if s is None or e is None or e <= s or e <= a or s >= b or s in seen:
+            continue
+        seen.add(s)
+        lo, hi = max(s, a), min(e, b)
+        try:
+            pts = _decode_polyline(r["polyline"])
+        except (IndexError, TypeError, ValueError):     # битая линия одного отрезка — без неё
+            continue
+        pts = simplify_line(cut_line(pts, (lo - s) / (e - s), (hi - s) / (e - s)))
+        if len(pts) > 1:
+            out.append([int(lo), int(hi), _encode_polyline(pts)])
+    return sorted(out)

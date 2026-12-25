@@ -47,6 +47,31 @@ def _decode_polyline(enc):
     return pts
 
 
+def simplify_line(pts, tol_m=50.0):
+    """v3.494: линия [(lat, lng)] без точек, которые отходят от неё меньше чем на tol_m метров (Дуглас — Пекер, без рекурсии)."""
+    n = len(pts)
+    if n < 3:
+        return list(pts)
+    k = math.cos(math.radians(pts[0][0]))
+    xy = [(p[1] * k * 111195.0, p[0] * 111195.0) for p in pts]
+    keep, stack, tol2 = {0, n - 1}, [(0, n - 1)], tol_m * tol_m
+    while stack:
+        a, b = stack.pop()
+        (ax, ay), (bx, by) = xy[a], xy[b]
+        dx, dy = bx - ax, by - ay
+        ln, best, bi = dx * dx + dy * dy, tol2, -1
+        for i in range(a + 1, b):
+            x, y = xy[i][0] - ax, xy[i][1] - ay
+            t = max(0.0, min(1.0, (x * dx + y * dy) / ln)) if ln else 0.0
+            d = (x - t * dx) ** 2 + (y - t * dy) ** 2
+            if d > best:
+                best, bi = d, i
+        if bi > 0:
+            keep.add(bi)
+            stack += [(a, bi), (bi, b)]
+    return [pts[i] for i in sorted(keep)]
+
+
 def _wkt_vertices(wkt):
     """Вершины полигона Mapon (v3.55): список [lat, lng] без замыкающей точки; та же логика порядка, что у _wkt_center."""
     nums = re.findall(r"-?\d+(?:\.\d+)?", str(wkt or ""))
