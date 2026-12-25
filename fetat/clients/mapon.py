@@ -331,6 +331,7 @@ ROUTE_LIST_URL = "https://mapon.com/api/v1/route/list.json"
 ROUTES_KEEP_DAYS = 4            # v3.242: общая история отрезков route/list на машину (стоянки, проезды, Truck Info)
 ROUTES_TTL = 600                # хвост догружаем не чаще раза в 10 мин
 ROUTES_FULL_SEC = 6 * 3600      # полная перезагрузка 4 суток — раз в 6 ч (страховка от правок истории в Mapon)
+ROUTES_TAIL_SEC = 24 * 3600     # хвост — не короче суток: смена по GPS видит и поздно дошедшие точки Mapon
 _routes_cache = {}              # unit_id -> {"at", "full_at", "routes", "memo"}
 _routes_lock = threading.Lock()
 
@@ -365,7 +366,9 @@ def _route_list(unit_id, frm, till, polyline=True):
 def unit_routes(unit_id, max_age=ROUTES_TTL):
     """v3.242: отрезки route/list за ROUTES_KEEP_DAYS суток с кешем. Раз в max_age догружается только хвост —
     с начала предпоследнего отрезка (он и последний могли измениться), раньше — из кеша.
-    Полная загрузка — первый раз и раз в ROUTES_FULL_SEC. Ошибка догрузки — отдаём прежнее (warn), ошибка полной — исключение.
+    Полная загрузка — первый раз и раз в ROUTES_FULL_SEC: берёт DRIVE_DAYS суток одним запросом, из него же —
+    вождение по суткам (unit_driving_days). Mapon отдаёт отрезки, пересекающие окно, целиком, поэтому короткое окно
+    можно вырезать из длинного (сверено 25.12 на 43 машинах: 2 / 4 / 7 суток — без расхождений). Ошибка догрузки — отдаём прежнее (warn), ошибка полной — исключение.
     -> (routes, memo): memo — словарь для производных (стоянки, проезды) этой версии отрезков."""
     import time
     now = time.time()
@@ -375,10 +378,12 @@ def unit_routes(unit_id, max_age=ROUTES_TTL):
     lo = now - ROUTES_KEEP_DAYS * 86400
     starts = [s for s in (_rts(r.get("start")) for r in (c["routes"][-2:] if c else [])) if s]
     if not c or not starts or now - c["full_at"] >= ROUTES_FULL_SEC:
-        routes = _route_list(unit_id, lo, now)
+        week = _route_list(unit_id, now - DRIVE_DAYS * 86400, now)
+        _drive_days_cache[unit_id] = {"at": now, "data": _driving_by_day(week, now)}
+        routes = [r for r in week if (_rts(r.get("end")) or now) > lo]
         full_at = now
     else:
-        frm = min(starts)
+        frm = min(starts + [now - ROUTES_TAIL_SEC])
         try:
             tail = _route_list(unit_id, frm, now)
         except Exception as _e:
@@ -537,86 +542,75 @@ DRIVE_DAYS_TTL = 6 * 3600
 _drive_days_cache = {}          # unit_id -> {"at", "data"}
 
 
-def unit_driving_days(unit_id, days=7):
-    """{"YYYY-MM-DD": секунды движения} по суткам UTC за days дней (кеш DRIVE_DAYS_TTL).
+DRIVE_DAYS = 7
+
+
+def _driving_by_day(routes, now):
+    """Отрезки route/list -> {"YYYY-MM-DD": секунды движения} по суткам UTC; идущая поездка — до now."""
+    out = {}
+    for r in routes:
+        if r.get("type") != "route":
+            continue
+        s_ts = _rts(r.get("start"))
+        e_ts = _rts(r.get("end")) if (r.get("end") or {}).get("time") else now
+        if s_ts is None or e_ts is None:
+            continue
+        # отрезок через полночь делим по суткам
+        while s_ts < e_ts:
+            day0 = datetime.fromtimestamp(s_ts, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+            nxt = min(e_ts, (day0 + timedelta(days=1)).timestamp())
+            k = day0.strftime("%Y-%m-%d")
+            out[k] = out.get(k, 0) + (nxt - s_ts)
+            s_ts = nxt
+    return out
+
+
+def unit_driving_days(unit_id):
+    """{"YYYY-MM-DD": секунды движения} по суткам UTC за DRIVE_DAYS дней (кеш DRIVE_DAYS_TTL).
+    Считается при полной загрузке unit_routes — отдельного запроса нет.
     Ошибка — пустой dict (определение экипажа тогда только по тахографу)."""
     import time
-    now = time.time()
     c = _drive_days_cache.get(unit_id)
-    if c and now - c["at"] < DRIVE_DAYS_TTL:
+    if c and time.time() - c["at"] < DRIVE_DAYS_TTL:
         return c["data"]
-    out = {}
     try:
-        d = mapon_get("https://mapon.com/api/v1/route/list.json",
-                      {"key": MAPON_API_KEY, "unit_id": unit_id,
-                       "from": _iso_utc(now - days * 86400), "till": _iso_utc(now)}, timeout=30)
-        for u in (d.get("data") or {}).get("units") or []:
-            for r in u.get("routes") or []:
-                if r.get("type") != "route":
-                    continue
-                try:
-                    s_raw = (r.get("start") or {}).get("time")
-                    e_raw = (r.get("end") or {}).get("time")
-                    s_ts = datetime.strptime(s_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
-                    e_ts = (datetime.strptime(e_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
-                            if e_raw else now)
-                except Exception as _e:
-                    warn("mapon:335", _e)
-                    continue
-                # отрезок через полночь делим по суткам
-                while s_ts < e_ts:
-                    day0 = datetime.fromtimestamp(s_ts, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-                    nxt = min(e_ts, (day0 + timedelta(days=1)).timestamp())
-                    k = day0.strftime("%Y-%m-%d")
-                    out[k] = out.get(k, 0) + (nxt - s_ts)
-                    s_ts = nxt
-    except Exception:
-        return c["data"] if c else {}
-    _drive_days_cache[unit_id] = {"at": now, "data": out}
-    return out
+        unit_routes(unit_id, max_age=0)      # сроки одинаковые: устарели сутки вождения — пора и полной загрузке
+    except Exception as _e:
+        warn("mapon:drive_days", _e)
+    c = _drive_days_cache.get(unit_id)
+    return c["data"] if c else {}
 
 
 ROUTE_SEG_TTL = 300             # v3.104: смена по GPS — история свежая, кеш 5 минут
 
 
-_route_seg_cache = {}           # unit_id -> {"at", "data"}
-
-
 def unit_route_segments(unit_id, hours=48):
     """v3.104: поездки и стоянки трака за последние hours часов (route/list) — для смены по GPS:
     [{"k": "route" | "stop", "s": ts, "e": ts, "m": метры}] по времени. Идущая поездка / стоянка (без конца) —
-    до сейчас. Кеш ROUTE_SEG_TTL. Ошибка — прежние данные или [] (расчёт тогда без поправки по GPS)."""
+    до сейчас. Из общей истории unit_routes, не старше ROUTE_SEG_TTL. Ошибка — [] (расчёт тогда без поправки по GPS)."""
     import time
     if not MAPON_API_KEY:
         return []
-    now = time.time()
-    c = _route_seg_cache.get(unit_id)
-    if c and now - c["at"] < ROUTE_SEG_TTL:
-        return c["data"]
-    out = []
     try:
-        d = mapon_get("https://mapon.com/api/v1/route/list.json",
-                      {"key": MAPON_API_KEY, "unit_id": unit_id,
-                       "from": _iso_utc(now - hours * 3600), "till": _iso_utc(now)}, timeout=30)
-        for u in (d.get("data") or {}).get("units") or []:
-            for r in u.get("routes") or []:
-                k = r.get("type")
-                if k not in ("route", "stop"):
-                    continue
-                try:
-                    s_raw = (r.get("start") or {}).get("time")
-                    e_raw = (r.get("end") or {}).get("time")
-                    s_ts = datetime.strptime(s_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
-                    e_ts = (datetime.strptime(e_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
-                            if e_raw else now)
-                except Exception as _e:
-                    warn("mapon:route_seg", _e)
-                    continue
-                out.append({"k": k, "s": s_ts, "e": e_ts, "m": float(r.get("distance") or 0)})
-        out.sort(key=lambda x: x["s"])
-    except Exception:
-        return c["data"] if c else []
-    _route_seg_cache[unit_id] = {"at": now, "data": out}
+        routes, memo = unit_routes(unit_id, max_age=ROUTE_SEG_TTL)
+    except Exception as _e:
+        warn("mapon:route_seg", _e)
+        return []
+    key = ("segs", hours)
+    if key in memo:
+        return memo[key]
+    now = time.time()
+    out = []
+    for r in routes:
+        if r.get("type") not in ("route", "stop"):
+            continue
+        s_ts = _rts(r.get("start"))
+        e_ts = _rts(r.get("end")) if (r.get("end") or {}).get("time") else now
+        if s_ts is None or e_ts is None or e_ts <= now - hours * 3600:
+            continue
+        out.append({"k": r["type"], "s": s_ts, "e": e_ts, "m": float(r.get("distance") or 0)})
+    out.sort(key=lambda x: x["s"])
+    memo[key] = out
     return out
 
 
@@ -707,9 +701,11 @@ def _load_objects():
             items.append({"name": (o.get("name") or "").strip(), "gid": str(o.get("group_id") or ""), "poly": pts,
                           "bbox": (min(la), max(la), min(ln), max(ln)),
                           "c": (sum(la) / len(la), sum(ln) / len(ln))})
-    except Exception:
+    except Exception as _e:
         if _mobj_cache["items"] is not None:
             return _mobj_cache["items"]
+        warn("mapon:objects", _e)
+        now -= MAPON_OBJ_TTL - 60        # первая загрузка не удалась — повтор через минуту, а не через 6 ч без зон
     _mobj_cache.update(at=now, items=items)
     return items
 

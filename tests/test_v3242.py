@@ -46,7 +46,7 @@ class RoutesCache(unittest.TestCase):
             M._routes_cache[1]["at"] -= M.ROUTES_TTL + 1
             st2 = M.unit_stops(1, days=4, min_sec=15 * 60)
         self.assertEqual(len(calls), 2)
-        self.assertAlmostEqual(calls[1], n - 20 * H, delta=2)          # хвост с начала предпоследнего
+        self.assertAlmostEqual(calls[1], n - 24 * H, delta=2)          # v3.499: хвост — не короче суток
         self.assertEqual([x["address"] for x in st2], ["A", "B"])        # без дублей
         self.assertFalse(st2[-1]["now"])
         self.assertEqual(len(M._routes_cache[1]["routes"]), 4)
@@ -69,7 +69,7 @@ class RoutesCache(unittest.TestCase):
             M._routes_cache[3]["full_at"] -= M.ROUTES_FULL_SEC
             M.unit_routes(3)
         frm = f.call_args_list[1][0][1]
-        self.assertAlmostEqual(frm, n - M.ROUTES_KEEP_DAYS * 86400, delta=5)
+        self.assertAlmostEqual(frm, n - M.DRIVE_DAYS * 86400, delta=5)
 
     def test_passes_error_empty(self):
         with mock.patch.object(M, "_route_list", side_effect=RuntimeError("mapon")):
