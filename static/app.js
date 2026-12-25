@@ -241,6 +241,8 @@ document.querySelectorAll(".main-tab-btn").forEach((btn) => {
       panel.hidden = panel.id !== `tab-${target}`;
     });
 
+    sideForTab(target);   // «Архив трипов»: боковые панели закрыть, при уходе — вернуть
+
     if (target === "route" && !routeTabShown) {
       routeTabShown = true;
       if (window.googleMapsReady && window.initRouteTab) {

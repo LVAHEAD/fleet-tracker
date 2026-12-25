@@ -76,6 +76,32 @@ const SIDE_KEEP = [
    или крестик; открытие одной панели закрывает другую (это действие диспетчера). SIDE_KEEP читает notebook.js
    (страница /notebook), поэтому константа оставлена. */
 
+/* «Архив трипов» (решение Владимира 25.12): при входе боковые панели закрываются, а открытая там ложится поверх таблицы
+   (body.tab-archive в style.css). Уходим из архива — возвращаем те, что были открыты, если вместо них не открыли другую. */
+let sideBack = null;
+function sideForTab(target) {
+  const b = document.body, arch = target === "archive";
+  if (arch === b.classList.contains("tab-archive")) return;
+  const nb = typeof Notebook !== "undefined" ? { open: Notebook.open, close: Notebook.close, isOpen: () => b.classList.contains("nb-open") } : null;
+  const right = [window.fleetMapPanel, nb, window.etaCalc, window.fleetBellPanel].filter(Boolean);
+  if (arch) {
+    const unit = window.etaCalcUnit;                 // ⏱ при закрытии забывает машину строки — вернём её вместе с панелью
+    const r = right.find((p) => p.isOpen()), l = window.leftPanel && window.leftPanel.isOpen();
+    sideBack = { r, l, ec: r && r === window.etaCalc && unit && ecLast ? ecLast : null };
+    right.forEach((p) => { if (p.isOpen()) p.close(); });
+    if (l) window.leftPanel.close();
+    b.classList.add("tab-archive");
+    return;
+  }
+  b.classList.remove("tab-archive");
+  const back = sideBack || {};
+  sideBack = null;
+  if (back.r && !right.some((p) => p.isOpen())) {
+    if (back.ec) ecFromRow(back.ec.id, true, back.ec.k); else back.r.open();
+  }
+  if (back.l && !window.leftPanel.isOpen()) window.leftPanel.open();
+}
+
 window.whenGoogleMaps = function (fn) {
   if (window.googleMapsReady) fn();
   else (window._gmQueue = window._gmQueue || []).push(fn);

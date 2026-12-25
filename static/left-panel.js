@@ -80,6 +80,8 @@ Fleet ETA Tracker — левая выезжалка (v3.56): как правая
     if (!isOpen()) set(true); else switchSection(name);
   };
 
+  window.leftPanel = { open: () => set(true), close: () => set(false), isOpen };   // для sideForTab (side-panels.js)
+
   try { const s = localStorage.getItem(SEC_KEY); section = s === "links" || s === "help" || s === "addr" ? s : "bans"; } catch (e) { /* ignore */ }
   showSection(section);
   try { if (localStorage.getItem(KEY) === "1") set(true); } catch (e) { /* ignore */ }
