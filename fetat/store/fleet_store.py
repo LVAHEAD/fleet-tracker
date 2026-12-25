@@ -307,7 +307,7 @@ class FleetDoneFS:
         r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=20))
         return [_decode_doc(x["document"]) for x in r.json() if x.get("document")]
 
-    LIST_FIELDS = ("row", "owner", "completed_at", "completed_by", "hist_marks", "hist_state", "hist_flags", "hist_far", "hist_from", "hist_to",
+    LIST_FIELDS = ("row", "owner", "completed_at", "completed_by", "hist_marks", "hist_state", "hist_flags", "hist_far", "hist_apart", "hist_from", "hist_to",
                    "hist_tot", "lc", "uc")
 
     def page(self, before, n):

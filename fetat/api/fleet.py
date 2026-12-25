@@ -162,9 +162,10 @@ def api_fleet_hist_fill():
         if body.get("codes"):
             from fetat.services.trip_codes import fill_codes
             return jsonify({"ok": True, "res": fill_codes(max(1, min(int(body["codes"]), 300)))})
-        if body.get("far"):         # {far: N, save: true} — пометка «цепочка неполная» старым трипам; без save — только показать
-            from fetat.services.trip_codes import fill_far
-            return jsonify({"ok": True, "res": fill_far(max(1, min(int(body["far"]), 500)), save=body.get("save") is True)})
+        if body.get("chain"):       # {chain: N, save: true} — пометка «цепочка неполная» старым трипам; без save — только показать
+            from fetat.services.trip_hist import fill_chain
+            return jsonify({"ok": True, "res": fill_chain(max(1, min(int(body["chain"]), 500)), save=body.get("save") is True,
+                                                          skip=max(0, int(body.get("skip") or 0)))})
         n = max(1, min(int(body.get("limit") or 5), 20))
         return jsonify({"ok": True, "res": fill_pending(n, force=bool(body.get("rescan")))})
     except Exception as e:

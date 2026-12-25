@@ -38,8 +38,8 @@
   const cmt = (t) => [t.com].concat(t.pts.map((p) => p.com)).filter(Boolean).join(" · ");
   const cnt = (t, k) => t.pts.filter((p) => !p.swap && p.lo === k).length;
   const trk = (t) => { const o = []; t.pts.forEach((p) => (p.swap || []).forEach((x) => { if (x && !o.includes(x)) o.push(x); })); return o; };
-  // цепочка тягачей неполная: между отмеченными перецепами дыра (chain) или в точке стоял не тягач трипа (far)
-  const inc = (t) => (t.far && t.far.length ? "в точке " + t.far.map((f) => N[f[0]] || f[0]).join(", ") + " тягача трипа не было" : t.flags.includes("chain") ? "между перецепами не хватает смены тягача" : "");
+  // цепочка тягачей неполная: прицеп был не с тягачом трипа (apart), в точке стоял не он (far) или между перецепами дыра (chain)
+  const inc = (t) => (t.apart && t.apart.km ? "прицеп был без тягача трипа, до " + km(t.apart.km) + " км" : t.far && t.far.length ? "в точке " + t.far.map((f) => N[f[0]] || f[0]).join(", ") + " тягача трипа не было" : t.flags.includes("chain") ? "между перецепами не хватает смены тягача" : "");
   const mini = (t) => {
     const w = ["D", "B", "S", "R"].reduce((a, k) => a + (t.tot[k] || 0), 0) || 1;
     return `<span class="ar-mini" title="езда ${hm(t.tot.D)} · перерывы ${hm(t.tot.B)} · на точках ${hm(t.tot.S)} · отдых ${hm(t.tot.R)}">` +
@@ -212,6 +212,9 @@
     curHist = h || null;
     if (t.flags.includes("cut")) W.push("Начало трипа было старше 31 суток: Mapon его уже не отдал, история неполная.");
     if (t.flags.includes("chain")) W.push("Цепочка неполная: между перецепами не хватает смены тягача.");
+    if (t.apart && t.apart.km) {
+      W.push(`Цепочка неполная: прицеп ${t.trl} был не с тягачом трипа с ${ft(t.apart.from)} по ${ft(t.apart.to)} (до ${km(t.apart.km)} км). Груз там вёз другой тягач, смену не отметили или отметили не в то время. Прицеп прошёл ${km(t.apart.tkm)} км, а км, езда и путь ниже — по тягачу.`);
+    }
     if (t.far && t.far.length) {
       W.push("Цепочка неполная: " + t.far.map((f) => `в ${N[f[0]] || f[0]} ${(t.pts.find((p) => p.n === f[0]) || { t: "" }).t} — ${km(f[1])} км`).join(", ") +
         " до тягача трипа. Груз там вёз другой тягач, смену не отметили: км, езда и путь могут быть не по этому грузу.");

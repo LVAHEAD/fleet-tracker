@@ -11,6 +11,7 @@ import threading
 import time
 
 from fetat.clients.mapon import _route_list
+from fetat.domain.trip_archive import apart
 from fetat.domain.trip_history import KEEP_SEC, build, compact, done_window, split_legs, track
 from fetat.utils.log import warn
 
@@ -105,16 +106,56 @@ def fill_one(rid, find, now):
     except Exception:
         FLEET_HIST.remove(rid)      # трип успели вернуть во Флот — хронология не нужна
         raise
-    try:                            # точки, где тягача трипа не было, — «цепочка неполная»
-        from fetat.services.trip_codes import _units, trip_far
-        FLEET_DONE.update(rid, {"hist_far": json.dumps(trip_far(rec, FLEET_HIST.get(rid) or {}, _units()))})
-    except Exception as e:
-        warn("trip-far", e)
+    try:
+        FLEET_DONE.update(rid, chain_fields(rec, FLEET_HIST.get(rid) or {}, find, now))
+    except Exception as e:          # не вышло — доберёт {chain: N} в /api/fleet/hist-fill
+        warn("trip-chain", e)
     try:
         track_one(rid, {}, find, now)
     except Exception as e:          # хронология уже записана, путь доберёт очередь
         warn("trip-track", e)
     return "ok"
+
+
+def chain_fields(rec, hist, find, now, units=None, memo=None):
+    """Полная ли цепочка тягачей → поля fleet_done. hist_apart — по прицепу (domain/trip_archive.apart): груз едет в нём;
+    пути прицепа нет (нет GPS, старше 31 суток) — hist_far: точки, где в момент ✓ не было тягача трипа."""
+    from fetat.services.trip_codes import _units, trip_far
+    h, row, res = json.loads(hist.get("hist") or "{}"), json.loads(rec.get("row") or "{}"), None
+    a, b = (h.get("from") or 0) / 1000, (h.get("to") or 0) / 1000
+    u = find(row["trailer"]) if row.get("trailer") and a > now - KEEP_SEC else None
+    if u and b > a:
+        res = apart(json.loads(hist.get("raw") or "[]"), compact(_trip_hist_raw(u["unit_id"], a - 12 * 3600, b, now), a, b), a, b)
+    far = [] if res else trip_far(rec, hist, _units() if units is None else units, memo)
+    return {"hist_apart": json.dumps(res), "hist_far": json.dumps(far)}
+
+
+def fill_chain(limit, save=False, budget=25.0, skip=0):
+    """Пометка «цепочка неполная» трипам, записанным раньше. save=False — только показать (skip — сколько уже смотрели).
+    -> {ok, err, left, found: [[id, машина, прицеп, apart, far]]}."""
+    from fetat.services.trip_codes import _units
+    from fetat.store.fleet_store import FLEET_DONE, FLEET_HIST
+    t0, memo, units, find = time.time(), {}, _units(), _find_by_name()
+    todo = [r for r in FLEET_DONE.all() if r.get("hist_state") == "ok" and "hist_apart" not in r]
+    todo = sorted(todo, key=lambda r: int(r.get("completed_at") or 0))[skip:]     # старые раньше: у них Mapon скоро всё сотрёт
+    res = {"ok": 0, "err": 0, "left": len(todo), "found": []}
+    for r in todo[:limit]:
+        if time.time() - t0 > budget:
+            break
+        rid = str(r["id"])
+        res["left"] -= 1
+        try:
+            f = chain_fields(r, FLEET_HIST.get(rid) or {}, find, time.time(), units, memo)
+            if save:
+                FLEET_DONE.update(rid, f)
+            ap, far, row = json.loads(f["hist_apart"]), json.loads(f["hist_far"]), json.loads(r.get("row") or "{}")
+            if far or (ap or {}).get("km"):
+                res["found"].append([rid, row.get("unit"), row.get("trailer"), ap, far])
+            res["ok"] += 1
+        except Exception as e:
+            res["err"] += 1
+            warn("trip-chain", e)
+    return res
 
 
 def track_one(rid, rec, find, now):

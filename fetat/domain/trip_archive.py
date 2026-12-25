@@ -43,7 +43,7 @@ def archive_row(rec):
             "cl": str(row.get("client") or "").strip(), "ref": str(row.get("ref") or ""), "disp": str(row.get("disp") or rec.get("owner") or ""),
             "owner": rec.get("owner") or "", "at": int(rec.get("completed_at") or 0), "by": rec.get("completed_by") or "",
             "team": row.get("crew") == "team", "com": str(row.get("tcom") or ""), "lc": rec.get("lc") or "", "uc": rec.get("uc") or "", "pts": pts,
-            "state": rec.get("hist_state") or "", "flags": [f for f in str(rec.get("hist_flags") or "").split(",") if f], "far": _js(rec.get("hist_far"), []),
+            "state": rec.get("hist_state") or "", "flags": [f for f in str(rec.get("hist_flags") or "").split(",") if f], "far": _js(rec.get("hist_far"), []), "apart": _js(rec.get("hist_apart"), None),
             "from": rec.get("hist_from") if ok else None, "to": rec.get("hist_to") if ok else None,
             "tot": _js(rec.get("hist_tot"), None) if ok else None}
 
@@ -67,6 +67,33 @@ def far_points(row, given, marks, raw, place):
             km = min(haversine_km(g[4], g[5], geo[0], geo[1]) for g in near)
             if km > FAR_KM:
                 out.append([n, round(km)])
+    return out
+
+
+APART_KM = 50             # прицеп и тягач стоят дальше друг от друга — врозь (ночёвка тягача рядом с прицепом — до ~20 км)
+APART_STOP = 15 * 60      # с: сравниваем, только пока оба стоят: у езды известно лишь место начала
+APART_MIN = 3600          # с: врозь меньше часа за трип — не считаем
+
+
+def apart(raw, trailer, a, b):
+    """Груз едет в прицепе: когда за [a, b] (сек) он был не с тягачом трипа — смену тягача не отметили.
+    raw — отрезки тягачей fleet_hist, trailer — отрезки прицепа в том же виде (compact).
+    -> {from, to (мс), km — самое большое расстояние, tkm — путь прицепа} или {tkm}, если всё время вместе; None — пути прицепа нет."""
+    if not any(g[0] for g in trailer or []):
+        return None
+    out = {"tkm": round(sum(g[3] * max(0, min(g[2], b) - max(g[1], a)) / max(g[2] - g[1], 1) for g in trailer if g[0]))}
+    sec, far, t0, t1 = 0, 0, None, None
+    for g in (g for part in raw or [] for g in part.get("segs") or [] if not g[0] and g[4] is not None):
+        for x in trailer:
+            s, e = max(g[1], x[1], a), min(g[2], x[2], b)
+            if x[0] or x[4] is None or e - s < APART_STOP:
+                continue
+            km = haversine_km(g[4], g[5], x[4], x[5])
+            if km > APART_KM:
+                sec, far = sec + e - s, max(far, km)
+                t0, t1 = min(s, t0 or s), max(e, t1 or e)
+    if sec >= APART_MIN:
+        out.update({"from": int(t0 * 1000), "to": int(t1 * 1000), "km": round(far)})
     return out
 
 
