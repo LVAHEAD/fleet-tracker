@@ -104,6 +104,13 @@
     } catch (x) { return { k: "na", txt: "" }; }
   }
 
+  // прежние цифры, пока идёт расчёт: «на 22:40» (не сегодня — с датой); моложе 5 мин не помечаем
+  function oldTxt(ms) {
+    if (!ms || Date.now() - ms < 300000) return "";
+    const d = new Date(ms), z = (n) => String(n).padStart(2, "0"), hm = z(d.getHours()) + ":" + z(d.getMinutes());
+    return "на " + (d.toDateString() === new Date().toDateString() ? "" : z(d.getDate()) + "/" + z(d.getMonth() + 1) + " ") + hm;
+  }
+
   const DEF_BG = "#eef0f4";
   function card(t) {
     const pts = t.pts || [];
@@ -131,7 +138,7 @@
     else {
       const km = nx.km != null ? Math.round(nx.km) + " км · " : "";
       const l1 = `<div class="l1"><span class="n">${NUM[k] || k + 1}</span><span class="tg1">${esc(nx.t)}</span><span class="wd">${nx.w ? win(nx.w) : "окна нет"}</span></div>`;
-      const l2 = `<div class="l2">${km}🕓 ${m ? esc(m[1] + " " + m[2]) : "—"}${chips}${t.error ? `<span class="mc-err"> ${esc(t.error)}</span>` : ""}</div>`;
+      const l2 = `<div class="l2">${km}🕓 ${m ? esc(m[1] + " " + m[2]) : "—"}${chips}${t.wait && oldTxt(t.old) ? `<span class="old" title="Прежний расчёт, новый идёт">${oldTxt(t.old)}</span>` : ""}${t.error ? `<span class="mc-err"> ${esc(t.error)}</span>` : ""}</div>`;
       const l3 = nxt && !nxt.done ? `<div class="l3"><span class="n3">${NUM[k + 1] || k + 2}</span><span class="t3">${esc(nxt.t)}</span><span class="w3">${win(nxt.w)}${nxt.km != null ? (nxt.w ? " · " : "") + Math.round(nxt.km) + " км" : ""}</span></div>` : "";
       body = l1 + l2 + l3;
     }
@@ -196,7 +203,9 @@
     const old = new Map(((cur && cur.trips) || []).map((t) => [t.id, t]));
     return trips.map((t) => {
       const o = t.wait ? old.get(t.id) : null;
-      return o && ptsKey(o) === ptsKey(t) ? Object.assign({}, o, { wait: true }) : t;
+      if (!o || ptsKey(o) !== ptsKey(t) || (o.wait && !o.old)) return t;
+      const at = o.old || cur.at || 0;         // на какое время цифры на экране
+      return (t.old || 0) > at ? t : Object.assign({}, o, { wait: true, old: at });
     });
   }
 

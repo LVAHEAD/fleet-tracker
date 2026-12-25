@@ -12,6 +12,7 @@ from fetat import APP_VERSION
 from fetat.api.calc import _calc_key, _calc_one, _calc_pool
 from fetat.api.meta import current_user_email
 from fetat.domain.dispatchers import get_dispatchers
+from fetat.services import last_calc
 from fetat.store.fleet_store import FLEET_STORE, fleet_owner
 from fetat.utils.log import warn
 from fetat.utils.text import canon_email
@@ -202,17 +203,20 @@ def api_m_trips():
     except ValueError:
         pass
     # свои трипы считаются первыми; порядок карточек от этого не меняется
-    jobs = {}
+    jobs, pays = {}, [_row_payload(d["data"]) for d, _o in pick]
     for i in sorted(range(len(pick)), key=lambda i: pick[i][1] != me):
-        jobs[i] = _m_job(_row_payload(pick[i][0]["data"]), user)
+        jobs[i] = _m_job(pays[i], user)
     wait_futures(jobs.values(), timeout=part)
     cards, waiting = [], 0
     for i, (d, owner) in enumerate(pick):
         ready = jobs[i].done()
-        c = _card(str(d["id"]), d["data"], tags.get(owner, ""), jobs[i].result() if ready else None)
+        res, at = (jobs[i].result(), None) if ready else last_calc.last(pays[i])   # ещё считается — прежние цифры
+        c = _card(str(d["id"]), d["data"], tags.get(owner, ""), res)
         if not ready:
             c.pop("error", None)
             c["wait"] = True
+            if at:
+                c["old"] = at * 1000       # на какое время эти цифры (мс)
             waiting += 1
         cards.append(c)
     return jsonify({"ok": True, "me": me, "all": want_all, "trips": cards, "wait": waiting})

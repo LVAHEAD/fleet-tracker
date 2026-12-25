@@ -10,6 +10,7 @@ from flask import Blueprint, jsonify, request
 from fetat.api.meta import current_user_email
 from fetat.clients.google_routes import set_route_ctx
 from fetat.domain.tacho import calc_plan
+from fetat.services import last_calc
 from fetat.services.corridors import corridor_options
 from fetat.services.fleet_calc import calc_row
 from fetat.services.route_calc import from_crew, route_calc, unit_seed
@@ -63,6 +64,7 @@ def _calc_one(payload, user):
         body, code = calc_row(payload)
     if code == 200 and isinstance(body, dict) and not body.get("error"):
         _calc_store(key, body, now)
+        last_calc.remember(payload, body)
     return body, code
 
 

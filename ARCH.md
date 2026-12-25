@@ -30,6 +30,7 @@
 | `fetat/domain/freights.py` | база фрахтов, контрактники, похожие рейсы |
 | `fetat/domain/dispatchers.py` | лист «Диспетчеры»: инициалы, цвета, кто назначает; список по умолчанию; `can_assign` |
 | `fetat/services/fleet_calc.py` | строка Флота: `calc_row(payload) -> (ответ, код)` и блоки `_unit_status`, `_add_trailer_info`, `_apply_points_done`, `_add_tacho`, `_add_route_context`, `_add_code_badges`; следующие точки `calc_extra_stops` |
+| `fetat/services/last_calc.py` | последний готовый расчёт строк (память + документ `fleet_last_calc/all`, запись раз в 10 мин): `/m` показывает прежние ETA «на ЧЧ:ММ», пока считается новое; на расчёт не влияет |
 | `fetat/services/gusage.py` | лог `/gusage`: наш счёт (`routes_stats`) и счёт Google по суткам Google и часам Риги (ключи, ошибки), текст для Claude; прогноз месяца `month_forecast` |
 | `fetat/services/corridors.py` | точки маршрута по правилам + выбор коридора через Google, когда «впритык» (`resolve_waypoints`, `fleet_waypoints_resolved`); v3.32 — выбор диспетчера (`corridor` в трипе / From → To) и меню с км (`corridor_options`, `/api/corridors`) |
 | `fetat/services/route_calc.py` | From → To: `route_calc(payload) -> (ответ, код)`, мультимаршрут с паромами |
