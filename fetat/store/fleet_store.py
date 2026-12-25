@@ -261,6 +261,13 @@ class FleetDoneFS:
     def all(self):
         return fs_query(FLEET_DONE_COLL)
 
+    def last(self, n):
+        """v3.496: n последних завершённых, свежие сверху."""
+        q = {"from": [{"collectionId": FLEET_DONE_COLL}], "limit": int(n),
+             "orderBy": [{"field": {"fieldPath": "completed_at"}, "direction": "DESCENDING"}]}
+        r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=20))
+        return [_decode_doc(x["document"]) for x in r.json() if x.get("document")]
+
     def recent(self, since):
         """v3.493: завершённые с since (мс) — только поля очереди хронологии."""
         q = {"from": [{"collectionId": FLEET_DONE_COLL}],
@@ -299,6 +306,9 @@ class FleetDoneMem:
 
     def all(self):
         return [dict(d) for d in self.docs.values()]
+
+    def last(self, n):
+        return sorted((dict(d) for d in self.docs.values()), key=lambda d: -int(d.get("completed_at") or 0))[:n]
 
     def recent(self, since):
         return [dict(d) for d in self.docs.values() if int(d.get("completed_at") or 0) >= since]

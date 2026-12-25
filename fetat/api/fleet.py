@@ -190,24 +190,20 @@ def api_fleet_archive():
 
 @bp.route("/api/fleet/done")
 def api_fleet_done():
-    """Завершённые трипы, свежие сверху. ?limit=50, ?q= — поиск по машине и точкам."""
+    """Последние завершённые трипы, свежие сверху (?limit=20) — окошко «✓ завершённые»: вернуть завершённый по ошибке.
+    v3.496: читаем только их, а не весь архив; поиск — на вкладке «Архив трипов» (/api/fleet/archive)."""
     try:
-        limit = max(1, min(int(request.args.get("limit", 50)), 1000))
+        limit = max(1, min(int(request.args.get("limit", 20)), 1000))
     except ValueError:
-        limit = 50
-    q = str(request.args.get("q") or "").strip().lower()
+        limit = 20
     user = _fleet_user()
     try:
-        recs = FLEET_DONE.all()
-        if q:
-            recs = [r for r in recs if q in (str(r.get("unit")) + " " + str(r.get("points"))).lower()]
-        recs.sort(key=lambda r: -int(r.get("completed_at") or 0))
         out = []
-        for r in recs[:limit]:
+        for r in FLEET_DONE.last(limit):
             x = done_out(r)
             x["can_reopen"] = can_assign(user) or user == "local" or not x["owner"] or user.lower() == x["owner"]
             out.append(x)
-        return jsonify({"ok": True, "rows": out, "total": len(recs)})
+        return jsonify({"ok": True, "rows": out})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
 

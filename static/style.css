@@ -1275,8 +1275,6 @@ body.sort-manual #fleet-table .col-unit { width: 104px; }
 #fleet-tbody tr.row-blink-rf td.unit-cell .blink-ico[data-k="rf"],
 #fleet-tbody tr.row-blink-fuel td.unit-cell .blink-ico[data-k="fuel"] { display: inline-flex; }   /* v3.232: все активные сразу, без приоритета */   /* v3.130: inline-flex — иконка по центру плашки */
 .done-pop { width: 340px; }
-.done-pop .dp-q { display: block; width: calc(100% - 16px); margin: 5px 8px; padding: 3px 6px; font-size: 9.5px;
-  border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
 
 /* v3.31: общая ширина боковых панелей (карта, Блокнот, калькулятор) по умолчанию и резерв под таблицу */
 :root { --sidew: 500px; --sidelw: 405px; --stop-h: 18px; }   /* --stop-h — v3.173: «Микс», строка точки 22 px (было 28) */

@@ -47,10 +47,9 @@ class CompleteTripTest(unittest.TestCase):
         self.assertNotIn(rid, self._live_ids())
         ch = self.c.get(f"/api/fleet?since={since}", headers=OWNER).get_json()["changes"]
         self.assertTrue(any(str(x["row"]["id"]) == rid and x["deleted"] for x in ch))   # у других — исчезает
-        done = [x for x in self.c.get("/api/fleet/done?q=es08", headers=OWNER).get_json()["rows"]
+        done = [x for x in self.c.get("/api/fleet/done", headers=OWNER).get_json()["rows"]
                 if str(x["row"]["id"]) == rid]
         self.assertEqual(len(done), 1)
-        self.assertEqual(self.c.get("/api/fleet/done?q=nothere", headers=OWNER).get_json()["rows"], [])
         self.assertEqual(done[0]["completed_by"], "janis@gmail.com")
         self.assertEqual(done[0]["row"]["extra"], [{"target": "SE10"}])
         self.assertTrue(done[0]["can_reopen"])
@@ -59,6 +58,14 @@ class CompleteTripTest(unittest.TestCase):
         self.assertIn(rid, self._live_ids())
         self.assertIsNone(FLEET_DONE.get(rid))
         self.assertEqual(FLEET_STORE.get(rid)["data"]["target"], "ES08")
+
+    def test_done_last_20(self):          # v3.496: окошко — только последние, свежие сверху
+        keep = dict(FLEET_DONE.docs)
+        self.addCleanup(lambda: (FLEET_DONE.docs.clear(), FLEET_DONE.docs.update(keep)))
+        for i in range(25):
+            FLEET_DONE.put(str(i), {"row": "{}", "completed_at": 9 * 10**15 + i})
+        rows = self.c.get("/api/fleet/done", headers=OWNER).get_json()["rows"]
+        self.assertEqual([x["completed_at"] - 9 * 10**15 for x in rows], list(range(24, 4, -1)))
 
     def test_rights(self):
         rid = "990000000000102"

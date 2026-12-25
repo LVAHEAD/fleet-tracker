@@ -476,13 +476,12 @@
     }
   };
   function closeDone() { const el = document.getElementById("done-pop"); if (el) el.remove(); }
-  async function openDone(btn, q) {
+  async function openDone(btn) {
     closeDone();
     const pop = document.createElement("div");
     pop.id = "done-pop";
     pop.className = "trash-pop done-pop";
-    pop.innerHTML = '<div class="tp-h"><span>Завершённые <span class="tp-sub">— трипы хранятся всегда</span> <button type="button" class="dp-arch" title="Открыть вкладку «Архив трипов»: путь, точки, отдых">архив →</button></span><button class="tp-x" title="Закрыть">×</button></div>'
-      + '<input class="dp-q" type="search" placeholder="Поиск: машина или точка">'
+    pop.innerHTML = '<div class="tp-h"><span>Завершённые <span class="tp-sub">— последние 20</span> <button type="button" class="dp-arch" title="Открыть вкладку «Архив трипов»: все завершённые, поиск, путь на карте">архив →</button></span><button class="tp-x" title="Закрыть">×</button></div>'
       + '<div class="tp-b">загружаю…</div>';
     document.body.appendChild(pop);
     const r = btn.getBoundingClientRect();
@@ -490,14 +489,10 @@
     pop.style.left = Math.max(8, window.scrollX + r.right - 420) + "px";
     pop.querySelector(".tp-x").addEventListener("click", closeDone);
     pop.querySelector(".dp-arch").addEventListener("click", () => { closeDone(); if (window.tripArchive) window.tripArchive.show(); });
-    const qi = pop.querySelector(".dp-q");
-    qi.value = q || "";
-    let qt = null;
-    qi.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => fill(qi.value), 300); });
     const body = pop.querySelector(".tp-b");
-    async function fill(text) {
+    async function fill() {
       try {
-        const res = await fetch("/api/fleet/done?limit=50" + (text ? "&q=" + encodeURIComponent(text) : ""));
+        const res = await fetch("/api/fleet/done?limit=20");
         const d = await res.json();
         if (!d.ok) throw new Error(d.error);
         if (!d.rows.length) { body.innerHTML = '<div class="tp-empty">пусто</div>'; return; }
@@ -508,7 +503,7 @@
             + `<div class="tp-l"><b>${escapeHtml(w.unit || "—")}</b> <span class="tp-pts" title="${escapeHtml(pts)}">${escapeHtml(pts)}</span></div>`
             + `<div class="tp-m">завершил ${escapeHtml(shortUser(x.completed_by))}, ${fmtTs(x.completed_at)}</div></div>`
             + (x.can_reopen ? '<button class="tp-back" title="Вернуть трип во Флот">↩ вернуть</button>' : "") + "</div>";
-        }).join("") + (d.total > d.rows.length ? `<div class="tp-empty">показаны ${d.rows.length} из ${d.total} — уточните поиск</div>` : "");
+        }).join("");
         body.querySelectorAll(".tp-back").forEach((b) => b.addEventListener("click", async () => {
           const row = b.closest(".tp-r");
           b.disabled = true;
@@ -531,7 +526,7 @@
         body.textContent = "ошибка: " + e.message;
       }
     }
-    fill(qi.value);
+    fill();
   }
   function addDoneButton() {
     const bar = document.getElementById("sort-bar");
@@ -540,7 +535,7 @@
     b.type = "button";
     b.id = "done-btn";
     b.className = "trash-btn done-btn";
-    b.title = "Завершённые трипы — хранятся всегда, можно вернуть во Флот";
+    b.title = "Последние 20 завершённых — вернуть трип во Флот; все — на вкладке «Архив трипов»";
     b.textContent = "✓ завершённые";
     (bar.querySelector(".sb-r") || bar).appendChild(b);
     const bottom = document.getElementById("sort-bar-bottom");
