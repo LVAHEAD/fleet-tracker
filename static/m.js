@@ -172,12 +172,12 @@
     hdr.querySelectorAll("[data-cl]").forEach((b) => b.classList.toggle("on", clF.includes(b.dataset.cl)));
     const v = view(d.trips);
     list.innerHTML = v.length ? v.map(card).join("") : '<p class="m-empty">Трипов нет</p>';
-    cntEl.querySelector("b").textContent = v.length + "/" + d.trips.length;
+    cntEl.querySelector("b").textContent = v.length === d.trips.length ? String(v.length) : v.length + " из " + d.trips.length;   // «11/12» читали как дату
     const t = new Date(d.at || Date.now());
     const hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
-    const wait = !stale && d.wait ? d.trips.length - d.wait + "/" + d.trips.length : "";
+    const wait = !stale && d.wait ? d.trips.length - d.wait + " из " + d.trips.length : "";
     showTime(offline ? "нет связи" : wait ? "⏳ " + wait : hm, offline || stale || wait ? "stale" : "");
-    cntEl.title = wait ? "считаю: готово " + wait : stale ? "из памяти телефона, обновление идёт" : "обновлено " + hm;
+    cntEl.title = "Показано трипов: " + v.length + " из " + d.trips.length + "; " + (wait ? "считаю: готово " + wait : stale ? "из памяти телефона, обновление идёт" : "обновлено " + hm);
   }
 
   // v3.455: цвета диспетчеров из листа «Диспетчеры» (как на десктопе) и мой тег — для шапки карточки и кнопок B G K
