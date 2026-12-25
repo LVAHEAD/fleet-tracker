@@ -9,7 +9,7 @@
   if (!tabBtn || !$("tab-archive")) return;
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const N = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"];
-  const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"], DAY = 864e5, PAGE = 50;
+  const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"], DAY = 864e5, PAGE = 100;
   const KN = { D: "езда", P: "короткая стоянка", B: "перерыв", S: "на точке", R: "суточный отдых", W: "недельный отдых" };
   const LEG = ["#2f6fd6", "#d6452f", "#7b3fb5", "#0b8a7a", "#b8860b"];   // линии по тягачам
   const FT = new Intl.DateTimeFormat("ru", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -27,7 +27,8 @@
   const disp = (e) => (typeof dispEntry === "function" && dispEntry(e)) || null;
   const tag = (t) => { const d = disp(t.disp); return d ? `<span class="ar-tg" style="background:${E(d.color)}">${E(d.tag)}</span>` : (t.disp ? `<span title="${E(t.disp)}">${E(t.disp.split("@")[0])}</span>` : no); };
 
-  let T = [], loadedSince = Infinity, loadedAt = 0, seq = 0, curHist = null;
+  // T — загруженные трипы, свежие сверху, без пропусков: всё, что завершено с low; full — загружен весь архив
+  let T = [], low = Infinity, full = false, loadedAt = 0, seq = 0, curHist = null;
   const hist = new Map();
   const st = { q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false, s: "at", up: false, n: PAGE, id: null, cols: null };
 
@@ -37,6 +38,8 @@
   const cmt = (t) => [t.com].concat(t.pts.map((p) => p.com)).filter(Boolean).join(" · ");
   const cnt = (t, k) => t.pts.filter((p) => !p.swap && p.lo === k).length;
   const trk = (t) => { const o = []; t.pts.forEach((p) => (p.swap || []).forEach((x) => { if (x && !o.includes(x)) o.push(x); })); return o; };
+  // цепочка тягачей неполная: между отмеченными перецепами дыра (chain) или в точке стоял не тягач трипа (far)
+  const inc = (t) => (t.far && t.far.length ? "в точке " + t.far.map((f) => N[f[0]] || f[0]).join(", ") + " тягача трипа не было" : t.flags.includes("chain") ? "между перецепами не хватает смены тягача" : "");
   const mini = (t) => {
     const w = ["D", "B", "S", "R"].reduce((a, k) => a + (t.tot[k] || 0), 0) || 1;
     return `<span class="ar-mini" title="езда ${hm(t.tot.D)} · перерывы ${hm(t.tot.B)} · на точках ${hm(t.tot.S)} · отдых ${hm(t.tot.R)}">` +
@@ -46,7 +49,7 @@
   const C = {
     dsp: { h: "Дисп.", g: (t) => (disp(t.disp) || { tag: t.disp }).tag, c: tag },
     at: { h: "Завершён", k: "nw", g: (t) => t.at, c: (t) => ft(t.at) },
-    unit: { h: "Машина", k: "nw", g: (t) => t.unit, c: (t) => `<b>${E(t.unit) || "—"}</b>${t.team && !has("team") ? ' <span title="экипаж">👥</span>' : ""}${trk(t).length && !has("trk") ? ' <span title="был перецеп">⇄</span>' : ""}${has("trl") ? "" : `<br><small>${E(t.trl)}</small>`}` },
+    unit: { h: "Машина", k: "nw", g: (t) => t.unit, c: (t) => `<b>${E(t.unit) || "—"}</b>${t.team && !has("team") ? ' <span title="экипаж">👥</span>' : ""}${trk(t).length && !has("trk") ? ' <span title="был перецеп">⇄</span>' : ""}${inc(t) ? ` <span class="ar-inc" title="Цепочка неполная: ${inc(t)}">неполная</span>` : ""}${has("trl") ? "" : `<br><small>${E(t.trl)}</small>`}` },
     cl: { h: "Клиент", g: (t) => t.cl.toLowerCase(), c: (t) => (E(t.cl) || no) + (has("ref") ? "" : `<br><small>${E(t.ref)}</small>`) },
     from: { h: "Начало", tt: "✓ первой точки", k: "nw", g: (t) => t.from || 0, c: (t) => (t.tot ? ft(t.from) : no) },
     lc: { h: "Загр.", tt: "Код зоны первой загрузки", k: "nw", g: (t) => t.lc, c: (t) => (t.lc ? `<span class="ar-cd">${E(t.lc)}</span>` : no) },
@@ -91,26 +94,54 @@
   }
 
   // ---------- загрузка и фильтры ----------
-  const wantSince = () => (st.d1 ? new Date(st.d1 + "T00:00").getTime() - DAY : st.per ? Date.now() - (st.per + 1) * DAY : 0);
-  async function load(force) {
-    const since = wantSince();
-    if (!force && since >= loadedSince && Date.now() - loadedAt < 3e5) return;
-    const my = ++seq;
+  // «Все» (период не задан) дальше загруженного сами не читаем — по 100 кнопкой «Подгрузить ещё»; задано только «по» — месяц до этой даты, дальше тоже кнопкой
+  const allMode = () => !st.per && !st.d1;
+  const wantSince = () => (st.d1 ? new Date(st.d1 + "T00:00").getTime() - DAY : st.d2 ? new Date(st.d2 + "T00:00").getTime() - 31 * DAY
+    : st.per ? Date.now() - (st.per + 1) * DAY : Math.min(low, Date.now() - 32 * DAY));
+  const api = async (q) => {
+    const d = await fetch("/api/fleet/archive?" + q).then((r) => r.json());
+    if (!d.ok) throw new Error(d.error || "нет ответа");
+    d.rows.forEach((t) => {
+      t.day = iso(t.at);
+      t.hay = [t.unit, t.trl, t.cl, t.ref, t.lc, t.uc].concat(t.pts.map((p) => p.t + (p.swap ? " " + p.swap.join(" ") : ""))).join(" ").toLowerCase();
+    });
+    return d;
+  };
+  async function load() {
+    const want = full ? 0 : Math.min(low, wantSince()), older = !full && want < low;
+    if (!older && Date.now() - loadedAt < 3e5) return;
+    // старое уже есть — обновляем только последний месяц: давние трипы не меняются
+    const since = older ? want : Math.max(want, Date.now() - 32 * DAY), my = ++seq;
     $("ar-sum").textContent = "Загружаю трипы…";
     try {
-      const d = await fetch("/api/fleet/archive?since=" + Math.max(0, Math.round(since))).then((r) => r.json());
+      const d = await api("since=" + Math.max(0, Math.round(since)));
       if (my !== seq) return;
-      if (!d.ok) throw new Error(d.error || "нет ответа");
-      T = d.rows;
-      T.forEach((t) => {
-        t.day = iso(t.at);
-        t.hay = [t.unit, t.trl, t.cl, t.ref, t.lc, t.uc].concat(t.pts.map((p) => p.t + (p.swap ? " " + p.swap.join(" ") : ""))).join(" ").toLowerCase();
-      });
-      loadedSince = since; loadedAt = Date.now();
+      T = d.rows.concat(T.filter((t) => t.at < since));
+      low = Math.min(low, since); loadedAt = Date.now();
       ui(); table();
     } catch (e) {
       if (my === seq) $("ar-sum").textContent = "Не удалось загрузить архив: " + e.message;
     }
+  }
+  // «Все»: следующие 100 (или весь остаток — для поиска по всему архиву)
+  async function older(rest) {
+    const my = ++seq, m = $("ar-more"), w = $("ar-whole");
+    m.disabled = w.disabled = true;
+    (rest ? w : m).textContent = "Загружаю…";
+    try {
+      do {
+        const n = rest ? 1000 : PAGE, d = await api(`before=${Math.round(low)}&limit=${n}`);
+        if (my !== seq) return;
+        const has = new Set(T.map((t) => t.id)), add = d.rows.filter((t) => !has.has(t.id));   // граница включительно — повторы отсеиваем
+        T = T.concat(add);
+        full = !d.more || !add.length;
+        low = full ? 0 : d.rows[d.rows.length - 1].at;
+        st.n += PAGE;
+      } while (rest && !full);
+      ui(); table();
+    } catch (e) {
+      if (my === seq) { table(); $("ar-sum").textContent = "Не удалось загрузить архив: " + e.message; }
+    } finally { m.disabled = w.disabled = false; }
   }
   function list() {
     const q = st.q.toLowerCase().trim(), a = st.d1 || (st.per && !st.d2 ? iso(Date.now() - st.per * DAY) : ""), b = st.d2, g = C[st.s].g;
@@ -134,14 +165,19 @@
   }
   function table() {
     const r = list(), w = r.filter((t) => t.tot), sk = w.reduce((s, t) => s + t.tot.km, 0);
-    $("ar-sum").innerHTML = `Трипов: <b>${r.length}</b> · с хронологией: <b>${w.length}</b>` +
+    const part = allMode() && !full, flt = !!(st.q.trim() || st.cl || st.dsp || st.swp || st.d2);
+    $("ar-sum").innerHTML = (part ? `Загружено последних: <b>${T.length}</b> · ` : "") + `${part && flt ? "Найдено среди них" : "Трипов"}: <b>${r.length}</b> · с хронологией: <b>${w.length}</b>` +
       (w.length ? ` · <b>${km(sk)}</b> км · в среднем ${km(sk / w.length)} км и ${dhm(w.reduce((s, t) => s + dur(t), 0) / w.length)} на трип` : "");
     $("ar-hd").innerHTML = "<tr>" + st.cols.map((k) => `<th data-s="${k}" class="${C[k].k === "n" ? "n" : ""}${st.s === k ? " s" : ""}" title="${C[k].tt ? C[k].tt + ". " : ""}Клик — сортировка, потянуть — переставить">${C[k].h}${st.s === k ? (st.up ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
     $("ar-tb").innerHTML = r.slice(0, st.n).map((t) => `<tr class="ar-r${t.id === st.id ? " on" : ""}" data-id="${E(t.id)}" tabindex="0">${st.cols.map((k) => `<td class="${C[k].k || ""}">${C[k].c(t)}</td>`).join("")}</tr>`).join("") ||
       `<tr><td colspan="${st.cols.length}" class="ar-mut">Ничего не найдено. Измените фильтры или период.</td></tr>`;
     const m = $("ar-more");
-    m.hidden = r.length <= st.n;
-    m.textContent = `Показать ещё ${Math.min(PAGE, r.length - st.n)} из ${r.length - st.n}`;
+    const rest = r.length - st.n;
+    m.hidden = rest <= 0 && !part;
+    m.textContent = rest > 0 ? `Показать ещё ${Math.min(PAGE, rest)} из ${rest}` : `Подгрузить ещё ${PAGE}`;
+    const wh = $("ar-whole");
+    wh.hidden = !(part && flt);
+    wh.textContent = "Искать во всём архиве";
   }
   const go = (o) => { Object.assign(st, o, { n: PAGE }); ui(); table(); load(); };
 
@@ -175,7 +211,11 @@
     const h = d && d.hist, W = [];
     curHist = h || null;
     if (t.flags.includes("cut")) W.push("Начало трипа было старше 31 суток: Mapon его уже не отдал, история неполная.");
-    if (t.flags.includes("chain")) W.push("Цепочка тягачей неполная: одну из смен тягача не отметили.");
+    if (t.flags.includes("chain")) W.push("Цепочка неполная: между перецепами не хватает смены тягача.");
+    if (t.far && t.far.length) {
+      W.push("Цепочка неполная: " + t.far.map((f) => `в ${N[f[0]] || f[0]} ${(t.pts.find((p) => p.n === f[0]) || { t: "" }).t} — ${km(f[1])} км`).join(", ") +
+        " до тягача трипа. Груз там вёз другой тягач, смену не отметили: км, езда и путь могут быть не по этому грузу.");
+    }
     if (t.flags.includes("created")) W.push("Пройдена одна точка: история начинается с момента, когда завели трип.");
     if (t.state !== "ok") W.push(t.state === "none" ? "Хронологии нет: Mapon не отдал данных по этой машине." : Date.now() - t.at < 2 * DAY ? "Хронология появится примерно через 6 часов после завершения." : "Хронологии нет: трип завершён раньше, чем мы начали её хранить.");
     if (msg) W.push(msg);
@@ -368,7 +408,8 @@
   $("ar-dsp").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) go({ dsp: st.dsp === b.dataset.d ? "" : b.dataset.d }); });
   $("ar-swp").addEventListener("click", () => go({ swp: !st.swp }));
   $("ar-rst").addEventListener("click", () => go({ q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false }));
-  $("ar-more").addEventListener("click", () => { st.n += PAGE; table(); });
+  $("ar-more").addEventListener("click", () => { if (list().length > st.n) { st.n += PAGE; table(); } else older(false); });
+  $("ar-whole").addEventListener("click", () => older(true));
   $("ar-tb").addEventListener("click", (e) => { const r = e.target.closest(".ar-r"); if (r) open(st.id === r.dataset.id ? null : r.dataset.id); });
   $("ar-tb").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".ar-r")) open(st.id === e.target.dataset.id ? null : e.target.dataset.id); });
   $("ar-card").addEventListener("click", (e) => {

@@ -307,10 +307,20 @@ class FleetDoneFS:
         r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=20))
         return [_decode_doc(x["document"]) for x in r.json() if x.get("document")]
 
+    LIST_FIELDS = ("row", "owner", "completed_at", "completed_by", "hist_marks", "hist_state", "hist_flags", "hist_far", "hist_from", "hist_to",
+                   "hist_tot", "lc", "uc")
+
+    def page(self, before, n):
+        """n трипов, завершённых не позже before (мс), свежие сверху — «Все» в архиве подгружаются частями."""
+        q = {"from": [{"collectionId": FLEET_DONE_COLL}], "select": {"fields": [{"fieldPath": f} for f in self.LIST_FIELDS]}, "limit": int(n),
+             "where": {"fieldFilter": {"field": {"fieldPath": "completed_at"}, "op": "LESS_THAN_OR_EQUAL", "value": {"integerValue": str(int(before))}}},
+             "orderBy": [{"field": {"fieldPath": "completed_at"}, "direction": "DESCENDING"}]}
+        r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=30))
+        return [_decode_doc(x["document"]) for x in r.json() if x.get("document")]
+
     def period(self, since):
         """v3.495: завершённые с since (мс) целиком — вкладка «Архив трипов» (без служебного meta)."""
-        fields = ("row", "owner", "completed_at", "completed_by", "hist_marks", "hist_state", "hist_flags", "hist_from", "hist_to", "hist_tot", "lc", "uc")
-        q = {"from": [{"collectionId": FLEET_DONE_COLL}], "select": {"fields": [{"fieldPath": f} for f in fields]},
+        q = {"from": [{"collectionId": FLEET_DONE_COLL}], "select": {"fields": [{"fieldPath": f} for f in self.LIST_FIELDS]},
              "where": {"fieldFilter": {"field": {"fieldPath": "completed_at"}, "op": "GREATER_THAN_OR_EQUAL",
                                        "value": {"integerValue": str(int(since))}}}}
         r = _fs_check(fs_request("post", f"{FS_BASE}:runQuery", json={"structuredQuery": q}, timeout=30))
@@ -344,6 +354,9 @@ class FleetDoneMem:
         return [dict(d) for d in self.docs.values() if int(d.get("completed_at") or 0) >= since]
 
     period = recent
+
+    def page(self, before, n):
+        return [d for d in self.last(10 ** 6) if int(d.get("completed_at") or 0) <= before][:n]
 
     def update(self, rid, fields):
         if rid not in self.docs:

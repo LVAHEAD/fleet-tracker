@@ -105,6 +105,11 @@ def fill_one(rid, find, now):
     except Exception:
         FLEET_HIST.remove(rid)      # трип успели вернуть во Флот — хронология не нужна
         raise
+    try:                            # точки, где тягача трипа не было, — «цепочка неполная»
+        from fetat.services.trip_codes import _units, trip_far
+        FLEET_DONE.update(rid, {"hist_far": json.dumps(trip_far(rec, FLEET_HIST.get(rid) or {}, _units()))})
+    except Exception as e:
+        warn("trip-far", e)
     try:
         track_one(rid, {}, find, now)
     except Exception as e:          # хронология уже записана, путь доберёт очередь

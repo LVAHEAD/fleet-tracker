@@ -2,6 +2,7 @@
 import json
 
 from fetat.domain.trip_history import point_mark
+from fetat.utils.geo import haversine_km
 
 
 def _js(v, empty):
@@ -42,9 +43,31 @@ def archive_row(rec):
             "cl": str(row.get("client") or "").strip(), "ref": str(row.get("ref") or ""), "disp": str(row.get("disp") or rec.get("owner") or ""),
             "owner": rec.get("owner") or "", "at": int(rec.get("completed_at") or 0), "by": rec.get("completed_by") or "",
             "team": row.get("crew") == "team", "com": str(row.get("tcom") or ""), "lc": rec.get("lc") or "", "uc": rec.get("uc") or "", "pts": pts,
-            "state": rec.get("hist_state") or "", "flags": [f for f in str(rec.get("hist_flags") or "").split(",") if f],
+            "state": rec.get("hist_state") or "", "flags": [f for f in str(rec.get("hist_flags") or "").split(",") if f], "far": _js(rec.get("hist_far"), []),
             "from": rec.get("hist_from") if ok else None, "to": rec.get("hist_to") if ok else None,
             "tot": _js(rec.get("hist_tot"), None) if ok else None}
+
+
+FAR_KM = 100              # тягач дальше от точки в момент ✓ — груз там был с другим (сверено на архиве: 578 из 623 ✓ ближе 30 км)
+FAR_TOL = 1800            # с: стоянка тягача не дальше от времени ✓
+
+
+def far_points(row, given, marks, raw, place):
+    """Точки, где в момент ✓ не было тягача трипа: смену тягача не отметили, цепочка неполная. -> [[номер, км]].
+    marks — метки хронологии [{n, ts (мс)}], raw — отрезки fleet_hist, place(название) → (lat, lng) или None.
+    Не судим: перецепы, ✓ руками (время нажатия), тягач в это время ехал или данных нет, место точки неизвестно."""
+    by_i, at, out = {m["i"]: m for m in given or []}, {m["n"]: m["ts"] / 1000 for m in marks or []}, []
+    stops = [g for part in raw or [] for g in part.get("segs") or [] if not g[0] and g[4] is not None]
+    for n, p in trip_points(row):
+        if p.get("swap") or n not in at or point_mark(row, n - 1, p, by_i).get("msrc") == "click":
+            continue
+        near = [g for g in stops if g[1] <= at[n] + FAR_TOL and g[2] >= at[n] - FAR_TOL]
+        geo = place(str(p["target"]).strip()) if near else None
+        if geo:
+            km = min(haversine_km(g[4], g[5], geo[0], geo[1]) for g in near)
+            if km > FAR_KM:
+                out.append([n, round(km)])
+    return out
 
 
 def place_at(raw, ts, tol=900):

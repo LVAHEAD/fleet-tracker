@@ -162,6 +162,9 @@ def api_fleet_hist_fill():
         if body.get("codes"):
             from fetat.services.trip_codes import fill_codes
             return jsonify({"ok": True, "res": fill_codes(max(1, min(int(body["codes"]), 300)))})
+        if body.get("far"):         # {far: N, save: true} — пометка «цепочка неполная» старым трипам; без save — только показать
+            from fetat.services.trip_codes import fill_far
+            return jsonify({"ok": True, "res": fill_far(max(1, min(int(body["far"]), 500)), save=body.get("save") is True)})
         n = max(1, min(int(body.get("limit") or 5), 20))
         return jsonify({"ok": True, "res": fill_pending(n, force=bool(body.get("rescan")))})
     except Exception as e:
@@ -171,19 +174,22 @@ def api_fleet_hist_fill():
 @bp.route("/api/fleet/archive")
 def api_fleet_archive():
     """v3.495: вкладка «Архив трипов»: ?since=мс (0 — все) — трипы, завершённые с этого момента, свежие сверху. Видят все;
-    can — этот пользователь может вернуть трип во Флот."""
+    can — этот пользователь может вернуть трип во Флот.
+    ?before=мс&limit=100 — вместо периода: столько трипов, завершённых не позже before («Все» — частями); more — есть ещё."""
     user = _fleet_user()
     try:
         since = max(0, int(request.args.get("since") or 0))
+        before = int(request.args.get("before") or 0)
+        limit = max(1, min(int(request.args.get("limit") or 100), 1000))
     except ValueError:
-        return jsonify({"ok": False, "error": "since — число (мс)"}), 400
+        return jsonify({"ok": False, "error": "since, before и limit — числа"}), 400
     try:
         boss = user == "local" or can_assign(user)
-        rows = [archive_row(r) for r in FLEET_DONE.period(since)]
+        rows = [archive_row(r) for r in (FLEET_DONE.page(before, limit) if before else FLEET_DONE.period(since))]
         for r in rows:
             r["can"] = boss or not r["owner"] or r["owner"].lower() == user.lower()
         rows.sort(key=lambda r: r["at"], reverse=True)
-        return jsonify({"ok": True, "now": _now_ms(), "rows": rows})
+        return jsonify({"ok": True, "now": _now_ms(), "rows": rows, "more": bool(before) and len(rows) >= limit})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
 

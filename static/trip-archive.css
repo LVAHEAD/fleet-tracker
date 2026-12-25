@@ -37,6 +37,7 @@
 .ar-cd { font-weight: 600; background: #dcebfb; color: #1f5a99; } .ar-cd.o { background: #fff4c2; color: #7a5c00; }
 .ar-mini { display: flex; height: 7px; width: 110px; border-radius: 2px; overflow: hidden; background: #f0f1f4; margin-top: 4px; }
 .ar-kD { background: #2f9e6f; } .ar-kB { background: #f0a030; } .ar-kS { background: #6c9be0; } .ar-kR { background: #b8bec8; } .ar-kW { background: #8a929e; } .ar-kP { background: #dde1e7; }
+.ar-inc { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 11px; font-weight: 500; background: #fff4c2; border: 1px solid #ebd37a; color: #7a5c00; }
 .ar-more { padding: 9px; text-align: center; }
 .ar-card { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; box-sizing: border-box; background: #fff; border: 1px solid #e6e8ec; border-radius: 6px; padding: 11px 12px; }
 .ar-lay.narrow.open { grid-template-columns: minmax(0, 1fr); }
