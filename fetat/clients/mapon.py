@@ -308,15 +308,23 @@ _group_ids_cache = {}   # v1.70: group_id -> (ts, set) — состав груп
 GROUP_IDS_TTL = 600
 
 
+_group_ids_lock = threading.Lock()   # общий список качает один поток, остальные ждут его (на пустом сервере качали все 12 сразу)
+
+
 def fetch_group_unit_ids(api_key, group_id):
     import time
+    fresh = lambda h: h and time.time() - h[0] < GROUP_IDS_TTL
     hit = _group_ids_cache.get(group_id)
-    if hit and time.time() - hit[0] < GROUP_IDS_TTL:
+    if fresh(hit):
         return hit[1]
-    data = mapon_get(MAPON_GROUP_UNITS_URL, {"key": api_key, "id": group_id})
-    ids = {u["id"] for u in data["data"]["units"]}
-    _group_ids_cache[group_id] = (time.time(), ids)
-    return ids
+    with _group_ids_lock:
+        hit = _group_ids_cache.get(group_id)
+        if fresh(hit):
+            return hit[1]
+        data = mapon_get(MAPON_GROUP_UNITS_URL, {"key": api_key, "id": group_id})
+        ids = {u["id"] for u in data["data"]["units"]}
+        _group_ids_cache[group_id] = (time.time(), ids)
+        return ids
 
 
 ROUTE_LIST_URL = "https://mapon.com/api/v1/route/list.json"
@@ -670,11 +678,22 @@ MAPON_OBJ_TTL = 6 * 3600
 _mobj_cache = {"at": 0.0, "items": None}
 
 
+_mobj_lock = threading.Lock()   # зоны Mapon (большой список) качает один поток, остальные ждут его
+
+
 def mapon_objects():
+    import time
+    if _mobj_cache["items"] is not None and time.time() - _mobj_cache["at"] < MAPON_OBJ_TTL:
+        return _mobj_cache["items"]
+    with _mobj_lock:
+        return _load_objects()
+
+
+def _load_objects():
     import time
     now = time.time()
     if _mobj_cache["items"] is not None and now - _mobj_cache["at"] < MAPON_OBJ_TTL:
-        return _mobj_cache["items"]
+        return _mobj_cache["items"]      # пока ждали, список уже загрузил другой поток
     items = []
     try:
         objs = (mapon_get("https://mapon.com/api/v1/object/list.json", {"key": MAPON_API_KEY}, timeout=60)

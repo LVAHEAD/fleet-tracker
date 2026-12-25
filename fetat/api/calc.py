@@ -14,7 +14,7 @@ from fetat.services.corridors import corridor_options
 from fetat.services.fleet_calc import calc_row
 from fetat.services.route_calc import from_crew, route_calc, unit_seed
 from fetat.services.trip_gap import trip_gap, trip_gap_line
-from fetat.utils import timing
+from fetat.utils import busy, timing
 from fetat.utils.log import warn
 
 bp = Blueprint("calc", __name__)
@@ -59,7 +59,8 @@ def _calc_one(payload, user):
         if hit is not None:
             return hit, 200
     set_route_ctx(why, user, payload.get("unit"))   # v3.13: разбивка в счётчике
-    body, code = calc_row(payload)
+    with busy.active():       # фоновый прогрев Mapon ждёт, пока считаем для человека
+        body, code = calc_row(payload)
     if code == 200 and isinstance(body, dict) and not body.get("error"):
         _calc_store(key, body, now)
     return body, code

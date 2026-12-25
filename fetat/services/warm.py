@@ -4,7 +4,10 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from fetat.utils import busy
 from fetat.utils.log import warn
+
+YIELD_MAX_SEC = 60   # дольше расчёты не пропускаем: прогрев всё равно должен закончиться
 
 _started = {"done": False}
 _lock = threading.Lock()
@@ -41,8 +44,11 @@ def warm_units(names, workers=8):
         except Exception as e:
             warn("warm", e)
 
+    until = time.monotonic() + YIELD_MAX_SEC
+
     def one(q):
         try:
+            busy.wait_idle(until)      # сначала расчёты, которых ждёт открытая страница
             unit, err = _find_unit(units, q)
             uid = unit and unit.get("unit_id")
             if err or not uid:
@@ -53,6 +59,7 @@ def warm_units(names, workers=8):
                     get_driver_rests(d["driver_id"], max_age=1500)
             for f in (unit_driving_days, recent_stops, recent_passes, unit_route_segments, unit_driver_names):
                 try:
+                    busy.wait_idle(until)
                     f(uid)
                 except Exception as e:
                     warn("warm", e)

@@ -121,6 +121,7 @@
     const src = nx.arr || nx.eta || "";
     const m = String(src).match(/^(\d{1,2}\/\d{1,2})\s+(\d{1,2}:\d{2})/);
     const tile = t.error ? '<div class="mc-tile v-na"><b>!</b><span>нет расчёта</span></div>'
+      : t.wait && !src && !allDone ? '<div class="mc-tile v-na"><b>…</b><span>считаю</span></div>'
       : allDone ? '<div class="mc-tile v-na"><b>✓</b><span>все точки</span></div>'
       : `<div class="mc-tile v-${v.k}"><b>${m ? esc(m[2]) : "—"}</b><span>${m ? esc(m[1]) : ""}${nx.arr ? "<br>на объекте" : ""}${v.k === "ok" ? "<br>вовремя" : v.k === "bad" ? `<br>${esc(v.txt)}` : v.k === "wt" ? `<br>ждёт<br>${esc(v.txt.replace(/^ждёт /, ""))}` : ""}</span></div>`;
     // основной блок: ① точка — её окно; км до неё · 🕓 ETA; следующая точка мелко
@@ -147,7 +148,7 @@
     const copy = t.ref ? `<button class="mb" data-ref="${esc(t.ref)}">📋 Реф ${esc(t.ref)}</button>` : "";
     const more = `<div class="mc-more"><ol class="tlv">${rows}</ol>${lg.length ? `<div class="lg">${lg.join(" · ")}</div>` : ""}${t.trailer ? `<div class="mc-com"><b>Прицеп</b> ${esc(t.trailer)}</div>` : ""}${t.comment ? `<div class="cmt">💬 ${esc(t.comment)}</div>` : ""}${copy ? `<div class="mc-act">${copy}</div>` : ""}</div>`;
     const lk = loKind(t);
-    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main${!allDone && nx.arr ? " here" : ""}">${body}</div></div>${more}</div>`;
+    return `<div class="mc${lk ? " lo-" + lk : ""}${openIds.has(t.id) ? " open" : ""}${t.wait ? " wait" : ""}" data-id="${esc(t.id)}">${band}<div class="mc-top">${tile}<div class="mc-main${!allDone && nx.arr ? " here" : ""}">${body}</div></div>${more}</div>`;
   }
 
   function showTime(txt, cls) {
@@ -167,8 +168,9 @@
     cntEl.querySelector("b").textContent = v.length + "/" + d.trips.length;
     const t = new Date(d.at || Date.now());
     const hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
-    showTime(offline ? "нет связи" : hm, offline || stale ? "stale" : "");
-    cntEl.title = stale ? "из памяти телефона, обновление идёт" : "обновлено " + hm;
+    const wait = !stale && d.wait ? d.trips.length - d.wait + "/" + d.trips.length : "";
+    showTime(offline ? "нет связи" : wait ? "⏳ " + wait : hm, offline || stale || wait ? "stale" : "");
+    cntEl.title = wait ? "считаю: готово " + wait : stale ? "из памяти телефона, обновление идёт" : "обновлено " + hm;
   }
 
   // v3.455: цвета диспетчеров из листа «Диспетчеры» (как на десктопе) и мой тег — для шапки карточки и кнопок B G K
@@ -188,28 +190,60 @@
     } catch (e) { /* остаются запасные цвета */ }
   }
 
+  // карточка ещё считается (wait): если такая же уже на экране — оставляем прежние цифры, пока не придут новые
+  const ptsKey = (t) => t.unit + "|" + (t.pts || []).map((p) => p.t).join("|");
+  function keepOld(trips) {
+    const old = new Map(((cur && cur.trips) || []).map((t) => [t.id, t]));
+    return trips.map((t) => {
+      const o = t.wait ? old.get(t.id) : null;
+      return o && ptsKey(o) === ptsKey(t) ? Object.assign({}, o, { wait: true }) : t;
+    });
+  }
+
+  // сервер отдаёт готовое по частям (?part=сек): карточки видны сразу, расчёты приходят по мере готовности
+  const PART_GAP_MS = 300, PART_MAX_MS = 120000;
+  let abort = null;   // переключили «Мои / Все» — прошлый запрос не ждём
   async function load() {
     if (busy) return;
     busy = true; refBtn.classList.add("spin");
+    const all = showAll, t0 = Date.now();
     try {
-      const r = await fetch("/api/m/trips" + (showAll ? "?all=1" : ""), { credentials: "same-origin" });
-      const d = await r.json();
-      if (!d.ok) throw new Error(d.error || "ошибка");
-      d.at = Date.now();
-      offline = false;
-      try { localStorage.setItem(KEY + (showAll ? "_a" : "_m"), JSON.stringify(d)); } catch (e) { /* ignore */ }
-      render(d, false);
+      for (let n = 0; ; n++) {
+        abort = new AbortController();
+        const r = await fetch("/api/m/trips?part=" + (n ? "1.5" : "0.2") + (all ? "&all=1" : ""), { credentials: "same-origin", signal: abort.signal });
+        const d = await r.json();
+        if (all !== showAll) break;   // пока ждали, переключили «Мои / Все» — ответ не от этого списка
+        if (!d.ok) throw new Error(d.error || "ошибка");
+        d.at = Date.now();
+        offline = false;
+        d.trips = keepOld(d.trips);
+        render(d, false);
+        if (!d.wait) {
+          try { localStorage.setItem(KEY + (all ? "_a" : "_m"), JSON.stringify(d)); } catch (e) { /* ignore */ }
+          break;
+        }
+        if (document.hidden || Date.now() - t0 > PART_MAX_MS) break;
+        await new Promise((ok) => setTimeout(ok, PART_GAP_MS));
+        if (all !== showAll) break;
+      }
     } catch (e) {
-      offline = true;
-      showTime("нет связи", "stale");
+      if (all === showAll) {
+        offline = true;
+        showTime("нет связи", "stale");
+      }
     } finally { busy = false; refBtn.classList.remove("spin"); }
+    if (all !== showAll) load();
   }
 
   // мгновенно — последний снимок, потом свежие данные
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY + (showAll ? "_a" : "_m")) || "null");
-    if (s && s.trips) render(s, true);
-  } catch (e) { /* ignore */ }
+  function renderSaved() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY + (showAll ? "_a" : "_m")) || "null");
+      if (s && s.trips) { render(s, true); return true; }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  renderSaved();
 
   list.addEventListener("click", (ev) => {
     if (ev.target.closest("a")) return;
@@ -237,8 +271,11 @@
       const a = b.dataset.all === "1";
       if (a === showAll) return;
       showAll = a; save("_all", a ? "1" : "0");
-      list.innerHTML = '<p class="m-empty">Загрузка…</p>';
-      load();
+      if (!renderSaved()) {
+        hdr.querySelectorAll("[data-all]").forEach((x) => x.classList.toggle("on", x === b));
+        list.innerHTML = '<p class="m-empty">Загрузка…</p>';
+      }
+      if (busy && abort) abort.abort(); else load();   // прерванный load сам начнёт заново
       return;
     }
     if (!cur) return;

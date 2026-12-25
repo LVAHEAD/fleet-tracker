@@ -2,11 +2,14 @@
 Сервер сам берёт строки Флота, считает ETA тем же движком (calc_row через кеш /api/calc) и отдаёт карточки с минимумом полей."""
 import json
 import os
+import threading
+import time
+from concurrent.futures import wait as wait_futures
 
 from flask import Blueprint, Response, current_app, jsonify, make_response, render_template, request
 
 from fetat import APP_VERSION
-from fetat.api.calc import _calc_one, _calc_pool
+from fetat.api.calc import _calc_key, _calc_one, _calc_pool
 from fetat.api.meta import current_user_email
 from fetat.domain.dispatchers import get_dispatchers
 from fetat.store.fleet_store import FLEET_STORE, fleet_owner
@@ -15,7 +18,37 @@ from fetat.utils.text import canon_email
 
 bp = Blueprint("mobile", __name__)
 
-M_MAX_ROWS = 40   # потолок строк за один запрос (расчёты идут в общем пуле)
+M_MAX_ROWS = 80   # потолок строк за один запрос (расчёты идут в общем пуле)
+
+
+# ?part=сек: отдаём то, что успело посчитаться за это время (не дольше M_PART_SEC), остальные карточки — с пометкой wait; страница
+# спрашивает снова, пока не готовы все. Расчёт строки при этом один: повторный запрос ждёт начатый, а не запускает новый.
+M_PART_SEC = 3
+M_JOB_KEEP = 45   # с: готовый ответ (и ошибка тоже) достаётся следующим запросам страницы
+_m_jobs = {}      # ключ расчёта -> [Future, когда готов | None]
+_m_jobs_lock = threading.Lock()
+
+
+def _m_job(payload, user):
+    """Future расчёта строки: уже начатый / только что готовый или новый в общем пуле."""
+    def run():
+        try:
+            return _calc_one(payload, user)[0]
+        except Exception as e:
+            warn("m-trips", e)
+            return {"error": "Ошибка расчёта"}
+        finally:
+            job[1] = time.time()
+
+    key, now = _calc_key(payload), time.time()
+    with _m_jobs_lock:
+        for k in [k for k, j in _m_jobs.items() if j[1] and now - j[1] > M_JOB_KEEP]:
+            del _m_jobs[k]
+        job = _m_jobs.get(key)
+        if job is None:
+            job = _m_jobs[key] = [None, None]
+            job[0] = _calc_pool.submit(run)
+        return job[0]
 
 
 def _row_payload(row):
@@ -140,7 +173,8 @@ def mobile_sw():
 
 @bp.route("/api/m/trips")
 def api_m_trips():
-    """Карточки трипов. По умолчанию только свои (хозяин — я; без хозяина — тоже), ?all=1 — все."""
+    """Карточки трипов. По умолчанию только свои (хозяин — я; без хозяина — тоже), ?all=1 — все.
+    ?part=1.5 — ждать расчёты не дольше стольких секунд: у неготовых карточек wait = true, в ответе wait — сколько их."""
     me = current_user_email() or "local"
     want_all = request.args.get("all") == "1" or me == "local"
     tags = {canon_email(d.get("email")): d.get("tag") or "" for d in (get_dispatchers() or [])}
@@ -161,14 +195,24 @@ def api_m_trips():
     pick = pick[:M_MAX_ROWS]
     user = current_user_email()
 
-    def one(item):
-        d = item[0]
-        try:
-            return _calc_one(_row_payload(d["data"]), user)[0]
-        except Exception as e:
-            warn("m-trips", e)
-            return {"error": "Ошибка расчёта"}
-
-    results = list(_calc_pool.map(one, pick))
-    cards = [_card(str(d["id"]), d["data"], tags.get(owner, ""), res) for (d, owner), res in zip(pick, results)]
-    return jsonify({"ok": True, "me": me, "all": want_all, "trips": cards})
+    part = None          # без ?part (или с мусором) — ждём все расчёты, как раньше
+    try:
+        if request.args.get("part"):
+            part = max(0.0, min(float(request.args["part"]), M_PART_SEC))
+    except ValueError:
+        pass
+    # свои трипы считаются первыми; порядок карточек от этого не меняется
+    jobs = {}
+    for i in sorted(range(len(pick)), key=lambda i: pick[i][1] != me):
+        jobs[i] = _m_job(_row_payload(pick[i][0]["data"]), user)
+    wait_futures(jobs.values(), timeout=part)
+    cards, waiting = [], 0
+    for i, (d, owner) in enumerate(pick):
+        ready = jobs[i].done()
+        c = _card(str(d["id"]), d["data"], tags.get(owner, ""), jobs[i].result() if ready else None)
+        if not ready:
+            c.pop("error", None)
+            c["wait"] = True
+            waiting += 1
+        cards.append(c)
+    return jsonify({"ok": True, "me": me, "all": want_all, "trips": cards, "wait": waiting})
