@@ -16,7 +16,7 @@
   function close() { if (pop) { pop.remove(); pop = null; } }
 
   async function load(from, to) {
-    const d = await (await fetch("/api/changelog", { cache: "no-store" })).json();
+    const d = await (await fetch("/api/changelog?since=" + encodeURIComponent(from), { cache: "no-store" })).json();
     return (d.items || []).filter((it) => verNum(it.ver) > verNum(from) && verNum(it.ver) <= verNum(to));
   }
 

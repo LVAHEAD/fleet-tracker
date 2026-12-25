@@ -1,8 +1,11 @@
 """Общий Флот (v2.00+): строки в Firestore (или в памяти при FLEET_STORE=memory),
 права на удаление, 🔒 блокировка строки, корзина 7 дней, проверка полей; v3.22 — архив завершённых трипов."""
+import copy
 import json
 import os
 import re
+import threading
+import time
 
 
 from fetat.clients.firestore import (FLEET_META_FIELDS, FS_BASE, _decode_doc, _fs_check, _fs_decode, fs_delete, fs_get, fs_query,
@@ -30,7 +33,31 @@ def _fp(name):
     return name if FLEET_FIELD_RE.match(name) else "`" + name.replace("`", "\\`") + "`"
 
 
+SNAP_FULL_SEC = 30 * 60     # v3.497: копию Флота в памяти целиком перечитываем раз в полчаса (страховка)
+
+
+SNAP_MARGIN_MS = 60 * 1000  # запас: updated_at ставится в начале запроса, а в базу правка пачки ложится позже
+
+
 class FleetStoreFS:
+    def __init__(self):
+        self._snap_lock = threading.Lock()
+        self._snap = {"docs": None, "full_at": 0.0, "at_ms": 0}
+
+    def snapshot(self):
+        """v3.497: все строки, как query(None), но из памяти: из Firestore дочитываем только изменения с прошлого раза
+        (в том числе сделанные другим инстансом). Для частых опросов — /m раз в минуту читал всю коллекцию."""
+        with self._snap_lock:
+            s, now = self._snap, time.time()
+            if s["docs"] is None or now - s["full_at"] > SNAP_FULL_SEC:
+                docs = {d["id"]: d for d in self.query(None)}
+                s.update(docs=docs, full_at=now, at_ms=int(now * 1000))
+            else:
+                for d in self.query(s["at_ms"] - SNAP_MARGIN_MS):
+                    s["docs"][d["id"]] = d
+                s["at_ms"] = int(now * 1000)
+            return copy.deepcopy(list(s["docs"].values()))
+
     def query(self, since=None):
         q = {"from": [{"collectionId": FLEET_COLL}]}
         if since is not None:
@@ -86,6 +113,9 @@ class FleetStoreMem:
             if since is None or (d["meta"].get("updated_at") or 0) >= since:
                 out.append({"id": rid, "data": dict(d["data"]), "meta": _meta_out(d["meta"])})
         return out
+
+    def snapshot(self):
+        return copy.deepcopy(self.query(None))
 
     def patch(self, rid, set_data=None, unset=(), meta=None):
         d = self.docs.setdefault(rid, {"data": {}, "meta": {}})

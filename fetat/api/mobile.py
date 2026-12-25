@@ -145,7 +145,7 @@ def api_m_trips():
     want_all = request.args.get("all") == "1" or me == "local"
     tags = {canon_email(d.get("email")): d.get("tag") or "" for d in (get_dispatchers() or [])}
     try:
-        docs = FLEET_STORE.query(None)
+        docs = FLEET_STORE.snapshot()   # v3.497: из памяти + только изменения
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
     pick = []

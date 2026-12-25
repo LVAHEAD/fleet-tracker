@@ -61,6 +61,14 @@ def fake(method, url, *a, **kw):
     return R({"data": {"units": []}})
 requests.get = lambda url, *a, **kw: fake("GET", url, *a, **kw)
 requests.post = lambda url, *a, **kw: fake("POST", url, *a, **kw)
+# google.auth — заглушка: иначе текст ошибки в эталоне зависит от того, стоит ли библиотека (v3.497)
+import types
+def _no_creds(*a, **kw): raise RuntimeError("нет ключей Google (replay)")
+_ga = {n: types.ModuleType(n) for n in ("google", "google.auth", "google.auth.transport", "google.auth.transport.requests")}
+_ga["google"].auth = _ga["google.auth"]; _ga["google.auth"].transport = _ga["google.auth.transport"]
+_ga["google.auth.transport"].requests = _ga["google.auth.transport.requests"]
+_ga["google.auth"].default = _no_creds; _ga["google.auth.transport.requests"].Request = _no_creds
+sys.modules.update(_ga)
 import app
 c = app.app.test_client()
 res = {}

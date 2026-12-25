@@ -29,13 +29,16 @@ _geo_lock = threading.Lock()
 _geo_last_nominatim = [0.0]
 
 
+NOMINATIM_GAP_SEC = 1.05   # правило Nominatim: не чаще раза в секунду (в тестах — 0)
+
+
 GEO_UA = {"User-Agent": "fleet-eta-tracker/1.62 (dispatch tool; https://github.com/LVAHEAD/fleet-tracker)"}
 
 
 def _geo_nominatim(q):
     import time
     with _geo_lock:
-        wait = 1.05 - (time.time() - _geo_last_nominatim[0])
+        wait = NOMINATIM_GAP_SEC - (time.time() - _geo_last_nominatim[0])
         if wait > 0:
             time.sleep(wait)
         _geo_last_nominatim[0] = time.time()
@@ -123,7 +126,7 @@ def country_at(lat, lng):
     cc = None
     try:
         with _geo_lock:
-            wait = 1.05 - (time.time() - _geo_last_nominatim[0])
+            wait = NOMINATIM_GAP_SEC - (time.time() - _geo_last_nominatim[0])
             if wait > 0:
                 time.sleep(wait)
             _geo_last_nominatim[0] = time.time()

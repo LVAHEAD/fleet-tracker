@@ -17,8 +17,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+import requests  # noqa: E402
+import requests.adapters  # noqa: E402
+
 import app  # noqa: E402
 import fetat  # noqa: E402
+import fetat.clients.geocode as _geocode  # noqa: E402
+
+
+def _no_net(self, request, *a, **kw):
+    raise requests.ConnectionError(f"сеть в тестах отключена: {request.url.split('?')[0]}")
+
+
+# v3.497: тесты не ходят в интернет — неподменённый запрос сразу падает, как при обрыве связи
+requests.adapters.HTTPAdapter.send = _no_net
+_geocode.NOMINATIM_GAP_SEC = 0
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 

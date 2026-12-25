@@ -310,7 +310,7 @@
   <h3 class="ferries-h">Расписания</h3>
   <p class="ferries-note">Расписания паромов. Клик по картинке — открыть в полный размер. Пометки терминалов: vuos — Vuosaari, Lansi — Länsisatama (West Harbour), TermA — Terminal A, muuga — Muuga.</p>
   <a href="{{ url_for('static', filename='ferries/ferries.jpg') }}" target="_blank" rel="noopener" class="ferries-link">
-    <img src="{{ url_for('static', filename='ferries/ferries.jpg') }}" alt="Расписания паромов: Helsinki–Tallinn, Rostock–Gedser" class="ferries-img">
+    <img loading="lazy" src="{{ url_for('static', filename='ferries/ferries.jpg') }}" alt="Расписания паромов: Helsinki–Tallinn, Rostock–Gedser" class="ferries-img">
   </a>
 </div>
 

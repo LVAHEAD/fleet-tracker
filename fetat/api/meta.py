@@ -202,9 +202,16 @@ def parse_changelog(doc):
 _changelog_cache = {"mtime": None, "items": None}
 
 
+def _ver_num(v):
+    """«3.496» → (3, 496); без номера — (0, 0). Сравнение версий, как verNum в whats-new.js."""
+    m = re.match(r"(\d+)\.(\d+)", str(v or ""))
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
 @bp.route("/api/changelog")
 def api_changelog():
-    """История версий из CHANGELOG.md (JSON, для вкладки [.])."""
+    """История версий из CHANGELOG.md (JSON, для вкладки [.]).
+    ?since=3.490 — только версии новее (v3.497: поп-ап «Что нового» не качает всю историю)."""
     # v3.67: разбор CHANGELOG.md — один раз на изменение файла, а не на каждый запрос
     try:
         mtime = os.path.getmtime(CHANGELOG_PATH)
@@ -213,7 +220,11 @@ def api_changelog():
     if _changelog_cache["items"] is None or _changelog_cache["mtime"] != mtime:
         _changelog_cache["items"] = parse_changelog(read_changelog())
         _changelog_cache["mtime"] = mtime
-    return jsonify({"version": APP_VERSION, "items": _changelog_cache["items"]})
+    items = _changelog_cache["items"]
+    since = _ver_num(request.args.get("since"))
+    if since > (0, 0):
+        items = [it for it in items if _ver_num(it["ver"]) > since]
+    return jsonify({"version": APP_VERSION, "items": items})
 
 
 # ---------- v3.126: статистика рефрешей и список эндпоинтов для Справки ----------
