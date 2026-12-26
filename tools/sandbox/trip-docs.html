@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Документы трипа — макет</title>
-<meta name="claude:search" content="Рабочий макет для Fleet ETA Tracker: форма завершения трипа с загрузкой CMR и других документов, затем архив трипов с пометкой «нет CMR», карточкой и блоком «Документы». Можно перетащить свои файлы или подставить примеры, выбрать тип, а при нескольких выгрузках и точку, посмотреть, удалить, увидеть имя папки на Google Диске. Светлый интерфейс с синими кнопками. Данные выдуманы.">
+<meta name="claude:search" content="Рабочий макет для Fleet ETA Tracker: форма завершения трипа с загрузкой CMR и других документов, затем архив трипов с пометкой DOCS / No DOCS, карточкой и блоком «Документы». Можно перетащить свои файлы или подставить примеры, выбрать тип, а при нескольких выгрузках и точку, посмотреть, удалить, увидеть имя папки на Google Диске. Светлый интерфейс с синими кнопками. Данные выдуманы.">
 <style>
 :root{color-scheme:light;--b:#2f6fd6;--ink:#1a1a1a;--mut:#5f6570;--ln:#e0e4ea;--y:#fff4c2;--yl:#ebd37a;--yt:#7a5c00;--g:#1c7c4d;--gb:#e2f4ea}
 *{box-sizing:border-box;min-width:0}
@@ -95,8 +95,8 @@ arch:[
  {id:14,at:'23/12 07:31',u:'AB-1345',tr:'K-350R',cl:'Greenline',ref:'G-409',ld:'261217',o:[2,3],pts:['Citrus Alba, ES30','Greenline Nord, SE30','Greenline Syd, SE25'],docs:[D('CMR',2,'23/12 07:30','VJ',1.1),D('CMR',3,'23/12 07:30','VJ',.9)]},
  {id:15,at:'12/12 09:20',u:'AB-1102',tr:'K-300T',cl:'Greenline',ref:'G-377',ld:'261207',o:[2],pts:['Citrus Alba, ES30','Greenline Syd, SE25'],docs:[],old:1}]});
 let S=SEED(),view='fleet',sel=null,no=false,cur=null,files=[],target=null,tt,shown=[],vi=0;
-const cmr=t=>t.docs.some(d=>d.type==='CMR'&&!d.gone),live=t=>t.docs.filter(d=>!d.gone),miss=t=>!t.old&&!cmr(t);
-const has1=(t,k)=>live(t).some(d=>d.type==='CMR'&&(!d.pt||d.pt===k)),dir=t=>[t.ld,t.tr,t.u,t.cl,t.ref||'NOREF'].join('_'),path=t=>`Fleet ETA — документы / 20${t.ld.slice(0,2)}-${t.ld.slice(2,4)} / ${dir(t)}`;
+const cmr=t=>t.docs.some(d=>d.type==='CMR'&&!d.gone),live=t=>t.docs.filter(d=>!d.gone),miss=t=>!t.old&&!live(t).length;
+const dir=t=>[t.ld,t.tr,t.u,t.cl,t.ref||'NOREF'].join('_'),path=t=>`Fleet ETA — документы / 20${t.ld.slice(0,2)}-${t.ld.slice(2,4)} / ${dir(t)}`;
 const mb=v=>v.toFixed(1).replace('.',',')+' МБ',ext=d=>d.ext||(d.kind==='img'?'jpg':'pdf');
 const fname=(t,d)=>{const s=live(t).filter(x=>x.type===d.type),i=s.indexOf(d);return `${d.type} ${t.u} ${t.tr} ${t.ref}${s.length>1?' '+(i+1):''}.${ext(d)}`};
 const paper=(type,big)=>`<svg viewBox="0 0 210 270" aria-hidden="true"><rect width="210" height="270" fill="#fff"/><rect x="16" y="16" width="${type==='CMR'?178:110}" height="22" fill="${type==='CMR'?'#d9604f':type==='Thermo'?'#3f8ec9':type==='PalletReport'?'#8a929e':'#2f6fd6'}"/>${big?`<text x="22" y="32" font-size="13" font-weight="700" fill="#fff" font-family="Arial">${E(type)} — пример</text>`:''}${type==='Thermo'?'<path d="M18 150L40 140 62 146 84 120 106 128 128 116 150 124 172 112 194 118" fill="none" stroke="#3f8ec9" stroke-width="5"/><path d="M18 190H194M18 70H194" stroke="#d5dae2" stroke-width="3"/>':[58,76,94,112,130,148,166].map((y,i)=>`<rect x="16" y="${y}" width="${[178,150,165,120,178,140,95][i]}" height="7" fill="#d5dae2"/>`).join('')}<circle cx="156" cy="222" r="25" fill="none" stroke="#4a63b5" stroke-width="4" opacity=".7"/><path d="M24 232q14-26 26-6t26-8" fill="none" stroke="#26345e" stroke-width="4"/></svg>`;
@@ -110,20 +110,20 @@ function draw(){
  $('fleet').hidden=view!=='fleet';$('arch').hidden=view!=='arch';
  $('ft').innerHTML=S.fleet.map(t=>`<tr class="${t.done?'done':''}"><td class="nw"><b>${t.u}</b><br><small>${t.tr}</small>${t.done?`<br><button class="btn" data-fin="${t.id}" style="margin-top:4px">✓ Завершить</button>`:''}</td><td>${t.cl}<br><small>${t.ref}</small></td><td>${t.pts.map((p,i)=>`${N[i]} ${t.done?`<s>${p}</s>`:p}`).join('<br>')}</td><td class="nw">${t.date}</td><td class="nw">${t.eta}</td></tr>`).join('')||'<tr><td colspan="5" class="m">Трипов нет</td></tr>';
  const n=S.arch.filter(miss).length,q=$('q').value.trim().toLowerCase();
- $('nocmr').textContent=`Нет CMR (${n})`;$('nocmr').classList.toggle('on',no);
+ $('nocmr').textContent=`No DOCS (${n})`;$('nocmr').classList.toggle('on',no);
  const L=S.arch.filter(t=>(!no||miss(t))&&(!q||[t.u,t.tr,t.cl,t.ref].join(' ').toLowerCase().includes(q)));
- $('at').innerHTML=L.map(t=>{const k=live(t).length,c=cmr(t),r=live(t).filter(d=>d.type!=='CMR').length,m=k-r;
-  return `<tr data-id="${t.id}" tabindex="0" class="${sel===t.id?'on':''}"><td class="nw">${t.at}</td><td class="nw"><b>${t.u}</b><br><small>${t.tr}</small></td><td>${t.cl}<br><small>${t.ref}</small></td><td>${t.pts[0]} → ${t.pts[t.pts.length-1]}${t.pts.length>2?` <small>+${t.pts.length-2}</small>`:''}</td><td class="nw">${c?`<span class="pill ok">CMR${m>1?' ×'+m:''}</span>`:t.old?'<span class="m">—</span>':'<span class="pill no">нет CMR</span>'}${r?` <small>+${r}</small>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="m">Ничего не найдено</td></tr>';
+ $('at').innerHTML=L.map(t=>{const k=live(t).length;
+  return `<tr data-id="${t.id}" tabindex="0" class="${sel===t.id?'on':''}"><td class="nw">${t.at}</td><td class="nw"><b>${t.u}</b><br><small>${t.tr}</small></td><td>${t.cl}<br><small>${t.ref}</small></td><td>${t.pts[0]} → ${t.pts[t.pts.length-1]}${t.pts.length>2?` <small>+${t.pts.length-2}</small>`:''}</td><td class="nw">${k?`<span class="pill ok">DOCS</span> <small>${k}</small>`:t.old?'<span class="m">—</span>':'<span class="pill no">No DOCS</span>'}</td></tr>`}).join('')||'<tr><td colspan="5" class="m">Ничего не найдено</td></tr>';
  card();
 }
 function card(){
  const t=S.arch.find(x=>x.id===sel);$('lay').classList.toggle('open',!!t);$('card').hidden=!t;if(!t)return;
  const l=live(t);
- $('card').innerHTML=`<div class="row"><h2>${t.u} · ${t.tr}</h2><i class="sp"></i><button class="x" data-close aria-label="Закрыть">×</button></div><div class="m">${t.cl} · ${t.ref} · завершён ${t.at}</div>${miss(t)?'<div class="warn">Нет CMR. Приложите, когда придёт: пометка снимется сама.</div>':''}
+ $('card').innerHTML=`<div class="row"><h2>${t.u} · ${t.tr}</h2><i class="sp"></i><button class="x" data-close aria-label="Закрыть">×</button></div><div class="m">${t.cl} · ${t.ref} · завершён ${t.at}</div>${miss(t)?'<div class="warn">No DOCS. Приложите документы, когда придут: пометка снимется сама.</div>':''}
  <div class="sec"><div class="row"><h3>Документы (${l.length})</h3><i class="sp"></i>${l.length>1?'<button class="btn" data-all>Скачать всё</button>':''}</div>${l.length?`<div class="dir"><button class="lnk" data-dir="1" style="padding:2px 0">Папка на Диске</button><br>${E(dir(t))}</div>`:''}
  ${t.docs.map((d,i)=>d.gone?`<div class="gone"><span>${d.type} — удалён</span><button class="lnk" data-undo="${i}">вернуть</button></div>`:`<div class="doc"><button class="t" data-see="${i}" aria-label="Посмотреть ${d.type}" ${thumb(d)}</button><div><b>${d.type}</b><small>${d.pt?N[d.pt-1]+' '+E(t.pts[d.pt-1])+' · ':''}${ext(d).toUpperCase()}, ${mb(d.size)}<br>${d.by}, ${d.when}</small></div><div class="a"><button class="btn" data-get="${i}" title="Скачать">↓</button><button class="btn" data-del="${i}" title="Удалить">×</button></div></div>`).join('')}
  <div class="drop" data-drop>Перетащите файлы сюда или <button class="lnk" data-add>выберите</button></div><button class="lnk" data-demo>подставить пример файла</button></div>
- <div class="sec"><h3>Точки (${t.pts.length})</h3>${t.pts.map((p,i)=>`<div class="pt"><span>${N[i]} ${p}</span>${t.o.length>1&&!t.old&&t.o.includes(i+1)&&cmr(t)?(has1(t,i+1)?'<span class="pill ok">CMR</span>':'<span class="pill no">нет CMR</span>'):''}</div>`).join('')}</div>
+ <div class="sec"><h3>Точки (${t.pts.length})</h3>${t.pts.map((p,i)=>`<div class="pt"><span>${N[i]} ${p}</span><span>${t.o.length>1?[...new Set(live(t).filter(d=>d.pt===i+1).map(d=>d.type))].map(x=>`<span class="pill ok">${x}</span>`).join(' '):''}</span></div>`).join('')}</div>
  <div class="sec ph">Ниже — как сейчас: карта, история трипа, тягачи, комментарий.</div>`;
 }
 const guess=(n,had)=>{n=n.toLowerCase();return /cmr|цмр/.test(n)?'CMR':/term|therm|temp|терм/.test(n)?'Thermo':/pallet|palet|палет|паллет/.test(n)?'PalletReport':/order|ордер|zajavka|заявк/.test(n)?'Order':had?'Other':'CMR'};
@@ -139,12 +139,12 @@ function take(list){
  cur?dlg():draw();
 }
 function dlg(){
- const t=cur;$('dim').hidden=!t;if(!t)return;const many=t.o.length>1,has=files.some(f=>f.type==='CMR');
+ const t=cur;$('dim').hidden=!t;if(!t)return;const many=t.o.length>1,has=files.length>0;
  $('dlg').innerHTML=`<div class="row"><h2>Завершить ${t.u} · ${t.tr}</h2><i class="sp"></i><button class="x" data-cancel aria-label="Закрыть">×</button></div><div class="m">${t.cl} · ${t.ref}</div>
  <div class="drop" data-drop>${files.length?'Ещё файлы: перетащите':'Перетащите сюда CMR и другие документы'} или <button class="lnk" data-add>выберите</button><br><small>PDF, фото, Word, Excel — до 20 МБ. Фото сжимаются сами</small></div>
  ${files.length?'':'<button class="lnk" data-demo>подставить примеры файлов</button>'}
  ${files.map((f,i)=>`<div class="f${many?'':' one'}"><div class="t" ${thumb(f)}</div><div><b>${E(f.name)}</b><small>${mb(f.size)}</small></div><select data-ty="${i}" aria-label="Тип документа">${TYPES.map(x=>`<option${x===f.type?' selected':''}>${x}</option>`).join('')}</select>${many?`<select data-pt="${i}" aria-label="Выгрузка"><option value="0">весь трип</option>${t.o.map(k=>`<option value="${k}"${f.pt===k?' selected':''}>${N[k-1]} ${t.pts[k-1]}</option>`).join('')}</select>`:''}<button class="x" data-rm="${i}" aria-label="Убрать файл">×</button></div>`).join('')}
- <div class="foot row">${has?'<span class="pill ok">CMR приложена</span>':'<span class="pill no">нет CMR</span><span class="m">догрузить можно потом, в архиве</span>'}<i class="sp"></i><button class="btn" data-cancel>Отмена</button><button class="btn main" data-ok>${has||files.length?(has?'✓ Завершить':'✓ Завершить без CMR'):'✓ Завершить без документов'}</button></div>`;
+ <div class="foot row">${has?'<span class="pill ok">DOCS</span>':'<span class="pill no">No DOCS</span><span class="m">догрузить можно потом, в архиве</span>'}<i class="sp"></i><button class="btn" data-cancel>Отмена</button><button class="btn main" data-ok>${has?'✓ Завершить':'✓ Завершить без документов'}</button></div>`;
 }
 function see(){
  const t=S.arch.find(x=>x.id===sel),d=shown[vi];$('view').hidden=!d;if(!d)return;
@@ -158,7 +158,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='nocmr'){no=!no;draw()}
  else if(a.fin){cur=S.fleet.find(x=>x.id===+a.fin);files=[];dlg();$('dlg').querySelector('.lnk').focus()}
  else if('cancel'in a){cur=null;dlg()}
- else if('ok'in a){const c=cur;S.fleet=S.fleet.filter(x=>x!==c);const at=now();S.arch.unshift({...c,at,docs:files.map(f=>({...f,by:ME,when:at}))});cur=null;dlg();draw();toast(`✓ ${c.u} в архиве${files.some(f=>f.type==='CMR')?'':', нет CMR'} · <button class="lnk" data-go="${c.id}">открыть</button>`,8000)}
+ else if('ok'in a){const c=cur;S.fleet=S.fleet.filter(x=>x!==c);const at=now();S.arch.unshift({...c,at,docs:files.map(f=>({...f,by:ME,when:at}))});cur=null;dlg();draw();toast(`✓ ${c.u} в архиве${files.length?'':', No DOCS'} · <button class="lnk" data-go="${c.id}">открыть</button>`,8000)}
  else if(a.go){view='arch';sel=+a.go;no=false;$('q').value='';$('toast').hidden=true;draw()}
  else if('add'in a)$('pick').click();
  else if('demo'in a){const n=cur?DEMO:[DEMO[t&&cmr(t)?1:0]];take(n.map(x=>({demo:1,name:x[0],size:x[1],kind:x[2]})))}
@@ -179,9 +179,9 @@ document.addEventListener('keydown',e=>{
  if(!$('view').hidden){if(e.key==='Escape')$('view').hidden=true;if(e.key==='ArrowLeft'&&vi){vi--;see()}if(e.key==='ArrowRight'&&vi<shown.length-1){vi++;see()}return}
  if(e.key==='Escape'){if(cur){cur=null;dlg()}else if(sel){sel=null;draw()}}});
 for(const ev of['dragover','dragleave','drop'])document.addEventListener(ev,e=>{e.preventDefault();const z=(cur?$('dlg'):$('card')).querySelector('[data-drop]');z?.classList.toggle('over',ev==='dragover');if(ev==='drop'&&e.dataTransfer.files.length)take([...e.dataTransfer.files])});
-const pack=()=>({S:JSON.parse(JSON.stringify(S,(k,v)=>k==='url'?'':v)),view,sel,no,v:2});
+const pack=()=>({S:JSON.parse(JSON.stringify(S,(k,v)=>k==='url'?'':v)),view,sel,no,v:3});
 window.claude?.hot?.snapshot(pack);
-const start=d=>{if(d&&d.v===2){({S,view,sel,no}=d)}draw()};
+const start=d=>{if(d&&d.v===3){({S,view,sel,no}=d)}draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script></body></html>
