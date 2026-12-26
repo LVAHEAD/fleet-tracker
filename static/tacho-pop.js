@@ -40,7 +40,7 @@
   const validTs = (v) => num(v) && v > 1e9;
   const cardOk = (d) => { const t = d.today || {}; return validTs(t.rest_start) || validTs(t.shift_start); };   // нет данных суток — Mapon показывает NO CARD
   // v3.234: подсказка к «45h*» — правило Claude (у Mapon его нет)
-  const R45 = "Расчёт Claude: на этой неделе отдых уже сокращённый, срок попадает на следующую неделю — нужна 45ка. Mapon показывает 24ка";
+  const R45 = "Как в Truck Info: последний недельный был сокращённый — следующий 45ка. Mapon показывает 24ка";
   // v3.223: какой недельный отдых нужен — 45 h или 24 h (один на экипаж, по более строгому водителю)
   function weeklyNeed(pp) {
     const n = pp && num(pp.weekly_need);

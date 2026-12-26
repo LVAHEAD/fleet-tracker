@@ -121,8 +121,8 @@ def weekly_status(driver_id, now_ts=None, ddd_only=False, moving=None):
 
 
 def weekly_rest_info(tacho, now_ts=None):
-    """v3.233: срок и тип недельного отдыха для значка у ETA. Только данные Mapon (правило «после сокращённого
-    на неделе — 45ка» не берём, решено 29.10): need — weekly_rest_min (24 / 45 ч, у экипажа более строгий),
+    """v3.233: срок и тип недельного отдыха для значка у ETA и окна Тахографа. Срок — Mapon, норма — Mapon
+    плюс правило Truck Info «после сокращённого — 45ка» (rule45): need — weekly_rest_min (24 / 45 ч, у экипажа более строгий),
     mapon — ближайший weekly_rest_start (последний отдых от 24 ч + 6 суток), ddd — срок от последнего
     отдыха из файла тахографа (.ddd); unconfirmed — срок Mapon построен на отдыхе только из CAN (расходится с ddd)."""
     import time
@@ -149,13 +149,11 @@ def weekly_rest_info(tacho, now_ts=None):
            "mapon": int(min(starts)) if starts else None,
            "ddd": int(min(ddd)) if ddd else None}
     out["unconfirmed"] = bool(out["mapon"] and (not out["ddd"] or abs(out["mapon"] - out["ddd"]) > 3600))
-    # v3.233: правило Claude (у Mapon его нет): на этой неделе (пн 00:00 UTC – вс 24:00) отдых уже сокращённый
-    # (24–45 ч), а срок следующего попадает на следующую неделю — нужна 45ка
-    dl = out["mapon"] or out["ddd"]
-    if dl and (not out["need"] or out["need"] < WEEKLY_FULL_SEC):
-        nxt = _next_monday_utc(now)
-        red = _reduced_this_week(tacho, nxt - 7 * 86400)
-        if red and dl >= nxt:
+    # Правило Truck Info — везде (решение Владимира 26.12, OI-7554): последний недельный сокращённый (24–45 ч) —
+    # следующий 45ка, даже если Mapon пишет 24 (раньше, v3.233, — только если срок попадал на следующую неделю)
+    if (out["mapon"] or out["ddd"]) and (not out["need"] or out["need"] < WEEKLY_FULL_SEC):
+        red = _last_weekly_reduced(tacho, now)
+        if red:
             out.update(rule45=True, need_mapon=out["need"], need=int(WEEKLY_FULL_SEC), reduced_at=red)
     return out
 
@@ -270,8 +268,10 @@ def weekly_compensation(hist, now_ts=None):
     return debts[::-1]
 
 
-def _reduced_this_week(tacho, week_start):
-    """Начало сокращённого недельного отдыха (24–45 ч), начатого на текущей неделе, любого водителя; иначе None."""
+def _last_weekly_reduced(tacho, now):
+    """Начало последнего завершённого недельного отдыха, если он сокращённый (24–45 ч), у любого водителя экипажа; иначе None.
+    Недельный выбирается той же цепочкой, что в Truck Info (`designate_weekly`): «большая 9ка» не считается.
+    Отдых, который идёт сейчас, не берём — его норму решает предыдущий."""
     for d in (tacho.get("drivers") or [])[:2]:
         did = d.get("driver_id")
         if not did:
@@ -280,10 +280,10 @@ def _reduced_this_week(tacho, week_start):
             hist, _ = get_driver_rests(did)
         except Exception:
             continue
-        for r in (hist or {}).get("rests") or []:
-            dur = r["end"] - r["start"]
-            if r["start"] >= week_start and WEEKLY_MIN_SEC <= dur < WEEKLY_FULL_SEC:
-                return int(r["start"])
+        rests = [r for r in (hist or {}).get("rests") or [] if now - r["end"] >= 1800]
+        desig = designate_weekly(rests, (hist or {}).get("from") or 0)
+        if desig and desig[-1]["end"] - desig[-1]["start"] < WEEKLY_FULL_SEC:
+            return int(desig[-1]["start"])
     return None
 
 

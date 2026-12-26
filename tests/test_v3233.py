@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
 
 class V3233Rule45(unittest.TestCase):
-    NOW = 1_793_000_000                       # чт 2026-10-29 ~ UTC
+    NOW = 1_793_000_000 + 3 * 86400          # чт 2026-10-29 07:33 UTC
 
     def _wk(self):
         return T._next_monday_utc(self.NOW) - 7 * 86400
@@ -85,8 +85,21 @@ class V3233Rule45(unittest.TestCase):
         self.assertTrue(r["rule45"])
         self.assertEqual((r["need"], r["need_mapon"]), (162000, 86400))
 
-    def test_deadline_this_week_no_rule(self):
+    def test_deadline_this_week_rule_too(self):         # OI-7554 26.12: срок в вс той же недели — тоже 45ка
         r = self._info([(3600, 30)], -3600)
+        self.assertEqual((r["rule45"], r["need"]), (True, 162000))
+
+    def test_oi7554_reduced_started_last_week(self):    # 48 ч, потом 24:17 с вс на пн — следующий 45ка
+        r = self._info([(-6 * 86400, 48), (-86400 + 6300, 24.3)], -3600)
+        self.assertEqual((r["rule45"], r["need"]), (True, 162000))
+
+    def test_reduced_then_full_no_rule(self):
+        r = self._info([(-6 * 86400, 30), (3600, 46)], 3600)
+        self.assertNotIn("rule45", r)
+
+    def test_ongoing_rest_not_counted(self):            # идёт 24+ после полного — его норма 24
+        a = self.NOW - 26 * 3600 - self._wk()
+        r = self._info([(-5 * 86400, 46), (a, 26)], 3600)
         self.assertNotIn("rule45", r)
 
     def test_full_rest_no_rule(self):
