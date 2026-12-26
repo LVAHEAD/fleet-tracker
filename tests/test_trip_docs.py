@@ -67,7 +67,7 @@ class NamesTest(unittest.TestCase):
     def test_file_name(self):
         b = "261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218"
         self.assertEqual(dom.file_name(rec(), "CMR", "pdf", []), b + ".pdf")
-        self.assertEqual(dom.file_name(rec(), "CMR", "jpeg", [b + ".pdf", b + "_2.pdf"]), b + "_3.jpg")
+        self.assertEqual(dom.file_name(rec(), "CMR", "jpeg", [b + ".pdf", b.replace("CMR", "CMR_2") + ".pdf"]), "261221_CMR_3_K-415T_AB-1207_NordFrukt_NF-2218.jpg")
         self.assertEqual(dom.file_name(rec(ref=""), "Thermo", "pdf", []), "261221_Thermo_K-415T_AB-1207_NordFrukt_NOREF.pdf")
 
     def test_ext_and_view(self):
