@@ -1,0 +1,31 @@
+/* Только песочница (26.12, //диз): верхнее меню отдельной полосой — A светлая полоса, B подчёркивание, C синяя шапка.
+   Полоса — на всю ширину окна (тень + clip-path), название, меню, версия и почта — в одной строке. */
+body.tm { padding-top: 0; }
+body.tm .topbar { margin: 0; }
+body.tm .main-tabs { --bg: #fff; margin: 0 0 11px; padding: 6px 0; gap: 3px; border-bottom: 0; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); white-space: nowrap; }
+body.tm .main-tabs h1 { font-size: 15px; font-weight: 600; margin-right: 12px; line-height: 24px; }
+body.tm .main-tab-btn { border: 0; background: none; font-size: 12px; line-height: 18px; padding: 3px 10px; }
+body.tm .tm-meta { margin-left: 10px; font-size: 10px; color: #76808f; }
+body.tm .tm-meta .title-version, body.tm .tm-meta .title-user { font-size: 10px; margin-left: 6px; color: inherit; }
+body.tm .fuel-btn, body.tm .g-usage { margin-left: 4px; }
+/* тесно (открыта боковая панель, второй монитор): почта → значок, потом отступы, потом короткое название */
+body.tm.tm-1 .tm-mail { display: none; }
+body.tm.tm-2 .main-tab-btn { padding: 3px 7px; } body.tm.tm-2 .main-tabs h1 { margin-right: 6px; }
+body.tm.tm-3 .tm-long, body.tm.tm-3 .tm-meta .title-version { display: none; }
+body.tm.tm-4 .main-tab-btn { padding: 3px 5px; font-size: 11px; }
+
+body.tm-A .main-tabs { --bg: #dce7fa; }
+body.tm-A .main-tab-btn { color: #17396f; } body.tm-A .main-tab-btn:hover { background: #c3d6f5; color: #17396f; }
+body.tm-A .main-tab-btn.active { background: #2f6fd6; color: #fff; } body.tm-A .tm-meta { color: #51678c; }
+
+body.tm-B .main-tabs { clip-path: inset(0 -100vmax -1px); border-bottom: 1px solid #c3cddc; padding: 5px 0 0; }
+body.tm-B .main-tab-btn { color: #3c4450; font-size: 13px; border-radius: 0; border-bottom: 3px solid transparent; padding-bottom: 6px; }
+body.tm-B .main-tab-btn:hover { background: #eef3fd; color: #2f6fd6; } body.tm-B .main-tab-btn.active { background: none; color: #2f6fd6; font-weight: 600; border-bottom-color: #2f6fd6; }
+
+body.tm-C .main-tabs { --bg: #1f4f9e; color: #fff; }
+body.tm-C .main-tab-btn { color: #e6eefb; } body.tm-C .main-tab-btn:hover { background: rgba(255,255,255,.16); color: #fff; }
+body.tm-C .main-tab-btn.active { background: #fff; color: #1f4f9e; font-weight: 600; }
+body.tm-C .tm-meta { color: #bcd0f2; } body.tm-C .sync-status, body.tm-C .online-tags { color: #d5e2f8; }
+body.tm .main-tab-btn:focus-visible { outline: 2px solid #7fb0ff; outline-offset: 1px; }
+
+#tm-bar button.on { background: #2f6fd6; color: #fff; }

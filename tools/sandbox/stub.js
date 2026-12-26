@@ -104,6 +104,14 @@
       if (p === "/api/eta-plan") return etaPlanP.then(function (ep) { return J(etaPlan(ep, bodyOf(opts))); });
       var g = snap.gets[p];
       if (g && method === "GET") return J(g.json || {}, g.status === 200 ? 200 : 200);
+      if (p === "/api/fleet/archive") {   // 26.12: «Архив трипов» — несколько выдуманных трипов (хронологии и карты нет)
+        var A = [["AB-1207", "K-415T", "NordFrukt", "NF-2218", "Huerta Clara", "ES30", "Oslo", "NO30", 2], ["CD-2041", "K-118B", "Kelvinia", "KF-90413", "Campo Lindo", "ES12", "Helsinki", "FI04", 0],
+          ["AB-1311", "K-207A", "Bremtrans", "BT-774", "Verde Sur", "ES41", "Goteborg", "SE25", 5], ["EF-3308", "K-390M", "GreenLine", "G-415", "Finca Alta", "ES46", "Aarhus", "DK82", 0]];
+        return J({ ok: true, now: Date.now(), more: false, rows: A.map(function (a, i) { return { id: "9" + i, unit: a[0], trl: a[1], cl: a[2], ref: a[3], disp: USER, owner: USER, by: USER, team: false, state: "", flags: [], far: [], apart: null, from: null, to: null, tot: null, at: Date.now() - (i + 1) * 2e7, docs: a[8], lc: a[5], uc: a[7], com: "",
+          pts: [{ n: 1, t: a[4], lo: "L", d: "", a: "", plan: "", com: "", click: false, swap: null }, { n: 2, t: a[6], lo: "O", d: "", a: "", plan: "", com: "", click: false, swap: null }] }; }) });
+      }
+      if (p === "/api/drive/status") return J({ ok: true, ready: true, on: true, admin: false, folder: true, email: "" });
+      if (p === "/api/fleet/docs") return J({ ok: true, docs: [], folder: "" });
       if (p.indexOf("/api/fleet/") === 0) return J({ ok: true, now: Date.now(), user: USER });
       if (p === "/api/warm" || p === "/api/presence") return J({ ok: true, tags: [], version: "3.184" });
       if (p === "/api/notebook" || p.indexOf("/api/notebook") === 0) return J({ ok: true, items: [], notes: [] });
