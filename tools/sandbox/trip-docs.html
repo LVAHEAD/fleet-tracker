@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Документы трипа — макет</title>
-<meta name="claude:search" content="Рабочий макет для Fleet ETA Tracker: форма завершения трипа с загрузкой ЦМР и других документов, затем архив трипов с пометкой «нет ЦМР», карточкой и блоком «Документы». Можно перетащить свои файлы или подставить примеры, выбрать тип и точку, посмотреть, удалить. Светлый интерфейс с синими кнопками. Данные выдуманы.">
+<meta name="claude:search" content="Рабочий макет для Fleet ETA Tracker: форма завершения трипа с загрузкой ЦМР и других документов, затем архив трипов с пометкой «нет ЦМР», карточкой и блоком «Документы». Можно перетащить свои файлы или подставить примеры, выбрать тип, а при нескольких выгрузках и точку, посмотреть, удалить, увидеть имя папки на Google Диске. Светлый интерфейс с синими кнопками. Данные выдуманы.">
 <style>
 :root{color-scheme:light;--b:#2f6fd6;--ink:#1a1a1a;--mut:#5f6570;--ln:#e0e4ea;--y:#fff4c2;--yl:#ebd37a;--yt:#7a5c00;--g:#1c7c4d;--gb:#e2f4ea}
 *{box-sizing:border-box;min-width:0}
@@ -25,8 +25,6 @@ header{padding:16px 20px 10px}header h1{font-size:19px;margin:0 0 12px;font-weig
 main{padding:0 20px 40px}
 </style>
 <div id="bar" class="row"><b>Макет</b><span>данные выдуманы, ничего никуда не загружается</span><i class="sp"></i>
-  <span>Форма:</span><button class="btn on" data-form="a">A · окно</button><button class="btn" data-form="b">B · у кнопки</button>
-  <span>Место:</span><button class="btn on" data-gb="1.2">1,2 ГБ</button><button class="btn" data-gb="4.1">4,1 ГБ</button>
   <button class="btn" id="reset">Начать сначала</button></div>
 <header><h1>Fleet ETA Tracker</h1><div class="row"><button class="btn on" data-view="fleet">Флот <span id="fc"></span></button><button class="btn" data-view="arch">Архив трипов</button></div></header>
 <main>
@@ -43,8 +41,7 @@ td{padding:7px 9px;border-top:1px solid var(--ln);vertical-align:top}.nw{white-s
 <style>
 #lay{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}#lay.open{grid-template-columns:minmax(0,1fr) 420px}
 #at tr{cursor:pointer}#at tr:hover td{background:#eef2f8}#at tr.on td{background:#c9dff7}
-#use{display:flex;gap:8px;align-items:center}#use i{display:block;width:90px;height:8px;border-radius:4px;background:#e3e7ee;overflow:hidden}#use u{display:block;height:100%;background:var(--b)}
-#use.hot{background:var(--y);border:1px solid var(--yl);border-radius:5px;padding:3px 9px;color:var(--yt)}#use.hot u{background:#d08a00}
+.dir{color:var(--mut);font-size:12px;overflow-wrap:anywhere;margin:3px 0 7px}.pt{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:2px 0}
 #flt{margin:0 0 10px}#q{border:1px solid #c4cad4;border-radius:5px;padding:5px 9px;width:230px;max-width:100%}
 #card{background:#fff;border:1px solid var(--ln);border-radius:6px;padding:13px 14px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
 #card h2{margin:0;font-size:17px}#card h3{font-size:13px;margin:0}.x{border:0;background:none;color:var(--b);font-size:19px;line-height:1;cursor:pointer;padding:4px 8px}
@@ -59,25 +56,24 @@ td{padding:7px 9px;border-top:1px solid var(--ln);vertical-align:top}.nw{white-s
 @media(max-width:980px){#lay.open{grid-template-columns:minmax(0,1fr)}#lay.open #card{position:fixed;z-index:20;inset:0 0 0 auto;width:min(420px,100%);max-height:none;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.2)}}
 </style>
 <section id="arch" hidden>
-<div class="row" id="flt"><input id="q" type="search" placeholder="Машина, прицеп, реф, клиент" aria-label="Поиск"><button class="btn" id="nocmr"></button><i class="sp"></i><div id="use"></div></div>
+<div class="row" id="flt"><input id="q" type="search" placeholder="Машина, прицеп, реф, клиент" aria-label="Поиск"><button class="btn" id="nocmr"></button><i class="sp"></i><button class="lnk" data-dir="root">Папка на Диске</button></div>
 <div id="lay"><div class="scroll"><table><thead><tr><th>Завершён</th><th>Машина</th><th>Клиент</th><th>Точки</th><th>Док.</th></tr></thead><tbody id="at"></tbody></table></div><aside id="card" hidden></aside></div></section>
 </main>
 
 <style>
 #dim{position:fixed;inset:0;background:rgba(15,25,45,.42);z-index:30;display:grid;place-items:center;padding:14px}
 #dlg{background:#fff;border-radius:8px;width:min(640px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:16px 18px;box-shadow:0 14px 50px rgba(0,0,0,.3)}
-#dim.b{background:transparent;display:block;padding:0}#dim.b #dlg{position:absolute;width:min(430px,calc(100% - 16px));padding:12px 13px;border:1px solid #cfd5de;box-shadow:0 8px 26px rgba(0,0,0,.22)}
-#dlg h2{margin:0 0 2px;font-size:17px}#dlg .drop{padding:20px 12px}#dim.b .drop{padding:11px}
+#dlg h2{margin:0 0 2px;font-size:17px}#dlg .drop{padding:20px 12px}
 .f{display:grid;grid-template-columns:38px minmax(0,1fr) 150px 130px auto;gap:6px 9px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
+.f.one{grid-template-columns:38px minmax(0,1fr) 150px auto}
 .f .t{width:38px;height:48px;border:1px solid #cbd2dc;border-radius:3px;background:#fff center/cover;overflow:hidden}.f .t svg{display:block;width:100%;height:100%}
 .f b{display:block;overflow-wrap:anywhere;font-weight:500}select{border:1px solid #c4cad4;border-radius:5px;padding:5px 6px;background:#fff;width:100%}
-#dim.b .f{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) auto}#dim.b .f>div+div{grid-column:2/4}#dim.b .f .x{grid-area:1/4}#dim.b .f [data-ty]{grid-area:2/2}#dim.b .f [data-pt]{grid-area:2/3}
 .foot{margin-top:12px;padding-top:11px;border-top:1px solid var(--ln)}.btn.main{background:var(--b);color:#fff}.btn.main:hover{background:#2459b0}
 #view{position:fixed;inset:0;z-index:40;background:rgba(15,25,45,.88);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr)}
 #view .row{padding:10px 16px}#view .btn{background:transparent;color:#fff;border-color:#9fb6dd}#view .btn:hover{background:#fff;color:#17243b}
 #pg{display:grid;place-items:center;padding:0 16px 16px;overflow:auto}#pg img,#pg svg{max-width:100%;max-height:calc(100vh - 80px);background:#fff;border-radius:3px}#pg svg{height:calc(100vh - 80px)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;background:#17243b;color:#fff;border-radius:7px;padding:9px 14px;max-width:calc(100% - 24px)}#toast .lnk{color:#bcd4ff}
-@media(max-width:560px){#dim.a .f{grid-template-columns:38px minmax(0,1fr) auto}#dim.a .f select{grid-column:2/4}#dim.a .f .x{grid-area:1/3}}
+@media(max-width:560px){#dim .f,#dim .f.one{grid-template-columns:38px minmax(0,1fr) auto}#dim .f select{grid-column:2/4}#dim .f .x{grid-area:1/3}}
 </style>
 <div id="dim" hidden><div id="dlg" role="dialog" aria-modal="true" aria-label="Завершить трип"></div></div>
 <div id="view" hidden></div><div id="toast" role="status" hidden></div>
@@ -89,17 +85,18 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const TYPES=['ЦМР','Термограмма','Накладная','Чек','Ордер','Другое'],N='①②③④⑤⑥⑦⑧⑨',ME='VL';
 const D=(type,pt,when,by,size,kind='pdf')=>({type,pt,when,by,size,kind});
 const SEED=()=>({fleet:[
- {id:1,u:'AB-1207',tr:'K-415T',cl:'NordFrukt',ref:'NF-2218',pts:['Huerta Clara, ES30','Grensen, NO17','NordFrukt Oslo, NO30'],date:'25.12, 07:00',eta:'✓ 25/12 14:20',done:1},
- {id:2,u:'AB-1311',tr:'K-208S',cl:'Kaleva Food',ref:'KF-90417',pts:['Campo Lindo, ES12','Baza Parking, LV10','Kaleva Food, FI04'],date:'26.12, 08:00–10:00',eta:'✓ 25/12 19:05',done:1},
- {id:3,u:'AB-1340',tr:'K-377R',cl:'NordFrukt',ref:'NF-2231',pts:['Verde Sur, ES04','NordFrukt Oslo, NO30'],date:'28.12',eta:'27/12 21:15'}],
+ {id:1,u:'AB-1207',tr:'K-415T',cl:'NordFrukt',ref:'NF-2218',ld:'261221',o:[2,3],pts:['Huerta Clara, ES30','NordFrukt Oslo, NO30','NordFrukt Bergen, NO50'],date:'25.12, 07:00',eta:'✓ 25/12 14:20',done:1},
+ {id:2,u:'AB-1311',tr:'K-208S',cl:'Kaleva Food',ref:'KF-90417',ld:'261220',o:[3],pts:['Campo Lindo, ES12','Baza Parking, LV10','Kaleva Food, FI04'],date:'26.12, 08:00–10:00',eta:'✓ 25/12 19:05',done:1},
+ {id:3,u:'AB-1340',tr:'K-377R',cl:'NordFrukt',ref:'NF-2231',ld:'261224',o:[2],pts:['Verde Sur, ES04','NordFrukt Oslo, NO30'],date:'28.12',eta:'27/12 21:15'}],
 arch:[
- {id:11,at:'24/12 18:50',u:'AB-1188',tr:'K-402T',cl:'NordFrukt',ref:'NF-2204',pts:['Huerta Clara, ES30','NordFrukt Oslo, NO30'],docs:[D('ЦМР',2,'24/12 18:49','VL',1.4),D('Термограмма',0,'24/12 18:49','VL',.3),D('Чек',0,'24/12 18:52','VL',.2,'img')]},
- {id:12,at:'24/12 14:02',u:'AB-1290',tr:'K-119S',cl:'Kaleva Food',ref:'KF-90388',pts:['Campo Lindo, ES12','Kaleva Food, FI04'],docs:[D('Накладная',1,'24/12 14:01','JZ',.6)]},
- {id:13,at:'23/12 15:55',u:'AB-1207',tr:'K-415T',cl:'Baltic Trade',ref:'BT-771',pts:['Fjord Seafood, NO20','Baltic Trade, EE13'],docs:[]},
- {id:14,at:'23/12 07:31',u:'AB-1345',tr:'K-350R',cl:'Greenline',ref:'G-409',pts:['Citrus Alba, ES30','Greenline Nord, SE30','Greenline Syd, SE25'],docs:[D('ЦМР',2,'23/12 07:30','VJ',1.1),D('ЦМР',3,'23/12 07:30','VJ',.9)]},
- {id:15,at:'12/12 09:20',u:'AB-1102',tr:'K-300T',cl:'Greenline',ref:'G-377',pts:['Citrus Alba, ES30','Greenline Syd, SE25'],docs:[],old:1}]});
-let S=SEED(),view='fleet',form='a',gb=1.2,sel=null,no=false,cur=null,files=[],target=null,anchor=null,tt,shown=[],vi=0;
+ {id:11,at:'24/12 18:50',u:'AB-1188',tr:'K-402T',cl:'NordFrukt',ref:'NF-2204',ld:'261219',o:[2],pts:['Huerta Clara, ES30','NordFrukt Oslo, NO30'],docs:[D('ЦМР',2,'24/12 18:49','VL',1.4),D('Термограмма',0,'24/12 18:49','VL',.3),D('Чек',0,'24/12 18:52','VL',.2,'img')]},
+ {id:12,at:'24/12 14:02',u:'AB-1290',tr:'K-119S',cl:'Kaleva Food',ref:'KF-90388',ld:'261218',o:[2],pts:['Campo Lindo, ES12','Kaleva Food, FI04'],docs:[D('Накладная',1,'24/12 14:01','JZ',.6)]},
+ {id:13,at:'23/12 15:55',u:'AB-1207',tr:'K-415T',cl:'Baltic Trade',ref:'BT-771',ld:'261219',o:[2],pts:['Fjord Seafood, NO20','Baltic Trade, EE13'],docs:[]},
+ {id:14,at:'23/12 07:31',u:'AB-1345',tr:'K-350R',cl:'Greenline',ref:'G-409',ld:'261217',o:[2,3],pts:['Citrus Alba, ES30','Greenline Nord, SE30','Greenline Syd, SE25'],docs:[D('ЦМР',2,'23/12 07:30','VJ',1.1),D('ЦМР',3,'23/12 07:30','VJ',.9)]},
+ {id:15,at:'12/12 09:20',u:'AB-1102',tr:'K-300T',cl:'Greenline',ref:'G-377',ld:'261207',o:[2],pts:['Citrus Alba, ES30','Greenline Syd, SE25'],docs:[],old:1}]});
+let S=SEED(),view='fleet',sel=null,no=false,cur=null,files=[],target=null,tt,shown=[],vi=0;
 const cmr=t=>t.docs.some(d=>d.type==='ЦМР'&&!d.gone),live=t=>t.docs.filter(d=>!d.gone),miss=t=>!t.old&&!cmr(t);
+const has1=(t,k)=>live(t).some(d=>d.type==='ЦМР'&&(!d.pt||d.pt===k)),dir=t=>[t.ld,t.tr,t.u,t.cl,t.ref||'NOREF'].join('_'),path=t=>`Fleet ETA — документы / 20${t.ld.slice(0,2)}-${t.ld.slice(2,4)} / ${dir(t)}`;
 const mb=v=>v.toFixed(1).replace('.',',')+' МБ',ext=d=>d.ext||(d.kind==='img'?'jpg':'pdf');
 const fname=(t,d)=>{const s=live(t).filter(x=>x.type===d.type),i=s.indexOf(d);return `${d.type} ${t.u} ${t.tr} ${t.ref}${s.length>1?' '+(i+1):''}.${ext(d)}`};
 const paper=(type,big)=>`<svg viewBox="0 0 210 270" aria-hidden="true"><rect width="210" height="270" fill="#fff"/><rect x="16" y="16" width="${type==='ЦМР'?178:110}" height="22" fill="${type==='ЦМР'?'#d9604f':type==='Термограмма'?'#3f8ec9':type==='Чек'?'#8a929e':'#2f6fd6'}"/>${big?`<text x="22" y="32" font-size="13" font-weight="700" fill="#fff" font-family="Arial">${E(type)} — пример</text>`:''}${type==='Термограмма'?'<path d="M18 150L40 140 62 146 84 120 106 128 128 116 150 124 172 112 194 118" fill="none" stroke="#3f8ec9" stroke-width="5"/><path d="M18 190H194M18 70H194" stroke="#d5dae2" stroke-width="3"/>':[58,76,94,112,130,148,166].map((y,i)=>`<rect x="16" y="${y}" width="${[178,150,165,120,178,140,95][i]}" height="7" fill="#d5dae2"/>`).join('')}<circle cx="156" cy="222" r="25" fill="none" stroke="#4a63b5" stroke-width="4" opacity=".7"/><path d="M24 232q14-26 26-6t26-8" fill="none" stroke="#26345e" stroke-width="4"/></svg>`;
@@ -110,13 +107,10 @@ const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${z(d.g
 function draw(){
  $('fc').textContent=`(${S.fleet.length})`;
  for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('on',b.dataset.view===view);
- for(const b of document.querySelectorAll('[data-form]'))b.classList.toggle('on',b.dataset.form===form);
- for(const b of document.querySelectorAll('[data-gb]'))b.classList.toggle('on',+b.dataset.gb===gb);
  $('fleet').hidden=view!=='fleet';$('arch').hidden=view!=='arch';
  $('ft').innerHTML=S.fleet.map(t=>`<tr class="${t.done?'done':''}"><td class="nw"><b>${t.u}</b><br><small>${t.tr}</small>${t.done?`<br><button class="btn" data-fin="${t.id}" style="margin-top:4px">✓ Завершить</button>`:''}</td><td>${t.cl}<br><small>${t.ref}</small></td><td>${t.pts.map((p,i)=>`${N[i]} ${t.done?`<s>${p}</s>`:p}`).join('<br>')}</td><td class="nw">${t.date}</td><td class="nw">${t.eta}</td></tr>`).join('')||'<tr><td colspan="5" class="m">Трипов нет</td></tr>';
  const n=S.arch.filter(miss).length,q=$('q').value.trim().toLowerCase();
  $('nocmr').textContent=`Нет ЦМР (${n})`;$('nocmr').classList.toggle('on',no);
- const hot=gb>=4;$('use').className=hot?'hot':'';$('use').innerHTML=`<span>${hot?'Место заканчивается: ':'Документы: '}<b>${String(gb).replace('.',',')} из 5 ГБ</b></span><i><u style="width:${gb/5*100}%"></u></i>`;
  const L=S.arch.filter(t=>(!no||miss(t))&&(!q||[t.u,t.tr,t.cl,t.ref].join(' ').toLowerCase().includes(q)));
  $('at').innerHTML=L.map(t=>{const k=live(t).length,c=cmr(t),r=live(t).filter(d=>d.type!=='ЦМР').length,m=k-r;
   return `<tr data-id="${t.id}" tabindex="0" class="${sel===t.id?'on':''}"><td class="nw">${t.at}</td><td class="nw"><b>${t.u}</b><br><small>${t.tr}</small></td><td>${t.cl}<br><small>${t.ref}</small></td><td>${t.pts[0]} → ${t.pts[t.pts.length-1]}${t.pts.length>2?` <small>+${t.pts.length-2}</small>`:''}</td><td class="nw">${c?`<span class="pill ok">ЦМР${m>1?' ×'+m:''}</span>`:t.old?'<span class="m">—</span>':'<span class="pill no">нет ЦМР</span>'}${r?` <small>+${r}</small>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="m">Ничего не найдено</td></tr>';
@@ -126,10 +120,10 @@ function card(){
  const t=S.arch.find(x=>x.id===sel);$('lay').classList.toggle('open',!!t);$('card').hidden=!t;if(!t)return;
  const l=live(t);
  $('card').innerHTML=`<div class="row"><h2>${t.u} · ${t.tr}</h2><i class="sp"></i><button class="x" data-close aria-label="Закрыть">×</button></div><div class="m">${t.cl} · ${t.ref} · завершён ${t.at}</div>${miss(t)?'<div class="warn">Нет ЦМР. Приложите, когда придёт: пометка снимется сама.</div>':''}
- <div class="sec"><div class="row"><h3>Документы (${l.length})</h3><i class="sp"></i>${l.length>1?'<button class="btn" data-all>Скачать всё</button>':''}</div>
+ <div class="sec"><div class="row"><h3>Документы (${l.length})</h3><i class="sp"></i>${l.length>1?'<button class="btn" data-all>Скачать всё</button>':''}</div>${l.length?`<div class="dir"><button class="lnk" data-dir="1" style="padding:2px 0">Папка на Диске</button><br>${E(dir(t))}</div>`:''}
  ${t.docs.map((d,i)=>d.gone?`<div class="gone"><span>${d.type} — удалён</span><button class="lnk" data-undo="${i}">вернуть</button></div>`:`<div class="doc"><button class="t" data-see="${i}" aria-label="Посмотреть ${d.type}" ${thumb(d)}</button><div><b>${d.type}</b><small>${d.pt?N[d.pt-1]+' '+E(t.pts[d.pt-1])+' · ':''}${ext(d).toUpperCase()}, ${mb(d.size)}<br>${d.by}, ${d.when}</small></div><div class="a"><button class="btn" data-get="${i}" title="Скачать">↓</button><button class="btn" data-del="${i}" title="Удалить">×</button></div></div>`).join('')}
  <div class="drop" data-drop>Перетащите файлы сюда или <button class="lnk" data-add>выберите</button></div><button class="lnk" data-demo>подставить пример файла</button></div>
- <div class="sec"><h3>Точки (${t.pts.length})</h3>${t.pts.map((p,i)=>`<div>${N[i]} ${p}</div>`).join('')}</div>
+ <div class="sec"><h3>Точки (${t.pts.length})</h3>${t.pts.map((p,i)=>`<div class="pt"><span>${N[i]} ${p}</span>${t.o.length>1&&!t.old&&t.o.includes(i+1)&&cmr(t)?(has1(t,i+1)?'<span class="pill ok">ЦМР</span>':'<span class="pill no">нет ЦМР</span>'):''}</div>`).join('')}</div>
  <div class="sec ph">Ниже — как сейчас: карта, история трипа, тягачи, комментарий.</div>`;
 }
 const guess=(n,had)=>{n=n.toLowerCase();return /cmr|цмр/.test(n)?'ЦМР':/term|temp|терм/.test(n)?'Термограмма':/накл|invoice|packing|delivery/.test(n)?'Накладная':/чек|receipt|toll|ferry|паром/.test(n)?'Чек':/order|ордер/.test(n)?'Ордер':had?'Другое':'ЦМР'};
@@ -145,13 +139,12 @@ function take(list){
  cur?dlg():draw();
 }
 function dlg(){
- const t=cur;$('dim').hidden=!t;if(!t)return;$('dim').className=form;const has=files.some(f=>f.type==='ЦМР');
+ const t=cur;$('dim').hidden=!t;if(!t)return;const many=t.o.length>1,has=files.some(f=>f.type==='ЦМР');
  $('dlg').innerHTML=`<div class="row"><h2>Завершить ${t.u} · ${t.tr}</h2><i class="sp"></i><button class="x" data-cancel aria-label="Закрыть">×</button></div><div class="m">${t.cl} · ${t.ref}</div>
  <div class="drop" data-drop>${files.length?'Ещё файлы: перетащите':'Перетащите сюда ЦМР и другие документы'} или <button class="lnk" data-add>выберите</button><br><small>PDF, фото, Word, Excel — до 20 МБ. Фото сжимаются сами</small></div>
  ${files.length?'':'<button class="lnk" data-demo>подставить примеры файлов</button>'}
- ${files.map((f,i)=>`<div class="f"><div class="t" ${thumb(f)}</div><div><b>${E(f.name)}</b><small>${mb(f.size)}</small></div><select data-ty="${i}" aria-label="Тип документа">${TYPES.map(x=>`<option${x===f.type?' selected':''}>${x}</option>`).join('')}</select><select data-pt="${i}" aria-label="Точка"><option value="0">точка: любая</option>${t.pts.map((p,k)=>`<option value="${k+1}"${f.pt===k+1?' selected':''}>${N[k]} ${p}</option>`).join('')}</select><button class="x" data-rm="${i}" aria-label="Убрать файл">×</button></div>`).join('')}
+ ${files.map((f,i)=>`<div class="f${many?'':' one'}"><div class="t" ${thumb(f)}</div><div><b>${E(f.name)}</b><small>${mb(f.size)}</small></div><select data-ty="${i}" aria-label="Тип документа">${TYPES.map(x=>`<option${x===f.type?' selected':''}>${x}</option>`).join('')}</select>${many?`<select data-pt="${i}" aria-label="Выгрузка"><option value="0">весь трип</option>${t.o.map(k=>`<option value="${k}"${f.pt===k?' selected':''}>${N[k-1]} ${t.pts[k-1]}</option>`).join('')}</select>`:''}<button class="x" data-rm="${i}" aria-label="Убрать файл">×</button></div>`).join('')}
  <div class="foot row">${has?'<span class="pill ok">ЦМР приложена</span>':'<span class="pill no">нет ЦМР</span><span class="m">догрузить можно потом, в архиве</span>'}<i class="sp"></i><button class="btn" data-cancel>Отмена</button><button class="btn main" data-ok>${has||files.length?(has?'✓ Завершить':'✓ Завершить без ЦМР'):'✓ Завершить без документов'}</button></div>`;
- if(form==='b'&&anchor){const r=document.querySelector(`[data-fin="${t.id}"]`)?.getBoundingClientRect();if(r){$('dlg').style.left=Math.max(8,Math.min(r.left,innerWidth-$('dlg').offsetWidth-8))+'px';$('dlg').style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-$('dlg').offsetHeight-8))+'px'}}else $('dlg').style.cssText='';
 }
 function see(){
  const t=S.arch.find(x=>x.id===sel),d=shown[vi];$('view').hidden=!d;if(!d)return;
@@ -160,10 +153,10 @@ function see(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,tr[data-id]');if(!b){if(e.target===$('dim')){cur=null;dlg()}return}
  const a=b.dataset,t=S.arch.find(x=>x.id===sel);
- if(a.view){view=a.view;draw()}else if(a.form){form=a.form;draw()}else if(a.gb){gb=+a.gb;view='arch';draw()}
+ if(a.view){view=a.view;draw()}else if(a.dir)toast('В аппе откроется Google Диск: '+E(a.dir==='root'?'Fleet ETA — документы':path(t)),8000)
  else if(b.id==='reset'){S=SEED();sel=null;no=false;view='fleet';$('q').value='';draw()}
  else if(b.id==='nocmr'){no=!no;draw()}
- else if(a.fin){cur=S.fleet.find(x=>x.id===+a.fin);files=[];anchor=b;dlg();$('dlg').querySelector('.lnk').focus()}
+ else if(a.fin){cur=S.fleet.find(x=>x.id===+a.fin);files=[];dlg();$('dlg').querySelector('.lnk').focus()}
  else if('cancel'in a){cur=null;dlg()}
  else if('ok'in a){const c=cur;S.fleet=S.fleet.filter(x=>x!==c);const at=now();S.arch.unshift({...c,at,docs:files.map(f=>({...f,by:ME,when:at}))});cur=null;dlg();draw();toast(`✓ ${c.u} в архиве${files.some(f=>f.type==='ЦМР')?'':', нет ЦМР'} · <button class="lnk" data-go="${c.id}">открыть</button>`,8000)}
  else if(a.go){view='arch';sel=+a.go;no=false;$('q').value='';$('toast').hidden=true;draw()}
@@ -186,9 +179,9 @@ document.addEventListener('keydown',e=>{
  if(!$('view').hidden){if(e.key==='Escape')$('view').hidden=true;if(e.key==='ArrowLeft'&&vi){vi--;see()}if(e.key==='ArrowRight'&&vi<shown.length-1){vi++;see()}return}
  if(e.key==='Escape'){if(cur){cur=null;dlg()}else if(sel){sel=null;draw()}}});
 for(const ev of['dragover','dragleave','drop'])document.addEventListener(ev,e=>{e.preventDefault();const z=(cur?$('dlg'):$('card')).querySelector('[data-drop]');z?.classList.toggle('over',ev==='dragover');if(ev==='drop'&&e.dataTransfer.files.length)take([...e.dataTransfer.files])});
-const pack=()=>({S:JSON.parse(JSON.stringify(S,(k,v)=>k==='url'?'':v)),view,form,gb,sel,no});
+const pack=()=>({S:JSON.parse(JSON.stringify(S,(k,v)=>k==='url'?'':v)),view,sel,no,v:2});
 window.claude?.hot?.snapshot(pack);
-const start=d=>{if(d&&d.S){({S,view,form,gb,sel,no}=d)}draw()};
+const start=d=>{if(d&&d.v===2){({S,view,sel,no}=d)}draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script></body></html>
