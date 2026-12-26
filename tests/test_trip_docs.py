@@ -61,6 +61,14 @@ class NamesTest(unittest.TestCase):
         r = dict(rec(delivery="30.12, 08:00"), completed_at=AT + 9 * 86400000)       # завершён 3 января 2027
         self.assertEqual(dom.folder_names(r), ("2026-12", "261230_K-415T_AB-1207_NordFrukt_NF-2218"))
 
+    def test_trucks_from_last(self):
+        sw = lambda a, b: {"target": b, "swap": {"from": a, "to": b}}   # noqa: E731
+        r = rec(unit="OM-6746", extra=[sw("OS-2431", "OM-6746"), {"target": "Oslo", "lo": "O"}])
+        self.assertEqual(dom.folder_names(r)[1], "261221_K-415T_OM-6746_OS-2431_NordFrukt_NF-2218")
+        self.assertEqual(dom.file_name(r, "CMR", "jpeg", []), "261221_CMR_K-415T_OM-6746_OS-2431_NordFrukt_NF-2218.jpg")
+        r = rec(unit="A-1", extra=[sw("A-1", "B-2"), sw("B-2", "C-3"), sw("C-3", "A-1")])      # вернулся первый — один раз
+        self.assertEqual(dom.folder_names(r)[1], "261221_K-415T_A-1_C-3_B-2_NordFrukt_NF-2218")
+
     def test_folder_no_date(self):
         self.assertEqual(dom.folder_names(rec(delivery="asap"))[1][:6], "261225")
 
@@ -169,7 +177,7 @@ class DocsApiTest(unittest.TestCase):
             r = [self.c.post("/api/fleet/docs/rename", headers=BOSS, json={"id": "777"}).get_json()["renamed"] for _ in range(2)]
         new = "261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218.jpg"
         self.assertEqual(r, [[["CMR AB-1207 K-415T NF-2218.jpeg", new]], []])
-        rn.assert_called_once_with("f0", new)
+        self.assertEqual([c.args for c in rn.call_args_list], [("d2", "261221_K-415T_AB-1207_NordFrukt_NF-2218"), ("f0", new), ("d2", "261221_K-415T_AB-1207_NordFrukt_NF-2218")])
 
     def test_drive_off(self):
         with mock.patch.object(gdrive, "folder", side_effect=gdrive.DriveOff("Google Диск ещё не подключён")):

@@ -66,10 +66,23 @@ def load_day(rec):
     return end
 
 
+def trucks(t):
+    """Тягачи трипа от последнего к первому (перецепы): машина строки, потом те, с кого прицеп передавали."""
+    seq = []
+    for a, b in (p["swap"] for p in t["pts"] if p["swap"]):
+        seq += [a, b]
+    out = []
+    for u in [t["unit"]] + seq[::-1]:
+        u = _clean(u, 30)
+        if u and u not in out:
+            out.append(u)
+    return out
+
+
 def folder_names(rec):
-    """Запись fleet_done → («2026-12», «261221_K-415T_AB-1207_NordFrukt_NF-2218»)."""
+    """Запись fleet_done → («2026-12», «261221_K-415T_AB-1207_NordFrukt_NF-2218»); был перецеп — все тягачи, от последнего."""
     t, d = archive_row(rec), load_day(rec)
-    parts = [d.strftime("%y%m%d"), _clean(t["trl"], 30) or "NOTRAILER", _clean(t["unit"], 30) or "NOUNIT", _clean(t["cl"], 50) or "NOCLIENT", _clean(t["ref"], 80) or "NOREF"]
+    parts = [d.strftime("%y%m%d"), _clean(t["trl"], 30) or "NOTRAILER", "_".join(trucks(t)) or "NOUNIT", _clean(t["cl"], 50) or "NOCLIENT", _clean(t["ref"], 80) or "NOREF"]
     return d.strftime("%Y-%m"), "_".join(parts)
 
 

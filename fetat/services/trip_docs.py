@@ -85,8 +85,10 @@ def add(rid, rec, typ, pt, orig, data, user):
 
 
 def rename_trip(rid, rec):
-    """Имена файлов трипа — по нынешней схеме (загруженные раньше назывались иначе). -> [[было, стало]]"""
+    """Имена папки и файлов трипа — по нынешней схеме (загруженные раньше назывались иначе). -> [[было, стало]] по файлам"""
     out, used = [], []
+    for fid in {d["dir"] for d in live(FLEET_DOCS.trip(rid)) if d.get("dir")}:
+        gdrive.rename(fid, folder_names(rec)[1])
     for d in live(FLEET_DOCS.trip(rid)):
         name = file_name(rec, d["type"], d["ext"], used)
         used.append(name)
