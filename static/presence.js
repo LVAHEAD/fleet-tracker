@@ -61,7 +61,9 @@
       });
       h1.appendChild(b);
     }
-    b.textContent = `Вышла v${ver} · обновить`;
+    // v3.508: в тесной шапке (top-menu.css, tm-3) остаётся короткое «↻ vX.YY»
+    const part = (cls, t) => Object.assign(document.createElement("span"), { className: cls, textContent: t });
+    b.replaceChildren(part("up-long", "Вышла "), part("up-short", "↻ "), `v${ver}`, part("up-long", " · обновить"));
     b.title = "Нажмите: что нового и кнопка «Обновить» (страница перезагрузится)";
   }
 

@@ -15,12 +15,16 @@ body.tm .sync-status[data-st="error"], body.tm .sync-status[data-st="local"] { c
 body.tm .update-pill { background: #fff; color: #1f4f9e; border-color: #fff; }
 body.tm .update-pill:hover { background: #dce7fa; color: #1f4f9e; border-color: #dce7fa; }
 body.tm .disp-hint { margin: 0 0 6px; }
-/* тесно: почта → значок; отступы; короткое название без версии; мельче; в крайнем случае — вторая строка */
+/* тесно: почта → значок; отступы; короткое название без версии; мельче; без названия и 👤 (v3.508); «кто в аппе» обрезаем; в крайнем случае — вторая строка */
 body.tm.tm-1 .tm-mail { display: none; }
 body.tm.tm-2 .main-tab-btn { padding: 3px 7px; } body.tm.tm-2 .main-tabs h1 { margin-right: 6px; }
 body.tm.tm-3 .tm-long, body.tm.tm-3 .title-version { display: none; }
 body.tm.tm-4 .main-tab-btn { padding: 3px 5px; font-size: 11px; }
-body.tm.tm-5 .main-tabs { flex-wrap: wrap; }
+body.tm.tm-3 .update-pill .up-long { display: none; } body.tm.tm-3 .update-pill .up-short { display: inline; }
+body.tm.tm-5 .main-tabs h1 { font-size: 0; margin-right: 2px; } body.tm.tm-5 .main-tabs h1 .sync-status { font-size: 12px; } body.tm.tm-5 .title-user { display: none; }
+body.tm.tm-5 .update-pill { margin-left: 2px; padding: 1px 5px; }
+body.tm.tm-6 .online-tags { display: inline-block; max-width: 40px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } body.tm.tm-6 .main-tab-btn { padding: 3px 3px; }
+body.tm.tm-7 .main-tabs { flex-wrap: wrap; }
 /* прилипающие справа блоки — под шапкой, а не за ней */
 body.tm .ar-lay:not(.narrow) .ar-card { top: calc(var(--tabs-h, 37px) + 8px); max-height: calc(100vh - var(--tabs-h, 37px) - 16px); }
 body.tm .rt-right { top: calc(var(--tabs-h, 37px) + 6px); }

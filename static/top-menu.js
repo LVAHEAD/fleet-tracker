@@ -1,5 +1,5 @@
 // v3.506: верхнее меню — синяя шапка одной строкой: название, разделы, инструменты, версия и почта (от 1100 px; уже — как раньше).
-// Подключается сразу после <nav>, чтобы страница не перестраивалась на глазах. Тесно — ужимаем по шагам tm-1 … tm-5.
+// Подключается сразу после <nav>, чтобы страница не перестраивалась на глазах. Тесно — ужимаем по шагам tm-1 … tm-7.
 (function () {
   "use strict";
   const nav = document.querySelector(".main-tabs"), h1 = document.getElementById("app-title");
@@ -8,7 +8,7 @@
   const ver = h1.querySelector(".title-version"), user = h1.querySelector(".title-user"), hint = document.getElementById("disp-hint");
   const meta = document.createElement("span");
   meta.className = "tm-meta";
-  const STEPS = ["tm-1", "tm-2", "tm-3", "tm-4", "tm-5"];
+  const STEPS = ["tm-1", "tm-2", "tm-3", "tm-4", "tm-5", "tm-6", "tm-7"];
   const PANELS = { "calc-open": ".ec-panel", "nb-open": ".nb-panel", "bell-open": ".bp-panel", "map-open": ".map-panel", "left-open": ".left-panel" };
 
   // ноутбук: панель ложится поверх страницы — меню заканчиваем у её края
