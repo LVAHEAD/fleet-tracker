@@ -152,7 +152,7 @@
       `<select data-ty="${i}" aria-label="Тип документа"${d.busy || f.st === "ok" ? " disabled" : ""}>${TYPES.map((x) => `<option${x === f.type ? " selected" : ""}>${x}</option>`).join("")}</select>` +
       (many ? `<select data-pt="${i}" aria-label="Выгрузка"${d.busy || f.st === "ok" ? " disabled" : ""}><option value="0">весь трип</option>${outs(d.pts).map((p) => `<option value="${p.n}"${f.pt === p.n ? " selected" : ""}>${N[p.n] || p.n} ${E(p.t)}</option>`).join("")}</select>` : "") +
       `<button type="button" class="ar-x" data-rm="${i}" title="Убрать файл"${d.busy || f.st === "ok" ? " disabled" : ""}>×</button></div>`;
-    const main = d.busy ? (d.done ? `Загружаю ${Math.min(d.files.length, d.files.length - left.length + 1)} из ${d.files.length}…` : "Завершаю…")
+    const main = d.busy ? (d.done || !d.complete ? `Загружаю ${Math.min(d.files.length, d.files.length - left.length + 1)} из ${d.files.length}…` : "Завершаю…")
       : d.done || !d.complete ? (err ? `Повторить (${left.length})` : `Загрузить${left.length ? ` (${left.length})` : ""}`) : d.files.length && !off ? "✓ Завершить" : "✓ Завершить без документов";
     const box = dim.firstChild, top = box.scrollTop;
     box.innerHTML = `<div class="ar-ch"><h2>${E(d.title)}</h2><button type="button" class="ar-x" data-no title="Закрыть">×</button></div><div class="td-sub">${E(d.sub)}</div>` +
@@ -174,6 +174,16 @@
     else if ("conn" in a) window.open("/api/drive/connect", "_blank");
     else if (a.rm) { const f = D.files.splice(+a.rm, 1)[0]; if (f.url) URL.revokeObjectURL(f.url); draw(); } else if ("ok" in a) run();
   }
+  const bg = new Set();
+  let bgEl = null;
+  function bgDraw() {
+    if (!bg.size) { if (bgEl) bgEl.remove(); bgEl = null; return; }
+    if (!bgEl) { bgEl = document.createElement("div"); bgEl.className = "td-bg"; bgEl.setAttribute("role", "status"); document.body.appendChild(bgEl); }
+    bgEl.innerHTML = [...bg].map((d) => {
+      const n = d.files.length, k = d.files.filter((f) => f.st === "ok").length;
+      return `<div>Документы ${E(d.name)}: ${Math.min(n, k + 1)} из ${n}<u><i style="width:${Math.round(k / n * 100)}%"></i></u></div>`;
+    }).join("") + "<small>Не закрывайте вкладку</small>";
+  }
   async function run() {
     const d = D, me = () => { if (D === d) draw(); };
     if (d.busy) return;
@@ -186,12 +196,16 @@
       if (window.tripArchive) window.tripArchive.stale();
       if (!d.files.length || (drv && !drv.on)) { d.busy = false; if (D === d) close(); return; }
     }
+    // окно закрываем сразу, файлы грузятся в фоне: ход — плашка справа внизу; не загрузилось — окно вернётся с «Повторить»
     working++;
+    bg.add(d);
+    if (D === d) close();
+    bgDraw();
     let n = 0;
     try {
       for (const f of d.files) {
         if (f.st === "ok") continue;
-        f.st = "up"; f.err = ""; me();
+        f.st = "up"; f.err = ""; me(); bgDraw();
         try {
           const r = await send(d.rid, f);
           f.st = "ok"; n++;
@@ -201,7 +215,7 @@
           if (e.off) { drvAt = 0; d.files.forEach((x) => { if (x.st !== "ok") { x.st = "err"; x.err = e.message; } }); break; }
         }
       }
-    } finally { working--; d.busy = false; }
+    } finally { working--; d.busy = false; bg.delete(d); bgDraw(); }
     if (d.complete && window.tripArchive) window.tripArchive.stale();
     const bad = d.files.filter((f) => f.st === "err").length;
     if (!bad) {
