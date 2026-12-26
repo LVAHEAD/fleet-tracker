@@ -10,7 +10,7 @@
       span.id = "online-tags";
       span.className = "online-tags";
       const anchor = document.getElementById("sync-status");
-      const h1 = document.querySelector(".topbar h1");
+      const h1 = document.getElementById("app-title");
       if (!h1) return null;
       if (anchor && anchor.parentNode === h1) anchor.after(span);
       else h1.appendChild(span);
@@ -48,7 +48,7 @@
     newVer = ver;
     let b = document.getElementById("update-pill");
     if (!b) {
-      const h1 = document.querySelector(".topbar h1");
+      const h1 = document.getElementById("app-title");
       if (!h1) return;
       b = document.createElement("button");
       b.type = "button";

@@ -85,7 +85,7 @@
     if (!seen || verNum(seen) >= verNum(cur)) return;   // первый запуск или версия не менялась
     try {
       const items = await load(seen, cur);
-      const anchor = document.querySelector(".topbar h1") || document.body;
+      const anchor = document.getElementById("app-title") || document.body;
       if (items.length) show(items, { title: `Что нового в v${cur}`, anchor, buttons: [{ text: "Понятно" }] });
     } catch (e) { /* без поп-апа */ }
   })();

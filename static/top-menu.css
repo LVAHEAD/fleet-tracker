@@ -1,0 +1,26 @@
+/* v3.506: верхнее меню — синяя шапка (static/top-menu.js ставит body.tm от 1100 px). Полоса во всю ширину окна — тень + clip-path. */
+body.tm { padding-top: 0; }
+body.tm .topbar { display: none; }
+body.tm .main-tabs { margin: 0 0 11px; padding: 6px 0; gap: 3px; border-bottom: 0; white-space: nowrap; color: #fff; background: #1f4f9e; box-shadow: 0 0 0 100vmax #1f4f9e; clip-path: inset(0 -100vmax); }
+body.tm .main-tabs h1 { font-size: 15px; font-weight: 600; line-height: 24px; margin-right: 12px; }
+body.tm .main-tab-btn { border: 0; background: none; color: #e6eefb; font-size: 12px; line-height: 18px; padding: 3px 10px; }
+body.tm .main-tab-btn:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+body.tm .main-tab-btn.active { background: #fff; color: #1f4f9e; font-weight: 600; }
+body.tm .main-tab-btn:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 1px; }
+body.tm .fuel-btn, body.tm .g-usage { margin-left: 4px; }
+body.tm .tm-meta { margin-left: 10px; color: #bcd0f2; }
+body.tm .tm-meta .title-version, body.tm .tm-meta .title-user { font-size: 10px; margin-left: 6px; color: inherit; }
+body.tm .sync-status, body.tm .online-tags { color: #d5e2f8; }
+body.tm .sync-status[data-st="error"], body.tm .sync-status[data-st="local"] { color: #ffc078; }
+body.tm .update-pill { background: #fff; color: #1f4f9e; border-color: #fff; }
+body.tm .update-pill:hover { background: #dce7fa; color: #1f4f9e; border-color: #dce7fa; }
+body.tm .disp-hint { margin: 0 0 6px; }
+/* тесно: почта → значок; отступы; короткое название без версии; мельче; в крайнем случае — вторая строка */
+body.tm.tm-1 .tm-mail { display: none; }
+body.tm.tm-2 .main-tab-btn { padding: 3px 7px; } body.tm.tm-2 .main-tabs h1 { margin-right: 6px; }
+body.tm.tm-3 .tm-long, body.tm.tm-3 .title-version { display: none; }
+body.tm.tm-4 .main-tab-btn { padding: 3px 5px; font-size: 11px; }
+body.tm.tm-5 .main-tabs { flex-wrap: wrap; }
+/* прилипающие справа блоки — под шапкой, а не за ней */
+body.tm .ar-lay:not(.narrow) .ar-card { top: calc(var(--tabs-h, 37px) + 8px); max-height: calc(100vh - var(--tabs-h, 37px) - 16px); }
+body.tm .rt-right { top: calc(var(--tabs-h, 37px) + 6px); }

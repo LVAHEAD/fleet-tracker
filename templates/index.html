@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='bell-panel.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='trip-archive.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='trip-docs.css', v=app_version) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='top-menu.css', v=app_version) }}">
 <meta name="theme-color" content="#fafafa">
 </head>
 <body>
 
 <div class="topbar">
-  <h1>Fleet ETA Tracker <span class="title-version">v{{ app_version }}</span>{% if user_email %}<span class="title-user" title="Вход через Google (IAP)">👤 {{ user_email }}</span>{% endif %}</h1>
+  <h1 id="app-title">Fleet ETA<span class="tm-long"> Tracker</span> <span class="title-version">v{{ app_version }}</span>{% if user_email %}<span class="title-user" title="{{ user_email }} — вход через Google (IAP)">👤<span class="tm-mail"> {{ user_email }}</span></span>{% endif %}</h1>
   <div id="disp-hint" class="disp-hint" hidden></div>
 </div>
 
@@ -37,6 +38,7 @@
   <button id="chgClearAllBtn" class="fuel-btn chg-clear-btn" type="button" title="Погасить чужие правки везде: красные рамки и плашки «✎ кто» во Флоте (один клик)">💡</button>
   <a id="g-usage" class="g-usage" href="/gusage" target="_blank" rel="noopener" title="Запросы к Google Routes">G …</a>
 </nav>
+<script src="{{ url_for('static', filename='top-menu.js', v=app_version) }}"></script>
 
 <!-- ==================== Вкладка: Флот ==================== -->
 <div id="tab-fleet" class="tab-panel">
