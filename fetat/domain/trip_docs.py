@@ -74,14 +74,13 @@ def folder_names(rec):
 
 
 def file_name(rec, typ, ext, used):
-    """«CMR AB-1207 K-415T NF-2218.pdf», занято — с номером. used — имена документов трипа."""
-    t = archive_row(rec)
-    base = " ".join(x for x in (typ, _clean(t["unit"], 30), _clean(t["trl"], 30), _clean(t["ref"], 80)) if x)
-    taken = {str(u).rsplit(".", 1)[0].lower() for u in used}
+    """Как папка, тип — после даты: «261220_CMR_C-475C_OM-6746_Bama_1840551.jpg», занято — «…_2». used — имена документов трипа."""
+    day, rest = folder_names(rec)[1].split("_", 1)
+    base, taken = f"{day}_{typ}_{rest}", {str(u).rsplit(".", 1)[0].lower() for u in used}
     n, name = 2, base
     while name.lower() in taken:
-        name, n = f"{base} {n}", n + 1
-    return f"{name}.{ext}"
+        name, n = f"{base}_{n}", n + 1
+    return f"{name}.{'jpg' if ext == 'jpeg' else ext}"
 
 
 def file_ext(orig):

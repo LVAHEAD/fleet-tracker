@@ -65,8 +65,10 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(dom.folder_names(rec(delivery="asap"))[1][:6], "261225")
 
     def test_file_name(self):
-        self.assertEqual(dom.file_name(rec(), "CMR", "pdf", []), "CMR AB-1207 K-415T NF-2218.pdf")
-        self.assertEqual(dom.file_name(rec(), "CMR", "jpg", ["CMR AB-1207 K-415T NF-2218.pdf", "CMR AB-1207 K-415T NF-2218 2.pdf"]), "CMR AB-1207 K-415T NF-2218 3.jpg")
+        b = "261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218"
+        self.assertEqual(dom.file_name(rec(), "CMR", "pdf", []), b + ".pdf")
+        self.assertEqual(dom.file_name(rec(), "CMR", "jpeg", [b + ".pdf", b + "_2.pdf"]), b + "_3.jpg")
+        self.assertEqual(dom.file_name(rec(ref=""), "Thermo", "pdf", []), "261221_Thermo_K-415T_AB-1207_NordFrukt_NOREF.pdf")
 
     def test_ext_and_view(self):
         self.assertEqual([dom.file_ext(x) for x in ("a.PDF", "a.b.jpeg", "a.exe", "a.html", "a.svg", "pdf")], ["pdf", "jpeg", None, None, None, None])
@@ -93,7 +95,7 @@ class DocsApiTest(unittest.TestCase):
 
     def test_upload_folders_and_count(self):
         r = self.add(pt="2").get_json()
-        self.assertEqual((r["ok"], r["n"], r["doc"]["name"], r["doc"]["pt"]), (True, 1, "CMR AB-1207 K-415T NF-2218.pdf", 2))
+        self.assertEqual((r["ok"], r["n"], r["doc"]["name"], r["doc"]["pt"]), (True, 1, "261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218.pdf", 2))
         self.assertEqual(self.add().get_json()["n"], 2)
         self.assertEqual([m[0] for m in self.d.made], ["Fleet ETA — документы", "2026-12", "261221_K-415T_AB-1207_NordFrukt_NF-2218"])
         self.assertEqual([m[2] for m in self.d.made], [None, "d0", "d1"])
@@ -123,7 +125,7 @@ class DocsApiTest(unittest.TestCase):
         self.assertEqual((r.data, r.mimetype, r.headers["X-Content-Type-Options"]), (PDF, "application/pdf", "nosniff"))
         self.assertTrue(r.headers["Content-Disposition"].startswith("inline"))
         r = self.c.get(f"/api/fleet/doc/{did}?dl=1", headers=OTHER)
-        self.assertTrue(r.headers["Content-Disposition"].startswith("attachment; filename*=UTF-8''CMR%20AB-1207"))
+        self.assertTrue(r.headers["Content-Disposition"].startswith("attachment; filename*=UTF-8''261221_CMR_K-415T"))
         bad = self.add(name="x.pdf", data=b"<html><script>alert(1)</script>").get_json()["doc"]["id"]      # не PDF внутри — только скачать
         r = self.c.get(f"/api/fleet/doc/{bad}", headers=OTHER)
         self.assertEqual((r.mimetype, r.headers["Content-Disposition"][:10]), ("application/octet-stream", "attachment"))
@@ -156,8 +158,18 @@ class DocsApiTest(unittest.TestCase):
         self.add(typ="Thermo", data=b"%PDF-t")
         r = self.c.get("/api/fleet/docs-zip?id=777", headers=OTHER)
         z = zipfile.ZipFile(io.BytesIO(r.data))
-        self.assertEqual(z.namelist(), ["CMR AB-1207 K-415T NF-2218.pdf", "Thermo AB-1207 K-415T NF-2218.pdf"])
+        self.assertEqual(z.namelist(), ["261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218.pdf", "261221_Thermo_K-415T_AB-1207_NordFrukt_NF-2218.pdf"])
         self.assertEqual(z.read(z.namelist()[1]), b"%PDF-t")
+
+    def test_rename_old_names(self):
+        did = self.add(name="a.jpeg", data=b"\xff\xd8\xffx").get_json()["doc"]["id"]
+        FLEET_DOCS.update(did, {"name": "CMR AB-1207 K-415T NF-2218.jpeg"})
+        self.assertEqual(self.c.post("/api/fleet/docs/rename", headers=OWNER, json={"id": "777"}).status_code, 403)
+        with mock.patch.object(gdrive, "rename", return_value=True) as rn:
+            r = [self.c.post("/api/fleet/docs/rename", headers=BOSS, json={"id": "777"}).get_json()["renamed"] for _ in range(2)]
+        new = "261221_CMR_K-415T_AB-1207_NordFrukt_NF-2218.jpg"
+        self.assertEqual(r, [[["CMR AB-1207 K-415T NF-2218.jpeg", new]], []])
+        rn.assert_called_once_with("f0", new)
 
     def test_drive_off(self):
         with mock.patch.object(gdrive, "folder", side_effect=gdrive.DriveOff("Google Диск ещё не подключён")):

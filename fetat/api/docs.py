@@ -8,7 +8,7 @@ from fetat.api.meta import current_user_email
 from fetat.clients import gdrive
 from fetat.config import FLEET_ADMINS, NOTES_TAB_USERS
 from fetat.domain.dispatchers import can_assign
-from fetat.domain.trip_docs import DOC_MAX, DOC_TYPES, file_ext, orig_name, view_mime
+from fetat.domain.trip_docs import DOC_MAX, DOC_TYPES, file_ext, folder_names, view_mime
 from fetat.services import trip_docs
 from fetat.store.docs_store import FLEET_DOCS
 from fetat.store.fleet_store import FLEET_DONE, _fleet_rid
@@ -129,6 +129,21 @@ def api_docs_undo():
     return _set_gone(False)
 
 
+@bp.route("/api/fleet/docs/rename", methods=["POST"])
+def api_docs_rename():
+    """{id} — переименовать документы трипа по нынешней схеме. Только админ."""
+    if not _ours() or not _admin(_user()):
+        return jsonify({"ok": False, "error": "только админ, со страницы аппы"}), 403
+    try:
+        rid = _fleet_rid((request.get_json(silent=True) or {}).get("id"))
+        rec = FLEET_DONE.get(rid)
+        if rec is None:
+            return jsonify({"ok": False, "error": "этого трипа нет в архиве"}), 404
+        return jsonify({"ok": True, "renamed": trip_docs.rename_trip(rid, rec)})
+    except Exception as e:
+        return _fail(e)
+
+
 def _did(v):
     s = str(v or "")
     if len(s) != 32 or any(c not in "0123456789abcdef" for c in s):
@@ -162,11 +177,12 @@ def api_doc_file(did):
 def api_docs_zip():
     """?id= — все документы трипа одним архивом."""
     try:
-        docs = trip_docs.live(FLEET_DOCS.trip(_fleet_rid(request.args.get("id"))))
+        rid = _fleet_rid(request.args.get("id"))
+        docs = trip_docs.live(FLEET_DOCS.trip(rid))
         if not docs:
             return jsonify({"ok": False, "error": "документов нет"}), 404
-        name = orig_name(docs[0]["name"].rsplit(".", 1)[0].split(" ", 1)[-1])
-        return _file(trip_docs.zip_all(docs), f"Документы {name}.zip", "application/zip", False)
+        rec = FLEET_DONE.get(rid)
+        return _file(trip_docs.zip_all(docs), (folder_names(rec)[1] if rec else "Документы") + ".zip", "application/zip", False)
     except Exception as e:
         return _fail(e)
 

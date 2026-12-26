@@ -84,6 +84,18 @@ def add(rid, rec, typ, pt, orig, data, user):
     return dict(doc, id=did), _recount(rid)
 
 
+def rename_trip(rid, rec):
+    """Имена файлов трипа — по нынешней схеме (загруженные раньше назывались иначе). -> [[было, стало]]"""
+    out, used = [], []
+    for d in live(FLEET_DOCS.trip(rid)):
+        name = file_name(rec, d["type"], d["ext"], used)
+        used.append(name)
+        if name != d["name"] and gdrive.rename(d["gid"], name):
+            FLEET_DOCS.update(d["id"], {"name": name})
+            out.append([d["name"], name])
+    return out
+
+
 def set_gone(doc, gone, user):
     """Удалить (в корзину Диска) или вернуть. -> сколько документов осталось."""
     there = gdrive.trash(doc["gid"], gone)

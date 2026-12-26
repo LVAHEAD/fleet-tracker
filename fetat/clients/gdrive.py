@@ -170,5 +170,11 @@ def trash(fid, on=True):
                  headers={"Content-Type": "application/json"}) is not None
 
 
+def rename(fid, name):
+    """-> False — файла на Диске уже нет."""
+    return _call("patch", f"{API}/files/{fid}", params={"fields": "id"}, data=json.dumps({"name": name}),
+                 headers={"Content-Type": "application/json"}) is not None
+
+
 def folder_url(fid):
     return f"https://drive.google.com/drive/folders/{fid}"

@@ -27,6 +27,7 @@
 /api/fleet/docs POST
 /api/fleet/docs-zip GET
 /api/fleet/docs/del POST
+/api/fleet/docs/rename POST
 /api/fleet/docs/undo POST
 /api/fleet/done GET
 /api/fleet/hist GET
