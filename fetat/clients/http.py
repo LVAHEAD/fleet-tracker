@@ -12,7 +12,7 @@ import requests.api
 from fetat.utils import timing
 
 # оригиналы — из requests.api: подмена requests.get (до или после импорта этого модуля) их не трогает
-_ORIG = {m: getattr(requests.api, m) for m in ("get", "post", "patch", "delete")}
+_ORIG = {m: getattr(requests.api, m) for m in ("get", "post", "put", "patch", "delete")}
 _session = None
 _lock = threading.Lock()
 

@@ -298,12 +298,8 @@ function attachRowHandlers(one) {
     tr.querySelector(".cmpl-menu-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       const c = lastCalcText[id];
-      if (c && c.allDone) { closeRowMenus(); return completeTrip(id); }
-      // v3.146: подтверждение — карточка у пункта меню, не системное окно (позиция снята до закрытия меню)
-      const r0 = e.currentTarget.getBoundingClientRect();
       closeRowMenus();
-      openSwapPop({ getBoundingClientRect: () => r0 }, "Не все точки трипа пройдены", "Всё равно завершить?",
-        [{ text: "Завершить", ok: true, fn: () => completeTrip(id) }, { text: "Отмена" }]);
+      completeTrip(id, !(c && c.allDone));   // v3.502: «не все точки пройдены» — предупреждение в окне завершения
     });
     tr.querySelector(".add-btn-w").addEventListener("click", (e) => { e.stopPropagation(); tr.querySelector(".add-btn").click(); });
     tr.querySelector(".refresh-row-btn-w").addEventListener("click", (e) => { e.stopPropagation(); tr.querySelector(".refresh-row-btn").click(); });   // v3.35
@@ -912,10 +908,15 @@ document.getElementById("fleet-tbody").addEventListener("click", (e) => {
 });
 
 // v3.22: завершить трип — сервер кладёт его в архив «Завершённые», во Флоте строка исчезает
-async function completeTrip(id) {
-  if (!window.fleetComplete) return;
-  const ok = await window.fleetComplete(id);
-  if (ok) renderRows();
+// v3.502: сначала окно с документами (static/trip-docs.js); early — не все точки пройдены
+function completeTrip(id, early) {
+  const row = rows.find((r) => r.id === id);
+  if (!window.fleetComplete || !row) return;
+  window.tripDocs.finish(row, !early, async () => {
+    const ok = await window.fleetComplete(id);
+    if (ok) renderRows();
+    return ok;
+  });
 }
 function dropRow(id) {
   rows = rows.filter((r) => r.id !== id);

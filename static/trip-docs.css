@@ -1,0 +1,35 @@
+/* v3.502: документы трипа (static/trip-docs.js). Кнопки, предупреждения и «×» — классы архива (ar-). */
+.td-dim { position: fixed; inset: 0; z-index: 3300; background: rgba(15,25,45,.42); display: grid; place-items: center; padding: 14px; box-sizing: border-box; font-size: 12px; line-height: 1.4; color: #1a1a1a; }
+.td-dlg { background: #fff; border-radius: 8px; width: min(660px, 100%); max-height: calc(100vh - 28px); overflow: auto; box-sizing: border-box; padding: 14px 16px; box-shadow: 0 14px 50px rgba(0,0,0,.3); }
+.td-sub { color: #6a6f78; margin-bottom: 9px; }
+.td-drop { border: 1.5px dashed #9db9e6; border-radius: 6px; background: #f6f9ff; color: #2b4f8c; padding: 20px 12px; text-align: center; margin: 0 0 8px; }
+.td-drop.sm { padding: 9px; margin: 6px 0 0; } .td-drop.over { background: #dbe8ff; border-color: #2f6fd6; }
+.td-drop small { display: block; margin-top: 3px; font-size: 11px; color: #6a6f78; }
+.td-lnk { border: 0; background: none; padding: 0; font: inherit; color: #2f6fd6; text-decoration: underline; cursor: pointer; }
+.td-f { display: grid; grid-template-columns: 38px minmax(0, 1fr) 116px 150px 28px; gap: 6px 9px; align-items: center; padding: 7px 0; border-top: 1px solid #e6e8ec; }
+.td-f.one { grid-template-columns: 38px minmax(0, 1fr) 116px 28px; }
+.td-f select { height: 27px; min-width: 0; width: 100%; border: 1px solid #ccc; border-radius: 5px; padding: 0 5px; font: inherit; background: #fff; color: inherit; }
+.td-t { display: grid; place-items: center; width: 36px; height: 44px; box-sizing: border-box; border: 1px solid #cbd2dc; border-radius: 3px; background: #f5f7fa center/cover; color: #51627e; font-size: 10px; font-weight: 700; }
+.td-t.pdf { color: #b3382c; }
+.td-n { min-width: 0; } .td-n b { display: block; font-weight: 500; overflow-wrap: anywhere; } .td-n small { font-size: 11px; color: #6a6f78; } .td-e { color: #b3261e; }
+.td-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e6e8ec; } .td-foot i, .td-h i, .td-vh i { flex: 1; }
+.td-dlg .td-main { background: #2f6fd6; color: #fff; }
+.td-dlg .td-main:hover:not(:disabled) { background: #2459b0; }
+.td-p { display: inline-block; border-radius: 3px; padding: 0 5px; font-size: 11px; font-weight: 600; background: #e2f4ea; color: #1c7c4d; }
+.td-p.no { background: #fff4c2; border: 1px solid #ebd37a; color: #7a5c00; }
+.ar-docs { border-top: 1px solid #e6e8ec; margin-top: 8px; padding-top: 7px; }
+.td-h { display: flex; gap: 10px; align-items: center; margin-bottom: 5px; min-height: 27px; } .td-h b { font-weight: 600; }
+a.ar-btn { text-decoration: none; }
+.td-d { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; padding: 6px 0; border-top: 1px solid #e6e8ec; }
+.td-d .ar-btn { padding: 3px 8px; }
+.td-see { border: 0; background: none; padding: 0; cursor: pointer; } .td-see:hover .td-t { border-color: #2f6fd6; }
+.td-g { border-top: 1px solid #e6e8ec; padding: 7px 0; color: #6a6f78; }
+.td-view { position: fixed; inset: 0; z-index: 3400; background: rgba(15,25,45,.9); color: #fff; display: grid; grid-template-rows: auto minmax(0, 1fr); font-size: 13px; }
+.td-vh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 14px; } .td-vh b { overflow-wrap: anywhere; }
+.td-vh button, .td-vh a { border: 1px solid #9fb6dd; background: none; color: #fff; border-radius: 5px; padding: 3px 11px; font: inherit; text-decoration: none; cursor: pointer; }
+.td-vh button:hover:not(:disabled), .td-vh a:hover { background: #fff; color: #17243b; } .td-vh button:disabled { opacity: .4; cursor: default; }
+.td-pg { display: grid; place-items: center; min-height: 0; overflow: auto; padding: 0 14px 14px; }
+.td-pg img { max-width: 100%; max-height: calc(100vh - 70px); background: #fff; } .td-pg iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.td-dim :focus-visible, .td-view :focus-visible { outline: 2px solid #2f6fd6; outline-offset: 1px; }
+#ar-drive { margin-left: auto; }
+@media (max-width: 560px) { .td-f, .td-f.one { grid-template-columns: 38px minmax(0, 1fr) 28px; } .td-f select { grid-column: 2 / 4; } .td-f .ar-x { grid-area: 1 / 3; } }

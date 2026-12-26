@@ -12,6 +12,7 @@ from fetat.domain.dispatchers import _disp_cache, can_assign, get_dispatchers
 from fetat.domain.presence import presence_tags
 from fetat.domain.trip_archive import archive_row
 from fetat.domain.trip_history import clean_marks
+from fetat.store.docs_store import FLEET_DOCS
 from fetat.store.fleet_store import (
     _fleet_can_delete, _fleet_clean, FLEET_DONE, FLEET_HIST, FLEET_FIELD_RE, FLEET_LOCK_MS, _fleet_rid, _fleet_row_out,
     FLEET_STORE, FLEET_TRASH_MS, chg_apply, done_out, done_record, fleet_owner,
@@ -96,7 +97,13 @@ def api_fleet_complete():
             return jsonify({"ok": False, "error": "строки уже нет во Флоте"}), 404
         if not can_complete(user, d):
             return jsonify({"ok": False, "error": "завершить трип может его хозяин или назначающий"}), 403
-        FLEET_DONE.put(rid, done_record(d, user, now, clean_marks(body.get("marks"))))
+        # v3.502: docs_n — сколько документов (0 — «No DOCS»); у трипов до v3.502 поля нет. Вернули и завершили снова — документы на месте
+        try:
+            docs_n = sum(not x.get("gone_at") for x in FLEET_DOCS.trip(rid))
+        except Exception as _e:
+            warn("fleet:docs", _e)
+            docs_n = 0
+        FLEET_DONE.put(rid, dict(done_record(d, user, now, clean_marks(body.get("marks"))), docs_n=docs_n))
         FLEET_STORE.patch(rid, meta={"completed": True, "completed_by": user, "completed_at": now,
                                      "updated_by": user, "updated_at": now, "lock_by": "", "lock_until": 0})
         from fetat.services.trip_codes import save_codes

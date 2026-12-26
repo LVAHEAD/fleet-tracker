@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='eta-calc.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='bell-panel.css', v=app_version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='trip-archive.css', v=app_version) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='trip-docs.css', v=app_version) }}">
 <meta name="theme-color" content="#fafafa">
 </head>
 <body>
@@ -157,7 +158,7 @@
         <div class="help-row"><span class="help-chip" style="background:#c0392b"></span><div><b>Красный.</b> Трип стал опаздывать с прошлого расчёта: любая точка (в том числе следующие ②③…) выехала за окно Delivery / TimeSlot. Если уже опаздывал при загрузке страницы — не мигает. Слева в строке значок «!», при наведении — «опаздывает». <i>Гасит:</i> клик по строке («увидел»).</div></div>
         <div class="help-row"><span class="help-chip" style="background:#2f6fd6"></span><div><b>Синий — реф.</b> Одна из трёх тревог: (1) температура ушла от уставки дальше допуска (заморозка 5°, охлаждёнка 3°) дольше 30 мин; (2) реф выключен, а прицеп гружён (по весу с CAN тягача, иначе по отметкам L / O и ✓ точек) дольше 30 мин; (3) данные рефа не обновлялись ≥ 2 ч, а машина едет — сразу, без задержки. Слева значок ❄, при наведении — какая именно тревога. <i>Гасит:</i> клик («увидел»). Снова замигает, когда всё вернулось в норму и случилась новая беда.</div></div>
         <div class="help-row"><span class="help-chip" style="background:#e69614"></span><div><b>Янтарный — топливо.</b> У тягача меньше 100 л или у рефа меньше 40 л. Слева значок заправки, при наведении — где не хватает топлива. <i>Гасит:</i> клик («увидел»). Снова замигает после заправки и нового падения.</div></div>
-        <div class="help-row"><span class="help-chip" style="background:#2ea043"></span><div><b>Зелёный — «✓ Завершить».</b> Трип ждёт завершения: все точки пройдены, завершить может хозяин трипа или назначающий. Кнопка «✓ Завершить» — слева в ячейке машины, под диспетчером. Такие строки стоят наверху при любой сортировке и фильтре L / O. <i>Гаснет</i>, когда трип завершён или возвращён.</div></div>
+        <div class="help-row"><span class="help-chip" style="background:#2ea043"></span><div><b>Зелёный — «✓ Завершить».</b> Трип ждёт завершения: все точки пройдены, завершить может хозяин трипа или назначающий. Кнопка «✓ Завершить» — слева в ячейке машины, под диспетчером; в окне можно приложить CMR и другие документы. Такие строки стоят наверху при любой сортировке и фильтре L / O. <i>Гаснет</i>, когда трип завершён или возвращён.</div></div>
       </div>
       <div class="help-group">
         <div class="help-h"><span>Приоритет</span></div>
@@ -370,8 +371,10 @@
     <div class="ar-g"><input id="ar-d1" type="date" aria-label="Завершён с"> – <input id="ar-d2" type="date" aria-label="Завершён по"></div>
     <div class="ar-g" id="ar-dsp"></div>
     <button type="button" class="ar-btn" id="ar-swp" title="Только трипы, где меняли тягач">⇄ с перецепом</button>
+    <button type="button" class="ar-btn" id="ar-nd" title="Завершённые без единого документа">No DOCS</button>
     <button type="button" class="ar-btn" id="ar-rst">Сбросить</button>
     <div class="ar-cw"><button type="button" class="ar-btn" id="ar-cb" aria-expanded="false">Столбцы ▾</button><div class="ar-cp" id="ar-cp" hidden></div></div>
+    <span id="ar-drive"></span>
   </div>
   <p class="ar-sum" id="ar-sum"></p>
   <div class="ar-lay" id="ar-lay">
@@ -480,6 +483,7 @@
 <script src="{{ url_for('static', filename='links-panel.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='truckinfo.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='rating.js', v=app_version) }}"></script>
+<script src="{{ url_for('static', filename='trip-docs.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='trip-archive.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='gusage.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='fuel-btn.js', v=app_version) }}"></script>

@@ -30,7 +30,7 @@
   // T — загруженные трипы, свежие сверху, без пропусков: всё, что завершено с low; full — загружен весь архив
   let T = [], low = Infinity, full = false, loadedAt = 0, seq = 0, curHist = null;
   const hist = new Map();
-  const st = { q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false, s: "at", up: false, n: PAGE, id: null, cols: null };
+  const st = { q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false, nd: false, s: "at", up: false, n: PAGE, id: null, cols: null };
 
   // ---------- столбцы ----------
   const tv = (t, k) => (t.tot ? t.tot[k] || 0 : -1), tm = (t, k) => (t.tot ? hm(t.tot[k] || 0) : no), has = (k) => st.cols.includes(k);
@@ -50,6 +50,7 @@
     dsp: { h: "Дисп.", g: (t) => (disp(t.disp) || { tag: t.disp }).tag, c: tag },
     at: { h: "Завершён", k: "nw", g: (t) => t.at, c: (t) => ft(t.at) },
     unit: { h: "Машина", k: "nw", g: (t) => t.unit, c: (t) => `<b>${E(t.unit) || "—"}</b>${t.team && !has("team") ? ' <span title="экипаж">👥</span>' : ""}${trk(t).length && !has("trk") ? ' <span title="был перецеп">⇄</span>' : ""}${inc(t) ? ` <span class="ar-inc" title="Цепочка неполная: ${inc(t)}">неполная</span>` : ""}${has("trl") ? "" : `<br><small>${E(t.trl)}</small>`}` },
+    docs: { h: "Док.", tt: "Документы трипа; «—» — завершён до появления документов", k: "nw", g: (t) => (t.docs == null ? -1 : t.docs), c: (t) => (t.docs ? `<span class="td-p">DOCS</span> <small>${t.docs}</small>` : t.docs === 0 ? '<span class="td-p no">No DOCS</span>' : no) },
     cl: { h: "Клиент", g: (t) => t.cl.toLowerCase(), c: (t) => (E(t.cl) || no) + (has("ref") ? "" : `<br><small>${E(t.ref)}</small>`) },
     from: { h: "Начало", tt: "✓ первой точки", k: "nw", g: (t) => t.from || 0, c: (t) => (t.tot ? ft(t.from) : no) },
     lc: { h: "Загр.", tt: "Код зоны первой загрузки", k: "nw", g: (t) => t.lc, c: (t) => (t.lc ? `<span class="ar-cd">${E(t.lc)}</span>` : no) },
@@ -74,9 +75,12 @@
     team: { h: "Экипаж", g: (t) => (t.team ? 1 : 0), c: (t) => (t.team ? "экипаж" : "соло") },
     com: { h: "Комментарий", k: "cm", g: cmt, c: (t) => { const x = cmt(t); return x ? `<span title="${E(x)}">${E(x)}</span>` : no; } },
   };
-  const DEF = ["dsp", "at", "unit", "cl", "from", "lc", "pn", "uc", "to", "dur", "km", "D"];
+  const DEF = ["dsp", "at", "unit", "docs", "cl", "from", "lc", "pn", "uc", "to", "dur", "km", "D"];
   const saved = get("archive_cols", null);
   st.cols = Array.isArray(saved) ? saved.filter((k) => C[k]) : [];
+  // v3.502: у кого набор столбцов свой — новый «Док.» один раз добавляем сами; убрали — не возвращаем
+  if (st.cols.length && !st.cols.includes("docs") && !get("archive_cols_docs", 0)) { st.cols.splice(st.cols.indexOf("unit") + 1 || st.cols.length, 0, "docs"); put("archive_cols", st.cols); }
+  put("archive_cols_docs", 1);
   if (!st.cols.length) st.cols = DEF.slice();
   function setCols(c) {
     if (c.length) {
@@ -146,7 +150,7 @@
   function list() {
     const q = st.q.toLowerCase().trim(), a = st.d1 || (st.per && !st.d2 ? iso(Date.now() - st.per * DAY) : ""), b = st.d2, g = C[st.s].g;
     return T.filter((t) => (!st.cl || t.cl.toLowerCase() === st.cl) && (!st.dsp || (disp(t.disp) || {}).tag === st.dsp) &&
-      (!st.swp || trk(t).length) && (!a || t.day >= a) && (!b || t.day <= b) && (!q || t.hay.includes(q)))
+      (!st.swp || trk(t).length) && (!st.nd || t.docs === 0) && (!a || t.day >= a) && (!b || t.day <= b) && (!q || t.hay.includes(q)))
       .sort((x, y) => { const i = g(x), j = g(y); return (i < j ? -1 : i > j ? 1 : 0) * (st.up ? 1 : -1) || y.at - x.at; });
   }
   function ui() {
@@ -160,14 +164,17 @@
     $("ar-cl").innerHTML = '<option value="">Все клиенты</option>' + Object.entries(cs).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => `<option value="${E(k)}">${E(v[0])} (${v[1]})</option>`).join("");
     $("ar-cl").value = st.cl;
     $("ar-swp").classList.toggle("on", st.swp);
+    $("ar-nd").classList.toggle("on", st.nd);
     $("ar-d1").value = st.d1; $("ar-d2").value = st.d2;
     if ($("ar-q").value !== st.q) $("ar-q").value = st.q;
   }
   function table() {
     const r = list(), w = r.filter((t) => t.tot), sk = w.reduce((s, t) => s + t.tot.km, 0);
-    const part = allMode() && !full, flt = !!(st.q.trim() || st.cl || st.dsp || st.swp || st.d2);
+    const part = allMode() && !full, flt = !!(st.q.trim() || st.cl || st.dsp || st.swp || st.nd || st.d2);
     $("ar-sum").innerHTML = (part ? `Загружено последних: <b>${T.length}</b> · ` : "") + `${part && flt ? "Найдено среди них" : "Трипов"}: <b>${r.length}</b> · с хронологией: <b>${w.length}</b>` +
       (w.length ? ` · <b>${km(sk)}</b> км · в среднем ${km(sk / w.length)} км и ${dhm(w.reduce((s, t) => s + dur(t), 0) / w.length)} на трип` : "");
+    const nd = T.filter((t) => t.docs === 0).length;
+    $("ar-nd").textContent = "No DOCS" + (nd ? ` (${nd})` : "");
     $("ar-hd").innerHTML = "<tr>" + st.cols.map((k) => `<th data-s="${k}" class="${C[k].k === "n" ? "n" : ""}${st.s === k ? " s" : ""}" title="${C[k].tt ? C[k].tt + ". " : ""}Клик — сортировка, потянуть — переставить">${C[k].h}${st.s === k ? (st.up ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
     $("ar-tb").innerHTML = r.slice(0, st.n).map((t) => `<tr class="ar-r${t.id === st.id ? " on" : ""}" data-id="${E(t.id)}" tabindex="0">${st.cols.map((k) => `<td class="${C[k].k || ""}">${C[k].c(t)}</td>`).join("")}</tr>`).join("") ||
       `<tr><td colspan="${st.cols.length}" class="ar-mut">Ничего не найдено. Измените фильтры или период.</td></tr>`;
@@ -230,12 +237,13 @@
       s += `<div class="ar-tot"><div><b>${km(x.km)}</b>км</div><div><b>${hm(x.D)}</b>езда</div><div><b>${hm(x.R)}</b>отдых</div><div><b>${hm(x.S)}</b>на точках</div><div><b>${hm(x.B)}</b>перерывы</div></div>` +
         `<div class="ar-bar">${["D", "R", "S", "B"].map((k) => `<i class="ar-k${k}" style="width:${x[k] / w * 100}%"></i>`).join("")}</div>`;
     }
+    s += '<div class="ar-docs" id="ar-docs"></div>';
     const markAt = (n) => { const m = h && h.marks.find((y) => y.n === n); return m ? ft(m.ts) : '<span class="ar-mut">без времени</span>'; };
     s += blk("pts", `Точки (${t.pts.length})`, t.pts.length ? E(t.pts[0].t) + (t.pts.length > 1 ? " → " + E(t.pts[t.pts.length - 1].t) : "") : "", t.pts.map((p) => {
       const sv = stay(p), clk = p.click && !p.swap;
       const when = p.swap ? markAt(p.n) : p.d ? (p.a && !clk ? E(p.a) + " – " + E(p.a.slice(0, 5) === p.d.slice(0, 5) ? p.d.slice(6) : p.d) : E(p.d)) : markAt(p.n);
       const sub = [p.plan && "план " + E(p.plan), sv > 0 && "стояли " + hm(sv / 1000), clk && "✓ нажата руками: время нажатия", E(p.com)].filter(Boolean).join(" · ");
-      return `<div class="ar-pt${clk ? " click" : ""}"><span class="c">${N[p.n] || p.n}</span><span class="ar-lo ${p.swap ? "" : E(p.lo)}">${p.swap ? "⇄" : E(p.lo)}</span>` +
+      return `<div class="ar-pt${clk ? " click" : ""}" data-n="${p.n}"><span class="c">${N[p.n] || p.n}</span><span class="ar-lo ${p.swap ? "" : E(p.lo)}">${p.swap ? "⇄" : E(p.lo)}</span>` +
         `<span>${p.swap ? `Перецеп ${E(p.swap[0])} → ${E(p.swap[1])}` : E(p.t)}</span><span class="t">${when}</span>${sub ? `<span class="w">${sub}</span>` : ""}</div>`;
     }).join(""));
     if (h) {
@@ -251,6 +259,7 @@
     if (t.can) s += '<div class="ar-foot"><button type="button" class="ar-btn" data-back title="Трип вернётся во Флот, хронология запишется заново после нового завершения">↩ вернуть во Флот</button> <span class="ar-sm" id="ar-err"></span></div>';
     mapOff();
     $("ar-card").innerHTML = s;
+    window.tripDocs.mount($("ar-docs"), t, (n) => { t.docs = n; table(); });
     if (h) mapOn(t, d);
   }
   function dayHtml(d, h, t) {
@@ -410,7 +419,8 @@
   $("ar-per").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) go({ per: +b.dataset.p, d1: "", d2: "" }); });
   $("ar-dsp").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) go({ dsp: st.dsp === b.dataset.d ? "" : b.dataset.d }); });
   $("ar-swp").addEventListener("click", () => go({ swp: !st.swp }));
-  $("ar-rst").addEventListener("click", () => go({ q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false }));
+  $("ar-nd").addEventListener("click", () => go({ nd: !st.nd }));
+  $("ar-rst").addEventListener("click", () => go({ q: "", cl: "", per: 31, d1: "", d2: "", dsp: "", swp: false, nd: false }));
   $("ar-more").addEventListener("click", () => { if (list().length > st.n) { st.n += PAGE; table(); } else older(false); });
   $("ar-whole").addEventListener("click", () => older(true));
   $("ar-tb").addEventListener("click", (e) => { const r = e.target.closest(".ar-r"); if (r) open(st.id === r.dataset.id ? null : r.dataset.id); });
@@ -489,6 +499,7 @@
     if (big) big.click(); else if (st.id) open(null);
   });
   new ResizeObserver((r) => { const w = r[0].contentRect.width; if (w) $("ar-lay").classList.toggle("narrow", w < 1000); }).observe($("tab-archive"));
-  tabBtn.addEventListener("click", () => load());
-  window.tripArchive = { show: () => tabBtn.click() };
+  tabBtn.addEventListener("click", () => { load(); window.tripDocs.bar(); });
+  // stale — завершили трип: при следующем показе вкладки перечитать список
+  window.tripArchive = { show: () => tabBtn.click(), stale: () => { loadedAt = 0; } };
 })();

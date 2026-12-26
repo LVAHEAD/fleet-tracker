@@ -42,7 +42,7 @@ def archive_row(rec):
     return {"id": str(rec.get("id")), "unit": str(row.get("unit") or ""), "trl": str(row.get("trailer") or ""),
             "cl": str(row.get("client") or "").strip(), "ref": str(row.get("ref") or ""), "disp": str(row.get("disp") or rec.get("owner") or ""),
             "owner": rec.get("owner") or "", "at": int(rec.get("completed_at") or 0), "by": rec.get("completed_by") or "",
-            "team": row.get("crew") == "team", "com": str(row.get("tcom") or ""), "lc": rec.get("lc") or "", "uc": rec.get("uc") or "", "pts": pts,
+            "team": row.get("crew") == "team", "com": str(row.get("tcom") or ""), "docs": rec.get("docs_n"), "lc": rec.get("lc") or "", "uc": rec.get("uc") or "", "pts": pts,
             "state": rec.get("hist_state") or "", "flags": [f for f in str(rec.get("hist_flags") or "").split(",") if f], "far": _js(rec.get("hist_far"), []), "apart": _js(rec.get("hist_apart"), None),
             "from": rec.get("hist_from") if ok else None, "to": rec.get("hist_to") if ok else None,
             "tot": _js(rec.get("hist_tot"), None) if ok else None}

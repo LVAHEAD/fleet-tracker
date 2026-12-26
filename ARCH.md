@@ -36,6 +36,7 @@
 | `fetat/services/route_calc.py` | From → To: `route_calc(payload) -> (ответ, код)`, мультимаршрут с паромами |
 | `fetat/store/fleet_store.py` | общий Флот: Firestore / память, права на удаление, 🔒, корзина 7 дней, проверка полей; архив завершённых трипов `fleet_done` (навсегда) |
 | `fetat/services/trip_hist.py` | v3.493: история трипа (Mapon route/list → `domain/trip_history`) для ⏱ и архива; очередь дозаписи завершённых трипов в `fleet_hist` (зовёт `/api/warm`) |
+| `fetat/api/docs.py`, `fetat/services/trip_docs.py`, `fetat/domain/trip_docs.py`, `fetat/store/docs_store.py`, `fetat/clients/gdrive.py` | v3.502: документы трипа (`static/trip-docs.js`): файлы на Google Диске (OAuth `drive.file`), записи — Firestore `fleet_docs`, счётчик `fleet_done.docs_n`, доступ к Диску — `fetat_secrets/gdrive` |
 | `fetat/domain/trip_archive.py`, `fetat/services/trip_codes.py` | v3.495: вкладка «Архив трипов» (`static/trip-archive.js`): запись `fleet_done` → трип для списка; коды зон первой загрузки / последней выгрузки |
 | `fetat/api/meta.py` | `/`, `/api/me`, `/api/changelog`, `/api/google-usage`, `/gusage`, `/api/google-usage/log`; `current_user_email` (IAP) |
 | `fetat/api/mapon.py` | `/api/units` (v3.38: у тягачей — координаты, едет / стоит, курс — слой `static/units-layer.js`), `/api/truck-info`, `/api/nearest-units`, `/api/mapon-units`, `/api/mapon-objects`, `/api/mapon-check` ; v3.446: разбит — `mapon_objects.py` (выгрузки юнитов / объектов, объект у точки), `mapon_rating.py` (подписки тахографа, рейтинг экипажей), `mapon_reefer.py`, `mapon_check.py`, `mapon_stops.py` (стоянки, паркинги); тот же `bp`, подключаются в конце `mapon.py` |
@@ -98,7 +99,7 @@
 
 `MAPON_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_MAPS_JS_KEY`, `HEAD_TRUCK_GROUP_ID` (62269),
 `SHEET_ID`, `ADDRESS_SHEET`, `FREIGHT_SHEET`, `SETTINGS_SHEET`, `DISP_SHEET`,
-`FLEET_STORE` (`memory` — для локального запуска без Firestore), `FLEET_ADMINS`, `GOOGLE_CLOUD_PROJECT`.
+`FLEET_STORE` (`memory` — для локального запуска без Firestore), `FLEET_ADMINS`, `GOOGLE_CLOUD_PROJECT`, `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` (v3.502).
 Заданы в сервисе Cloud Run. Автодеплой их не трогает.
 
 ## Проверка перед `//кодим`

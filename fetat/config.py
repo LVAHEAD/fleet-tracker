@@ -11,6 +11,10 @@ MAPON_WRITE_KEY = os.environ.get("MAPON_WRITE_KEY", "")   # v3.139: ключ с 
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 
+# v3.502: Google Диск для документов трипа — OAuth-клиент «Fleet ETA — Диск» (не путать с клиентом IAP)
+GDRIVE_CLIENT_ID = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
+GDRIVE_CLIENT_SECRET = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
+
 # Ключ для клиентского Maps JavaScript API (виден в браузере — это нормально для
 # этого типа ключа, если он ограничен по HTTP referrer в Google Cloud Console).
 # Если не задан отдельно, используется тот же GOOGLE_API_KEY.
