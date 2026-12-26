@@ -56,6 +56,31 @@
       return b && b.size < file.size ? new File([b], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
     } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
   }
+  // ZIP (WhatsApp, почта) раскрываем в браузере: файлы внутри — как выбранные по одному
+  const ZIP_MAX = 100 * 1048576, ZIP_N = 60;
+  async function unzip(file) {
+    if (file.size > ZIP_MAX) throw new Error("архив больше 100 МБ");
+    const b = await file.arrayBuffer(), v = new DataView(b), out = [];
+    let e = b.byteLength - 22;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("архив не читается");
+    let p = v.getUint32(e + 16, true), sum = 0;
+    for (let i = v.getUint16(e + 10, true); i > 0 && p + 46 <= b.byteLength && v.getUint32(p, true) === 0x02014b50; i--) {
+      const flag = v.getUint16(p + 8, true), how = v.getUint16(p + 10, true), len = v.getUint32(p + 20, true), size = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+      const path = new TextDecoder(flag & 2048 ? "utf-8" : "ibm866").decode(new Uint8Array(b, p + 46, nl)), name = path.split("/").pop();
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      if (!name || name[0] === "." || path.startsWith("__MACOSX")) continue;
+      if (flag & 1) throw new Error("архив с паролем");
+      sum += size;
+      if (out.length >= ZIP_N || sum > 3 * ZIP_MAX) throw new Error("в архиве слишком много файлов");
+      const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = new Blob([b.slice(from, from + len)]);
+      if (how !== 0 && how !== 8) throw new Error("архив не читается");
+      const data = how ? await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob() : raw;
+      const x = ext(name), type = /^jpe?g$/.test(x) ? "image/jpeg" : /^(png|webp|gif)$/.test(x) ? "image/" + x : "";
+      out.push(new File([data], name, { type }));
+    }
+    return out;
+  }
   async function send(rid, f) {
     const file = await shrink(f.file);
     if (file.size > MAX) throw new Error("файл больше 20 МБ");
@@ -68,7 +93,7 @@
   // D: {rid, title, sub, warn, pts, had, files: [{file, type, pt, url, st: ""|up|ok|err, err}], complete — завершить трип (null — только добавить), done, busy, bad}
   let D = null, dim = null, working = 0;
   const pick = document.createElement("input");
-  pick.type = "file"; pick.multiple = true; pick.hidden = true; pick.accept = EXT.map((x) => "." + x).join(",");
+  pick.type = "file"; pick.multiple = true; pick.hidden = true; pick.accept = EXT.concat("zip").map((x) => "." + x).join(",");
   pick.setAttribute("aria-label", "Файлы документов");
   document.body.appendChild(pick);
   pick.addEventListener("change", () => { const l = [...pick.files]; pick.value = ""; add(l); });
@@ -84,6 +109,7 @@
     dim.addEventListener("change", (e) => {
       const a = e.target.dataset;
       if (a.ty) { D.files[+a.ty].type = e.target.value; D.files[+a.ty].hand = true; } else if (a.pt) D.files[+a.pt].pt = +e.target.value;
+      else if ("all" in a && e.target.value) { D.files.forEach((f) => { if (f.st !== "ok") f.type = e.target.value; }); draw(); }
     });
     document.body.appendChild(dim);
     draw();
@@ -96,10 +122,19 @@
     if (D && !D.busy) D.files.forEach((f) => f.url && URL.revokeObjectURL(f.url));
     D = dim = null;
   }
-  function add(list) {
-    if (!D || D.busy || !list.length) return;
-    const bad = [];
+  async function add(list) {
+    const d = D, bad = [], all = [];
+    if (!d || d.busy || !list.length) return;
     for (const file of list) {
+      if (ext(file.name) !== "zip") { all.push(file); continue; }
+      try {
+        const inside = await unzip(file);
+        all.push(...inside);
+        if (!inside.length) bad.push(file.name + " — архив пустой");
+      } catch (e) { bad.push(file.name + " — " + (/[а-я]/.test(e.message) ? e.message : "архив не читается")); }
+    }
+    if (D !== d || d.busy) return;
+    for (const file of all) {
       if (!EXT.includes(ext(file.name))) { bad.push(file.name + " — такие файлы не принимаем"); continue; }
       if (!file.size) { bad.push(file.name + " — пустой"); continue; }
       if (file.size > MAX && !/^image\/(jpeg|png|webp)$/.test(file.type)) { bad.push(file.name + " — больше 20 МБ"); continue; }
@@ -123,8 +158,9 @@
     box.innerHTML = `<div class="ar-ch"><h2>${E(d.title)}</h2><button type="button" class="ar-x" data-no title="Закрыть">×</button></div><div class="td-sub">${E(d.sub)}</div>` +
       (d.warn && !d.done ? `<p class="ar-warn">${E(d.warn)}</p>` : "") +
       (off ? `<p class="ar-warn">${drv.broken ? "Доступ к Google Диску пропал" : "Google Диск ещё не подключён"}: файлы сейчас не загрузить.${d.complete && !d.done ? " Трип можно завершить, документы добавить потом — в «Архиве трипов»." : ""}${drv.admin ? ' <button type="button" class="ar-btn" data-conn>Подключить Диск</button>' : ""}</p>`
-        : d.busy || (d.done && err) ? "" : `<div class="td-drop"><span>${d.files.length ? "Ещё файлы: перетащите" : "Перетащите сюда CMR и другие документы"} или <button type="button" class="td-lnk" data-pick>выберите</button></span><small>PDF, фото, Word, Excel — до 20 МБ. Большие фото сжимаются сами</small></div>`) +
-      (d.bad ? `<p class="ar-warn">${E(d.bad)}</p>` : "") + d.files.map(row).join("") +
+        : d.busy || (d.done && err) ? "" : `<div class="td-drop"><span>${d.files.length ? "Ещё файлы: перетащите" : "Перетащите сюда CMR и другие документы"}, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-pick>выберите</button></span><small>PDF, фото, Word, Excel — до 20 МБ; ZIP раскроется сам. Большие фото сжимаются</small></div>`) +
+      (d.bad ? `<p class="ar-warn">${E(d.bad)}</p>` : "") +
+      (left.length > 1 && !d.busy ? `<div class="td-all">Тип всем: <select data-all aria-label="Тип всем файлам"><option value="">—</option>${TYPES.map((x) => `<option>${x}</option>`).join("")}</select></div>` : "") + d.files.map(row).join("") +
       `<div class="td-foot">${d.files.length ? "" : d.complete ? '<span class="td-p no">No DOCS</span><span class="ar-mut">добавить можно потом, в архиве</span>' : ""}<i></i>` +
       `<button type="button" class="ar-btn" data-no>${d.busy || d.done ? "Закрыть" : "Отмена"}</button><button type="button" class="ar-btn td-main" data-ok${d.busy || ((d.done || !d.complete) && (!left.length || off)) ? " disabled" : ""}>${main}</button></div>`;
     box.scrollTop = top;
@@ -207,7 +243,7 @@
       (m.docs || []).map((x) => (x.gone ? `<div class="td-g">${E(x.type)} — удалён ${x.can ? `<button type="button" class="td-lnk" data-undo="${x.id}">вернуть</button>` : ""}</div>`
         : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n"><b>${E(x.type)}</b><small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
           `<a class="ar-btn" href="/api/fleet/doc/${x.id}?dl=1" title="Скачать ${E(x.name)}">↓</a>${x.can ? `<button type="button" class="ar-btn" data-del="${x.id}" title="Удалить (7 дней можно вернуть)">×</button>` : ""}</div>`)).join("") +
-      '<div class="td-drop sm"><span>Перетащите файлы сюда или <button type="button" class="td-lnk" data-add>выберите</button></span></div>';
+      '<div class="td-drop sm"><span>Перетащите файлы сюда, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-add>выберите</button></span></div>';
     // у точек карточки — типы приложенных к ним документов
     document.querySelectorAll("#ar-card .ar-pt[data-n]").forEach((r) => {
       r.querySelectorAll(".td-p").forEach((x) => x.remove());
@@ -284,6 +320,13 @@
     z.classList.toggle("over", ev === "dragover");
     if (ev === "drop") { const l = [...e.dataTransfer.files]; if (dim) add(l); else addTo(box.t, l); }
   }));
+  // Ctrl+V: файлы из Проводника, картинка из буфера; в поле ввода вставка остаётся обычной
+  document.addEventListener("paste", (e) => {
+    const card = !dim && !vw && box && box.el.isConnected && box.el.offsetParent, a = document.activeElement;
+    if (!dim && (!card || (a && a.matches("input, textarea, [contenteditable]")))) return;
+    const c = e.clipboardData, l = c ? [...c.files] : [];
+    if (l.length) { e.preventDefault(); if (dim) add(l); else addTo(box.t, l); } else if (dim && D && !D.busy) { D.bad = "В буфере нет файла. Сохраните его на компьютер или перетащите сюда."; draw(); }
+  });
   window.addEventListener("beforeunload", (e) => { if (working) { e.preventDefault(); e.returnValue = ""; } });
   // вернулись со страницы Google — Диск уже подключён?
   window.addEventListener("focus", () => { if (drv && !drv.on) drive(true).then(() => { draw(); bar(); }); });
