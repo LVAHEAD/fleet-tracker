@@ -59,23 +59,23 @@ header{padding:8px 16px;align-items:center;gap:8px 18px}header h1{font-size:22px
 header button,summary{font-size:14px;min-height:36px;padding:5px 12px}#undo,#redo{width:38px;padding:0;display:grid;place-items:center}#undo svg,#redo svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pop{position:relative}summary{list-style:none;display:flex;align-items:center;border:1px solid var(--btn);border-radius:7px;color:var(--btn);font-weight:600;cursor:pointer}summary::-webkit-details-marker{display:none}
 summary:hover,.pop[open] summary{background:var(--blue);border-color:var(--blue);color:#fff}
-.pop>div{position:absolute;z-index:8;top:calc(100% + 6px);left:0;width:250px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 28px #0003}.pop.last>div{left:auto;right:52px;width:270px}.pop.last button{width:100%;margin-bottom:6px}
+.pop>div{position:absolute;z-index:8;top:calc(100% + 6px);left:0;width:250px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 28px #0003}
 #tm>div{width:min(456px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow-y:auto}#tm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:10px}@media(max-width:999px){#tm>div{position:fixed;left:auto;right:12px;top:84px;max-height:calc(100vh - 100px)}}
 .tc{position:relative}.tc>button:first-child{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:13px;line-height:1.2}.tc svg{height:150px;background:var(--floor);outline:2px solid var(--rail)}.tc span{overflow-wrap:anywhere}
 .tc .x{position:absolute;top:3px;right:3px;min-height:26px;padding:0 8px;font-size:13px;border-color:transparent}.tc .x.sure{background:#c62828;color:#fff}
-ul.hint{padding:0;list-style:none}ul.hint li{padding:2px 0}ul.hint b{color:var(--ink)}
+#s-help{font-size:12px;line-height:1.4;color:var(--dim)}#s-help ul{margin:0 0 4px;padding:0;list-style:none}#s-help b{color:var(--ink)}
 #msg:not(:empty){margin-top:8px}#sum .big{gap:2px 12px}#sum .big b{font-size:28px;line-height:1.15}#sum p{font-size:15px}#sum .q{color:var(--dim);font-size:14px;margin-top:4px}
 aside section:last-child{border-bottom:0}
 @media(min-width:641px){
 html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 header{flex:none}main{flex:1;min-height:0;max-width:none;grid-template-columns:276px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-aside{overflow-y:auto}aside section{padding:14px 16px}
+aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none}#s-help{flex:0 1 auto;min-height:0;overflow:hidden;margin-top:auto;padding-block:9px}aside section{padding:14px 16px}
 .stage{padding:8px 10px;display:flex;min-height:0}.trs{flex:1;padding:0;gap:10px;justify-content:safe center;overflow-y:hidden}
 .tr{padding:2px 4px}.tr strong{display:inline;font-size:20px;margin-right:6px}.tr span{white-space:nowrap}
 .tpl{gap:4px}.tpl button{min-height:80px}.sw{flex-wrap:nowrap;gap:5px}.sw button{width:23px;height:25px}}
-@media(min-width:641px) and (max-height:700px){aside section{padding:10px 16px}aside h2{margin-bottom:5px}#sum .big b{font-size:24px}#sum .q{margin-top:2px}.sw{margin:7px 0}}
+@media(min-width:641px) and (max-height:700px){#s-help{display:none}aside section{padding:10px 16px}aside h2{margin-bottom:5px}#sum .big b{font-size:24px}#sum .q{margin-top:2px}.sw{margin:7px 0}}
 @media(min-width:641px) and (max-width:999px){main{grid-template-columns:232px minmax(0,1fr)}header{gap:6px 10px;padding:8px 12px}header button,summary{font-size:13px;padding:4px 8px;min-height:32px}}
-@media(max-width:640px){main{display:flex;flex-direction:column}aside{display:contents}aside section{padding:12px 16px}.stage{padding:10px 16px}header{gap:8px}.g{flex-wrap:wrap}header button,summary{flex:none}.end{margin-left:0}.pop.last>div{right:auto;left:-120px}}
+@media(max-width:640px){main{display:flex;flex-direction:column}aside{display:contents}aside section{padding:12px 16px}.stage{padding:10px 16px}#s-help{order:9}header{gap:8px}.g{flex-wrap:wrap}header button,summary{flex:none}.end{margin-left:0}}
 </style>
 <header>
 <div class="seg"><button id="k1">1 камера</button><button id="k2">2 камеры</button></div>
@@ -88,9 +88,7 @@ aside{overflow-y:auto}aside section{padding:14px 16px}
 <div class="row" id="tm-save"><input id="tm-name" maxlength="44" aria-label="Название шаблона" placeholder="Название" style="flex:1"><button id="tm-add">Сохранить</button></div><p class="hint">Сохранит раскладку выбранного прицепа: места, цвета и стенку, без подписей.</p></div></details></div>
 <div class="g"><button id="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4.5 4.5 0 0 1 0 9H8"/></svg></button><button id="redo" title="Вернуть (Ctrl + Y)" aria-label="Вернуть"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
 <div class="g end"><button id="new">Новый прицеп</button><button id="clr" title="Убрать все паллеты из выбранного прицепа">Очистить</button><button id="dup">Копия</button><button id="rm">Убрать</button>
-<details class="pop last"><summary>Ещё</summary><div>
-<button id="txt">Скопировать текстом</button>
-<ul class="hint"><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть, чтобы размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Delete</b> — удалить</li></ul><p class="hint">Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p></div></details></div></header>
+<button id="txt" title="Скопировать раскладку выбранного прицепа текстом">Скопировать текст</button></div></header>
 <main>
 <aside>
 <section id="s-sum"><div id="sum"></div><p id="msg" role="status"></p></section>
@@ -99,6 +97,7 @@ aside{overflow-y:auto}aside section{padding:14px 16px}
 <section id="s-sel" hidden><h2 id="sel-t">Выбрана паллета</h2>
 <input id="sel-lab" maxlength="14" placeholder="Подпись" aria-label="Подпись"><div class="sw" id="sw-sel" aria-label="Цвет выбранных паллет"></div>
 <div class="row"><button id="same" style="flex:1">Такие же</button><button id="del" style="flex:1">Удалить</button></div></section>
+<section id="s-help"><ul><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть: размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Delete</b> — удалить</li></ul><p>Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p></section>
 </aside>
 <div class="stage"><div class="trs" id="trs"></div></div>
 </main>
@@ -350,14 +349,14 @@ on('clr',()=>{cur().ps=[];sel.clear();say('');commit()});
 on('rm',()=>{S.trs.splice(S.act,1);S.act=Math.max(0,S.act-1);sel.clear();say('');commit()});
 on('txt',()=>{const tr=cur(),q=(ps)=>{const g={};ps.forEach(p=>{const k=`${p.t} ${p.t==='eur'?'120×80':'120×100'}${p.label?' '+p.label:''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,v])=>`${v} × ${k}`).join(', ')||'пусто'},end=Math.max(0,...tr.ps.map(bot));
   const t=`Паллет: ${tr.ps.length}. `+(tr.wall?parts(tr).map((p,i)=>`${i+1}-я камера${i?' (у дверей)':' (у кабины)'}: ${q(p)}`).join('. ')+`. Стенка: ${m(tr.wall)} от передней`:q(tr.ps))+`. Занято ${m(end)}, свободно ${m(L-end)}.`;
-  navigator.clipboard.writeText(t).then(()=>say('Скопировано: '+t)).catch(()=>say(t))});
+  navigator.clipboard.writeText(t).then(()=>say('Скопировано, можно вставлять.')).catch(()=>say(t))});
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();cur().ps.forEach(p=>sel.add(p.id));draw();return}
   if((e.ctrlKey||e.metaKey)&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();e.code==='KeyY'||e.shiftKey?go(next,past):go(past,next);return}
   if(e.ctrlKey||e.metaKey||!sel.size)return;
   if(k==='delete'||k==='backspace'){e.preventDefault();remove()}else if(e.code==='KeyR')rotate();else if(k==='escape'){sel.clear();draw()}});
 document.addEventListener('pointerdown',e=>document.querySelectorAll('.pop[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
-on('txt',()=>$('txt').closest('details').open=false);
+
 addEventListener('resize',()=>{if(!drag)draw()});
 
 /* ---------- шаблоны: общие для всех диспетчеров, /api/pallet-templates ---------- */
