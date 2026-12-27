@@ -375,8 +375,13 @@ function openComEditor(id, anchor, k) {
     e.preventDefault();
     const cd = e.clipboardData || window.clipboardData;
     const pics = Array.from((cd && cd.items) || []).filter((it) => it.kind === "file" && it.type.startsWith("image/")).map((it) => it.getAsFile()).filter(Boolean);
-    if (pics.length) { comAddShots(ed, pics); return; }
+    // PDF и другие файлы (не картинки) из буфера — в документы трипа
+    const other = k < 0 && window.tripDocs ? Array.from((cd && cd.files) || []).filter((f) => !f.type.startsWith("image/")) : [];
+    if (other.length) window.tripDocs.drop(other);
+    if (pics.length) comAddShots(ed, pics);
+    if (pics.length || other.length) return;
     const t = (cd.getData("text/plain") || "").replace(/\r\n?/g, "\n");
+    if (!t && k < 0) { comHint("В буфере нет файла — сохраните и перетащите"); return; }
     document.execCommand("insertHTML", false, comMdToHtml(t).replace(/\n/g, "<br>"));
   });
   ed.addEventListener("dragover", (e) => { if (Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
