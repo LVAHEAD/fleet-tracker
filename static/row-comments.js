@@ -8,14 +8,14 @@ comBtnHtml / comOf / comHead, placeFloat, showComPop / hideComPop, openComEditor
 // ---------- v1.56: комментарий строки (как заметка в Google Таблицах) ----------
 // Жёлтый уголок у Примечания; наведение — всплывает текст; клик по уголку/окошку или
 // ⋯ → "📝 Комментарий" — правка. Клик мимо / "Готово" — сохранить, Esc — отмена.
-let comPop = null, comEd = null, comHideT = null;
+let comPop = null, comDocs = null, comEd = null, comHideT = null;
 
 // v3.11: комментарий точки — k = 0 общий (строка), k ≥ 1 — своя точка extra[k - 1]
 function comBtnTitle(com, k, docs) {
   if (docs) return `Документы: ${docs}${com ? " и комментарий" : ""} — клик, чтобы открыть`;
   return com ? "Комментарий — клик, чтобы изменить" : (k < 0 ? "Комментарий и документы всего трипа" : k ? "Добавить комментарий к точке " + STOP_NUM[k + 1] : "Добавить комментарий");
 }
-const comBtnInner = (com, docs) => (docs ? `📎<b>${Number(docs)}</b>` : COM_SVG(!!com));
+const comBtnInner = (com, docs) => COM_SVG(!!(com || docs));     // есть документы — тот же значок, только зелёный (.docs)
 // docs — сколько документов у трипа (только значок всего трипа, k = -1)
 function comBtnHtml(com, k, docs) {
   return `${com ? `<span class="com-tri" data-k="${k}" title="Комментарий"></span>` : ""}`
@@ -263,6 +263,7 @@ document.addEventListener("keydown", (e) => {
 
 function hideComPop() {
   if (comPop) { comPop.remove(); comPop = null; }
+  if (comDocs) { comDocs.remove(); comDocs = null; }
 }
 
 function showComPop(tri) {
@@ -272,7 +273,9 @@ function showComPop(tri) {
   const tr = tri.closest("tr");
   const row = rows.find((r) => r.id === Number(tr.dataset.id));
   const k = Number(tri.dataset.k || 0);
-  if (!row || !comOf(row, k)) return;
+  if (!row) return;
+  const docs = k < 0 && window.tripDocs ? row.docs_n || 0 : 0;
+  if (!comOf(row, k)) { if (docs) showComDocs(row, tri); return; }
   comPop = document.createElement("div");
   comPop.className = "com-pop";
   comPop.innerHTML = `<div class="com-hd">${comHead(row, k)} · комментарий — клик, чтобы изменить</div>${comMdToHtml(comOf(row, k))}`;
@@ -284,6 +287,22 @@ function showComPop(tri) {
   const onBar = (e) => e.offsetX > comPop.clientWidth || e.offsetY > comPop.clientHeight;
   comPop.addEventListener("mousedown", (e) => { if (onBar(e)) e.stopPropagation(); });
   comPop.addEventListener("click", (e) => { e.stopPropagation(); if (onBar(e)) return; openComEditor(row.id, tri, k); });
+  if (docs) showComDocs(row, tri);
+}
+
+// отдельная панель с документами трипа — справа от всплывающего комментария (нет места — слева; нет текста — у значка)
+function showComDocs(row, tri) {
+  comDocs = document.createElement("div");
+  comDocs.className = "com-pop com-pop-docs";
+  document.body.appendChild(comDocs);
+  comDocs.addEventListener("mouseenter", () => clearTimeout(comHideT));
+  comDocs.addEventListener("mouseleave", () => { comHideT = setTimeout(hideComPop, 250); });
+  window.tripDocs.side(comDocs, String(row.id));
+  const low = window.innerHeight * 0.51 - 8;     // панель не выше 49vh — вырастет после загрузки списка и не уйдёт за нижний край
+  if (!comPop) { placeFloat(comDocs, tri, 6); comDocs.style.top = Math.max(8, Math.min(parseFloat(comDocs.style.top), low)) + "px"; return; }
+  const r = comPop.getBoundingClientRect(), w = comDocs.offsetWidth;
+  comDocs.style.left = (r.right + 6 + w <= window.innerWidth - 6 ? r.right + 6 : Math.max(6, r.left - w - 6)) + "px";
+  comDocs.style.top = Math.max(8, Math.min(r.top, low)) + "px";
 }
 
 function closeComEditor(save) {

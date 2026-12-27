@@ -268,6 +268,23 @@
       if (s) [...new Set(l.filter((x) => x.pt === +r.dataset.n).map((x) => x.type))].forEach((x) => s.insertAdjacentHTML("beforeend", ` <span class="td-p">${E(x)}</span>`));
     });
   }
+  // панель справа от всплывающего комментария: приложенные файлы сверху вниз; клик — посмотреть
+  function side(el, id) {
+    const draw = () => {
+      const m = mem.get(id) || {}, l = live(m);
+      el.innerHTML = `<div class="com-hd">Документы${m.docs ? ` (${l.length})` : ""}</div>` + (m.err ? `<p class="ar-warn">${E(m.err)}</p>` : !m.docs ? '<p class="ar-sm">Загружаю список…</p>' : "") +
+        l.map((x) => `<button type="button" class="td-d" data-id="${x.id}" title="${E(x.orig)}">${tile(x.ext, "")}<span class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)}</small><small>${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></span></button>`).join("");
+    };
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = e.target.closest("button[data-id]"), l = b ? live(mem.get(id) || {}) : [], x = l.find((y) => y.id === b.dataset.id);
+      if (!x) return;
+      if (VIEW.includes(x.ext)) see(l.filter((y) => VIEW.includes(y.ext)), x); else location.href = `/api/fleet/doc/${x.id}?dl=1`;
+    });
+    draw();
+    const m = mem.get(id);
+    if (!m || !m.docs || Date.now() - m.at > 1e4) fetchDocs(id).then(() => { if (el.isConnected) draw(); });
+  }
   function addTo(t, list) {
     const nm = [t.unit, t.trl].filter(Boolean).join(" · ") || "трип";
     show({ rid: t.id, name: nm, title: "Документы " + nm, sub: [t.cl, t.ref].filter(Boolean).join(" · "), pts: t.pts, files: [], complete: null, had: live(mem.get(t.id) || {}).some((x) => x.type === "CMR"),
@@ -361,5 +378,5 @@
     const b = el.querySelector("button");
     if (b) b.addEventListener("click", () => window.open("/api/drive/connect", "_blank"));
   }
-  window.tripDocs = { finish, mount, unmount, boxClick, drop, bar };
+  window.tripDocs = { finish, mount, unmount, boxClick, drop, side, bar };
 })();
