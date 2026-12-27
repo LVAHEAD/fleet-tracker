@@ -41,6 +41,7 @@
 /api/freights GET
 /api/fuel-stations GET
 /api/fuel-stations/create POST
+/api/gcp-cost GET
 /api/google-usage GET
 /api/google-usage/log GET
 /api/links GET
