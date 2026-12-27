@@ -13,7 +13,7 @@ function calcPayload(row, why) {
     row.crewSeen && row.crewSeen.u === row.unit ? { crew_seen: Math.floor(row.crewSeen.t / 1000) } : {},   // v3.105: память «экипаж»
     row.x10 ? { x10: true } : {},                                    // v3.39: 10-й час сегодня
     row.corridor ? { corridor: row.corridor } : {},                 // v3.32: коридор выбрал диспетчер
-    { done: doneManualArray(row), done_seen: doneSeenArray(row), done_arr: doneArrArray(row), done_click: doneClickArray(row), why: why || "edit" });
+    { done: doneManualArray(row), done_seen: doneSeenArray(row), done_arr: doneArrArray(row), done_click: doneClickArray(row), lo: [row.lo || ""].concat((row.extra || []).map((x) => x.lo || "")), why: why || "edit" });
 }
 
 // v3.13: why — зачем считаем (edit / all / auto / sync), для разбивки запросов к Google

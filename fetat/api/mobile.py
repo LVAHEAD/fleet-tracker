@@ -77,6 +77,7 @@ def _row_payload(row):
     p["done_arr"] = [(t and arr.get(t)) or None for t in pts]
     p["done_click"] = [((by.get(str(i)) or {}).get("eu") if done.get(str(i)) is True else None) or None
                        for i in range(len(pts))]
+    p["lo"] = [row.get("lo") or ""] + [(x or {}).get("lo") or "" for x in (row.get("extra") or [])]
     p["why"] = "auto"
     return p
 

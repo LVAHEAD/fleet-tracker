@@ -408,7 +408,8 @@ def done_row_debug(row, unit, units):
     seen_arr = [((row.get("doneArr") or {}).get(t) if t else None) for t in pts]
     click = [((g(by, i) or {}).get("eu") if g(d, i) is True and isinstance(g(by, i), dict) else None) for i in range(len(pts))]
     trace = []
-    out = points_done(pts, manual, unit, units, seen, seen_arr, click, trace)
+    lo = [row.get("lo")] + [(x or {}).get("lo") for x in (row.get("extra") or [])][:11]
+    out = points_done(pts, manual, unit, units, seen, seen_arr, click, trace, lo)
     for tr, o in zip(trace, out):
         tr["result"] = {k: o.get(k) for k in ("done", "auto", "at", "arr", "by", "kept", "gated", "stood_later", "zone", "msrc") if k in o}
     return {"row_id": row.get("id"), "number": unit.get("number"), "points": trace,
@@ -544,7 +545,12 @@ def _parse_west_ts(v):
     return None
 
 
-def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, trace=None):
+# v3.515 (NV-8372): соседние погрузки проходят не в порядке строки — ② 23/12, ① 24/12
+NEAR_LOAD_KM = 100            # «соседние»: обе точки L и не дальше 100 км друг от друга
+NEAR_LOAD_SEC = 48 * 3600     # насколько раньше отъезда с прошлой точки может быть визит на такую погрузку
+
+
+def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, trace=None, lo=None):
     """pts — строки точек (① + следующие), manual — [True/False/None] ручные отметки,
     seen — [время|None] уже запомненные в строке авто-✓ (v3.17: не теряются, когда стоянка
     уходит из окна истории Mapon); seen_arr — [время приезда|None] к ним (v3.57).
@@ -553,6 +559,8 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
     v3.29: у точки есть зона Mapon — стоянка внутри зоны, «уехал» = вышел из зоны;
     пройдена следующая — пройдены и все предыдущие (by — номер точки, по которой поставлен ✓, без времени)."""
     seen = seen or []
+    lo = lo or []
+    prev_load = None      # координаты последней пройденной точки, если это погрузка
     out = []
     stops_box = [None]    # стоянки из Mapon — один раз на вызов, лениво
     floor = None          # v3.200: ts отъезда с последней пройденной точки — раньше этого стоянки не считаем
@@ -593,22 +601,26 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
                 warn("points:resolve", e)   # v3.98: раньше молча — точка «не пройдена» без следа
                 t = None
         seen_at = seen[i] if i < len(seen) and isinstance(seen[i], str) and seen[i] else None
+        is_load = i < len(lo) and lo[i] == "L" and lat is not None and not (t or {}).get("target_is_truck")
+        since = floor
+        if floor and is_load and prev_load and haversine_km(prev_load[0], prev_load[1], lat, lng) <= NEAR_LOAD_KM:
+            since = floor - NEAR_LOAD_SEC
         if seen_at and floor:       # v3.453: запомненная ✓ старше отъезда с предыдущей пройденной точки — прошлый груз (OS-3302, граница 04/12 при ① 08/12)
             _sf = _parse_west_ts(seen_at)
-            if _sf and _sf < floor:
+            if _sf and _sf < since:
                 seen_at = None
         seen_arr_at = None
         if seen_arr and i < len(seen_arr) and isinstance(seen_arr[i], str) and seen_arr[i]:
             seen_arr_at = seen_arr[i]
         auto_arr = None      # v3.57: приезд на точку — начало стоянки, которая дала ✓
         if t is not None and m is None and seen_at is None and not gated and unit.get("lat") is not None:
-            auto_at, auto_arr, zone = _auto_done(tstr, t, lat, lng, unit, stops_box, floor)
+            auto_at, auto_arr, zone = _auto_done(tstr, t, lat, lng, unit, stops_box, since)
             if zone:
                 info["zone"] = zone
         if gated and any_done and prev_open is not None and m is None and t is not None and unit.get("lat") is not None \
                 and "stood_later" not in out[prev_open]:
             try:        # v3.236: после открытой точки уже была стоянка на этой — подсказка «отметьте ✓ вручную, если проехали»
-                ev = seen_at or _auto_done(tstr, t, lat, lng, unit, stops_box, floor)[0]
+                ev = seen_at or _auto_done(tstr, t, lat, lng, unit, stops_box, since)[0]
                 if ev:
                     out[prev_open]["stood_later"] = i
             except Exception as e:
@@ -647,6 +659,7 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
                 floor = f
         if info["done"]:
             any_done = True
+            prev_load = (lat, lng) if is_load else None
         if trace is not None:     # v3.264: done-debug по строке — почему у точки есть / нет ✓
             trace.append({"i": i, "target": tstr, "manual": m, "seen": seen_at, "gated": bool(gated), "prev_open": prev_open,
                           "last_manual": last_manual, "any_done_before": any_in, "since": floor_in,

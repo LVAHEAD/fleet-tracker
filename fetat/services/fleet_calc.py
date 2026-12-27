@@ -286,7 +286,7 @@ def _apply_points_done(result, payload, target_str, unit, units, tm=None):
             seen = [(v if isinstance(v, str) else None) for v in (payload.get("done_seen") or [])]
             seen_arr = [(v if isinstance(v, str) else None) for v in (payload.get("done_arr") or [])]   # v3.57
             click = [(v if isinstance(v, str) else None) for v in (payload.get("done_click") or [])]   # v3.172: время нажатия ручной ✓
-            dn = points_done(pts_all, manual, unit, units, seen, seen_arr, click)
+            dn = points_done(pts_all, manual, unit, units, seen, seen_arr, click, lo=payload.get("lo"))
             dn = _merge_trailer(result, payload, pts_all, manual, units, dn)       # v3.396: приоритет прицепа
         except Exception as e:
             warn("fleet:points_done", e)      # v3.98: раньше молча — вся строка без ✓
@@ -333,7 +333,7 @@ def _merge_trailer(result, payload, pts_all, manual, units, dn):
         # точки, уже пройденные тягачом (в т.ч. запомненные ✓ раньше окна истории), для прицепа — «пройдено»: открывают следующие
         # (иначе точка ⑤ у прицепа «закрыта» запретом OS-2602 — в его истории нет ④). OC-3156 27.11
         tman = [True if (x.get("done") and m is None) else m for x, m in zip(dn, manual + [None] * (len(dn) - len(manual)))]
-        new, merged = merge_trailer_done(dn, points_done(pts_all, tman, tu, units), tno)
+        new, merged = merge_trailer_done(dn, points_done(pts_all, tman, tu, units, lo=payload.get("lo")), tno)
         if merged:
             result["trailer_merged"] = merged
         return new
@@ -358,7 +358,7 @@ def _add_trailer_done(result, payload, target_str, unit, units):
         pts_all = [target_str] + [str(x or "").strip() for x in (payload.get("extra") or [])][:11]
         manual = [(v if v in (True, False) else None) for v in (payload.get("done") or [])]
         kept = any(x.get("kept") for x in dn)
-        diff = [] if kept else compare_done(dn, points_done(pts_all, manual, tu, units))
+        diff = [] if kept else compare_done(dn, points_done(pts_all, manual, tu, units, lo=payload.get("lo")))
         diff = [d for d in diff if d["i"] not in (result.get("trailer_merged") or [])]    # v3.396: закрыты по прицепу — не расхождение
         lt["done_cmp"] = build_cmp(state, diff, lt.get("km"), kept)
     except Exception as e:
