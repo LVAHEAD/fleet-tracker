@@ -373,6 +373,14 @@
   // ---------- общие события ----------
   document.addEventListener("keydown", (e) => {
     if (!vw && !D) return;
+    // Enter — главная кнопка окна («✓ Завершить» / «Загрузить»); на кнопке или списке внутри окна — их обычное действие
+    if (e.key === "Enter" && D && !vw) {
+      if (dim.contains(e.target) && e.target.closest("button, select, a")) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const b = dim.querySelector(".td-main");
+      if (!e.repeat && b && !b.disabled) run();
+      return;
+    }
     const go = vw && ({ ArrowLeft: -1, ArrowRight: 1 })[e.key];
     if (e.key !== "Escape" && !go) return;
     e.stopImmediatePropagation(); e.preventDefault();
