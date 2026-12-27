@@ -40,8 +40,12 @@ a.ar-btn { text-decoration: none; }
 /* блок «Документы» в окне комментария ко всему трипу; есть документы — значок комментария зелёный */
 .com-ed .com-docs { flex: 0 0 auto; max-height: 32vh; overflow-y: auto; border-top: 1px solid #e6e8ec; padding-top: 5px; font-size: 12px; line-height: 1.4; }
 .com-ic.has.docs, .com-ic.has.docs:hover { color: #1a9d55; }
-/* панель документов справа от всплывающего комментария */
-.com-pop.com-pop-docs { white-space: normal; cursor: default; width: 250px; max-height: 49vh; overflow-y: auto; }
+/* всплывающий комментарий с документами: один попап, файлы колонкой справа */
+.com-pop.two { display: flex; align-items: stretch; width: 671px; padding: 0; overflow: hidden; white-space: normal; }
+.com-pop.two.only { width: 250px; }
+.com-pop .com-txt { flex: 1; min-width: 0; max-height: 49vh; overflow-y: auto; overscroll-behavior: contain; white-space: pre-wrap; padding: 6px 8px; }
+.com-pop-docs { flex: 0 0 250px; box-sizing: border-box; max-height: 49vh; overflow-y: auto; padding: 6px 8px; cursor: default; }
+.com-txt + .com-pop-docs { border-left: 1px solid #eee3bd; }
 .com-pop-docs button.td-d { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 5px 4px; border: 0; border-top: 1px solid #eee3bd; background: none; font: inherit; cursor: pointer; }
 .com-pop-docs button.td-d:hover { background: #eef4fd; }
 .com-pop-docs .td-n { display: flex; flex-direction: column; min-width: 0; flex: 1; }

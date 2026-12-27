@@ -8,7 +8,7 @@ comBtnHtml / comOf / comHead, placeFloat, showComPop / hideComPop, openComEditor
 // ---------- v1.56: комментарий строки (как заметка в Google Таблицах) ----------
 // Жёлтый уголок у Примечания; наведение — всплывает текст; клик по уголку/окошку или
 // ⋯ → "📝 Комментарий" — правка. Клик мимо / "Готово" — сохранить, Esc — отмена.
-let comPop = null, comDocs = null, comEd = null, comHideT = null;
+let comPop = null, comEd = null, comHideT = null;
 
 // v3.11: комментарий точки — k = 0 общий (строка), k ≥ 1 — своя точка extra[k - 1]
 function comBtnTitle(com, k, docs) {
@@ -263,7 +263,6 @@ document.addEventListener("keydown", (e) => {
 
 function hideComPop() {
   if (comPop) { comPop.remove(); comPop = null; }
-  if (comDocs) { comDocs.remove(); comDocs = null; }
 }
 
 function showComPop(tri) {
@@ -275,34 +274,25 @@ function showComPop(tri) {
   const k = Number(tri.dataset.k || 0);
   if (!row) return;
   const docs = k < 0 && window.tripDocs ? row.docs_n || 0 : 0;
-  if (!comOf(row, k)) { if (docs) showComDocs(row, tri); return; }
+  const text = comOf(row, k);
+  if (!text && !docs) return;
   comPop = document.createElement("div");
-  comPop.className = "com-pop";
-  comPop.innerHTML = `<div class="com-hd">${comHead(row, k)} · комментарий — клик, чтобы изменить</div>${comMdToHtml(comOf(row, k))}`;
+  comPop.className = "com-pop" + (docs ? " two" : "") + (text ? "" : " only");
+  const html = text ? `<div class="com-hd">${comHead(row, k)} · комментарий — клик, чтобы изменить</div>${comMdToHtml(text)}` : "";
+  // есть документы — один попап: слева комментарий, справа колонкой файлы
+  comPop.innerHTML = docs ? (text ? `<div class="com-txt">${html}</div>` : "") + '<div class="com-pop-docs"></div>' : html;
   document.body.appendChild(comPop);
+  if (docs) window.tripDocs.side(comPop.querySelector(".com-pop-docs"), String(row.id));
   placeFloat(comPop, tri, 6);
+  // список файлов приходит позже и может удлинить попап — нижний край не уходит за экран
+  if (docs) comPop.style.top = Math.max(8, Math.min(parseFloat(comPop.style.top), window.innerHeight * 0.51 - 8)) + "px";
   comPop.addEventListener("mouseenter", () => clearTimeout(comHideT));
   comPop.addEventListener("mouseleave", () => { comHideT = setTimeout(hideComPop, 250); });
   // v3.18: клик по полосе прокрутки — просто прокрутка, редактор не открываем
-  const onBar = (e) => e.offsetX > comPop.clientWidth || e.offsetY > comPop.clientHeight;
+  const scr = comPop.querySelector(".com-txt") || comPop;
+  const onBar = (e) => scr.contains(e.target) && e.target === scr && (e.offsetX > scr.clientWidth || e.offsetY > scr.clientHeight);
   comPop.addEventListener("mousedown", (e) => { if (onBar(e)) e.stopPropagation(); });
   comPop.addEventListener("click", (e) => { e.stopPropagation(); if (onBar(e)) return; openComEditor(row.id, tri, k); });
-  if (docs) showComDocs(row, tri);
-}
-
-// отдельная панель с документами трипа — справа от всплывающего комментария (нет места — слева; нет текста — у значка)
-function showComDocs(row, tri) {
-  comDocs = document.createElement("div");
-  comDocs.className = "com-pop com-pop-docs";
-  document.body.appendChild(comDocs);
-  comDocs.addEventListener("mouseenter", () => clearTimeout(comHideT));
-  comDocs.addEventListener("mouseleave", () => { comHideT = setTimeout(hideComPop, 250); });
-  window.tripDocs.side(comDocs, String(row.id));
-  const low = window.innerHeight * 0.51 - 8;     // панель не выше 49vh — вырастет после загрузки списка и не уйдёт за нижний край
-  if (!comPop) { placeFloat(comDocs, tri, 6); comDocs.style.top = Math.max(8, Math.min(parseFloat(comDocs.style.top), low)) + "px"; return; }
-  const r = comPop.getBoundingClientRect(), w = comDocs.offsetWidth;
-  comDocs.style.left = (r.right + 6 + w <= window.innerWidth - 6 ? r.right + 6 : Math.max(6, r.left - w - 6)) + "px";
-  comDocs.style.top = Math.max(8, Math.min(r.top, low)) + "px";
 }
 
 function closeComEditor(save) {

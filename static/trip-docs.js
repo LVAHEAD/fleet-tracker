@@ -147,21 +147,23 @@
   const tile = (e, url) => `<span class="td-t ${e === "pdf" ? "pdf" : ""}"${url ? ` style="background-image:url(${url})"` : ""}>${url ? "" : E(e.toUpperCase().slice(0, 4))}</span>`;
   function draw() {
     if (!D || !dim) return;
-    const d = D, many = outs(d.pts).length > 1, off = drv && !drv.on, left = d.files.filter((f) => f.st !== "ok"), err = left.some((f) => f.st === "err");
+    const d = D, old = d.complete ? live(mem.get(d.rid) || {}) : [], had = old.length || d.old || 0, many = outs(d.pts).length > 1, off = drv && !drv.on, left = d.files.filter((f) => f.st !== "ok"), err = left.some((f) => f.st === "err");
     const row = (f, i) => `<div class="td-f${many ? "" : " one"}">${tile(ext(f.file.name), f.url)}<div class="td-n"><b>${E(f.file.name)}</b><small>${f.st === "up" ? "загружаю…" : f.st === "ok" ? "✓ загружен" : f.st === "err" ? `<span class="td-e">не загрузился: ${E(f.err)}</span>` : mb(f.file.size)}</small></div>` +
       `<select data-ty="${i}" aria-label="Тип документа"${d.busy || f.st === "ok" ? " disabled" : ""}>${TYPES.map((x) => `<option${x === f.type ? " selected" : ""}>${x}</option>`).join("")}</select>` +
       (many ? `<select data-pt="${i}" aria-label="Выгрузка"${d.busy || f.st === "ok" ? " disabled" : ""}><option value="0">весь трип</option>${outs(d.pts).map((p) => `<option value="${p.n}"${f.pt === p.n ? " selected" : ""}>${N[p.n] || p.n} ${E(p.t)}</option>`).join("")}</select>` : "") +
       `<button type="button" class="ar-x" data-rm="${i}" title="Убрать файл"${d.busy || f.st === "ok" ? " disabled" : ""}>×</button></div>`;
     const main = d.busy ? (d.done || !d.complete ? `Загружаю ${Math.min(d.files.length, d.files.length - left.length + 1)} из ${d.files.length}…` : "Завершаю…")
-      : d.done || !d.complete ? (err ? `Повторить (${left.length})` : `Загрузить${left.length ? ` (${left.length})` : ""}`) : d.files.length && !off ? "✓ Завершить" : "✓ Завершить без документов";
+      : d.done || !d.complete ? (err ? `Повторить (${left.length})` : `Загрузить${left.length ? ` (${left.length})` : ""}`) : (d.files.length && !off) || had ? "✓ Завершить" : "✓ Завершить без документов";
     const box = dim.firstChild, top = box.scrollTop;
     box.innerHTML = `<div class="ar-ch"><h2>${E(d.title)}</h2><button type="button" class="ar-x" data-no title="Закрыть">×</button></div><div class="td-sub">${E(d.sub)}</div>` +
       (d.warn && !d.done ? `<p class="ar-warn">${E(d.warn)}</p>` : "") +
+      // уже приложенные к трипу (до завершения) — видно в окне «Завершить»; клик — посмотреть
+      (had ? `<div class="td-h"><b>Уже приложено (${had})</b></div>` + (old.length ? old.map((x) => `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)} · ${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div></div>`).join("") : '<p class="ar-sm">Загружаю список…</p>') : "") +
       (off ? `<p class="ar-warn">${drv.broken ? "Доступ к Google Диску пропал" : "Google Диск ещё не подключён"}: файлы сейчас не загрузить.${d.complete && !d.done ? " Трип можно завершить, документы добавить потом — в «Архиве трипов»." : ""}${drv.admin ? ' <button type="button" class="ar-btn" data-conn>Подключить Диск</button>' : ""}</p>`
-        : d.busy || (d.done && err) ? "" : `<div class="td-drop"><span>${d.files.length ? "Ещё файлы: перетащите" : "Перетащите сюда CMR и другие документы"}, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-pick>выберите</button></span><small>PDF, фото, Word, Excel — до 20 МБ; ZIP раскроется сам. Большие фото сжимаются</small></div>`) +
+        : d.busy || (d.done && err) ? "" : `<div class="td-drop"><span>${d.files.length || had ? "Ещё файлы: перетащите" : "Перетащите сюда CMR и другие документы"}, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-pick>выберите</button></span><small>PDF, фото, Word, Excel — до 20 МБ; ZIP раскроется сам. Большие фото сжимаются</small></div>`) +
       (d.bad ? `<p class="ar-warn">${E(d.bad)}</p>` : "") +
       (left.length > 1 && !d.busy ? `<div class="td-all">Тип всем: <select data-all aria-label="Тип всем файлам"><option value="">—</option>${TYPES.map((x) => `<option>${x}</option>`).join("")}</select></div>` : "") + d.files.map(row).join("") +
-      `<div class="td-foot">${d.files.length ? "" : d.complete ? '<span class="td-p no">No DOCS</span><span class="ar-mut">добавить можно потом, в архиве</span>' : ""}<i></i>` +
+      `<div class="td-foot">${d.files.length || had ? "" : d.complete ? '<span class="td-p no">No DOCS</span><span class="ar-mut">добавить можно потом, в архиве</span>' : ""}<i></i>` +
       `<button type="button" class="ar-btn" data-no>${d.busy || d.done ? "Закрыть" : "Отмена"}</button><button type="button" class="ar-btn td-main" data-ok${d.busy || ((d.done || !d.complete) && (!left.length || off)) ? " disabled" : ""}>${main}</button></div>`;
     box.scrollTop = top;
   }
@@ -169,7 +171,11 @@
     const b = e.target.closest("button");
     if (!b || !D) return;
     const a = b.dataset;
-    if ("no" in a) close();
+    if (a.see) {
+      const l = live(mem.get(D.rid) || {}), x = l.find((y) => y.id === a.see);
+      if (!x) return;
+      if (VIEW.includes(x.ext)) see(l.filter((y) => VIEW.includes(y.ext)), x); else location.href = `/api/fleet/doc/${x.id}?dl=1`;
+    } else if ("no" in a) close();
     else if ("pick" in a) pick.click();
     else if ("conn" in a) window.open("/api/drive/connect", "_blank");
     else if (a.rm) { const f = D.files.splice(+a.rm, 1)[0]; if (f.url) URL.revokeObjectURL(f.url); draw(); } else if ("ok" in a) run();
@@ -227,7 +233,15 @@
   function finish(row, allDone, complete) {
     const pts = [row].concat(row.extra || []).map((p, i) => ({ n: i + 1, lo: p.lo, swap: p.swap, t: String(p.target || "").trim() })).filter((p) => p.t);
     const name = [row.unit, row.trailer].filter(Boolean).join(" · ") || "трип";
-    show({ rid: String(row.id), name, title: "Завершить " + name, sub: [row.client, row.ref].filter(Boolean).join(" · "), warn: allDone ? "" : "Не все точки трипа пройдены.", pts, files: [], complete });
+    const d = { rid: String(row.id), name, title: "Завершить " + name, sub: [row.client, row.ref].filter(Boolean).join(" · "), warn: allDone ? "" : "Не все точки трипа пройдены.", pts, files: [], complete, old: row.docs_n || 0 };
+    show(d);
+    if (d.old) fetchDocs(d.rid).then(() => {
+      const m = mem.get(d.rid);
+      if (!m || !m.docs) return;
+      d.old = live(m).length;
+      d.had = live(m).some((x) => x.type === "CMR");     // CMR уже есть — новый файл без подсказки в имени не «CMR»
+      if (D === d) draw();
+    });
   }
 
   // ---------- блок «Документы» в карточке архива ----------
@@ -268,7 +282,7 @@
       if (s) [...new Set(l.filter((x) => x.pt === +r.dataset.n).map((x) => x.type))].forEach((x) => s.insertAdjacentHTML("beforeend", ` <span class="td-p">${E(x)}</span>`));
     });
   }
-  // панель справа от всплывающего комментария: приложенные файлы сверху вниз; клик — посмотреть
+  // колонка справа во всплывающем комментарии: приложенные файлы сверху вниз; клик — посмотреть
   function side(el, id) {
     const draw = () => {
       const m = mem.get(id) || {}, l = live(m);
