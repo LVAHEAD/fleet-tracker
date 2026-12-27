@@ -377,7 +377,7 @@ function openComEditor(id, anchor, k) {
     const pics = Array.from((cd && cd.items) || []).filter((it) => it.kind === "file" && it.type.startsWith("image/")).map((it) => it.getAsFile()).filter(Boolean);
     // PDF и другие файлы (не картинки) из буфера — в документы трипа
     const other = k < 0 && window.tripDocs ? Array.from((cd && cd.files) || []).filter((f) => !f.type.startsWith("image/")) : [];
-    if (other.length) window.tripDocs.drop(other);
+    if (other.length) { e.stopPropagation(); window.tripDocs.drop(other); }     // иначе окно документов примет тот же файл второй раз
     if (pics.length) comAddShots(ed, pics);
     if (pics.length || other.length) return;
     const t = (cd.getData("text/plain") || "").replace(/\r\n?/g, "\n");
