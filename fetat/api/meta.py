@@ -10,6 +10,7 @@ from fetat.config import NOTES_TAB_USERS
 from fetat.utils.text import canon_email
 from fetat.clients.google_routes import (_quota_day, _route_stats, read_route_stats, read_route_stats_days,
                                          ROUTES_FREE_MONTH, hourly_from_stats, own_forecast)
+from fetat.clients.billing import month_cost
 from fetat.clients.monitoring import _gusage_cache, _monitoring_sum, monitoring_series, monitoring_token
 from fetat.config import GOOGLE_API_KEY, GOOGLE_MAPS_JS_KEY, ROOT_DIR
 from fetat.services.gusage import LOG_DAYS, build_log, log_text, month_forecast
@@ -53,6 +54,15 @@ def map_window():
 def api_me():
     """Под каким аккаунтом вошёл (e-mail из IAP)."""
     return jsonify({"email": current_user_email(), "iap": current_user_email() is not None})
+
+
+@bp.route("/api/gcp-cost")
+def api_gcp_cost():
+    """Расходы Google Cloud за месяц — только аккаунтам Владимира."""
+    email = current_user_email()
+    if email is not None and canon_email(email) not in NOTES_TAB_USERS:
+        return jsonify({"error": "нет доступа"}), 403
+    return jsonify(month_cost(fresh=request.args.get("refresh") == "1"))
 
 
 @bp.route("/api/google-usage")

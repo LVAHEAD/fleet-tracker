@@ -39,6 +39,7 @@
   {% if show_notes %}<button id="fuel-btn" class="fuel-btn" type="button" title="АЗС: список из инструкции по заправкам и группа Mapon «Actual Petrol Station» (только чтение)">⛽</button>{% endif %}
   <button id="chgClearAllBtn" class="fuel-btn chg-clear-btn" type="button" title="Погасить чужие правки везде: красные рамки и плашки «✎ кто» во Флоте (один клик)">💡</button>
   <a id="g-usage" class="g-usage" href="/gusage" target="_blank" rel="noopener" title="Запросы к Google Routes">G …</a>
+  {% if show_notes %}<a id="g-cost" class="g-usage" href="https://console.cloud.google.com/billing/01874D-40B2CA-8933CB/reports" target="_blank" rel="noopener" hidden>€ …</a>{% endif %}
 </nav>
 <script src="{{ url_for('static', filename='top-menu.js', v=app_version) }}"></script>
 
@@ -498,6 +499,7 @@
 <script src="{{ url_for('static', filename='trip-docs.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='trip-archive.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='gusage.js', v=app_version) }}"></script>
+<script src="{{ url_for('static', filename='gcost.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='fuel-btn.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='changelog.js', v=app_version) }}"></script>
 <script src="{{ url_for('static', filename='wip.js', v=app_version) }}"></script>
