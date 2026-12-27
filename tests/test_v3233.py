@@ -97,10 +97,10 @@ class V3233Rule45(unittest.TestCase):
         r = self._info([(-6 * 86400, 30), (3600, 46)], 3600)
         self.assertNotIn("rule45", r)
 
-    def test_ongoing_rest_not_counted(self):            # идёт 24+ после полного — его норма 24
+    def test_ongoing_24_after_full_is_done(self):      # идёт 26 ч после полного — недельный готов, следующий 45ка (как в Truck Info)
         a = self.NOW - 26 * 3600 - self._wk()
         r = self._info([(-5 * 86400, 46), (a, 26)], 3600)
-        self.assertNotIn("rule45", r)
+        self.assertEqual((r["rule45"], r["dl"]), (True, self.NOW + 6 * 86400))
 
     def test_full_rest_no_rule(self):
         r = self._info([(3600, 46)], 3600)
@@ -126,3 +126,59 @@ class V3234Panel(unittest.TestCase):
 
     def test_front_star(self):
         self.assertIn("weekly_rule45", rd("static", "tacho-pop.js"))
+
+
+class WeeklyNextOwnDeadline(unittest.TestCase):
+    """27.12: срок недельного — цепочка Truck Info, а не Mapon (OI-7554: Mapon сдвинул 27.12 04:02 на 01.01, ⚠ пропал)."""
+    H = 3600
+    DL = 1_800_000_000
+
+    def _info(self, now, cur_start=None, last_h=24.3, n=2, mapon_off=5 * 86400):
+        end = self.DL - 6 * 86400
+        a = end - last_h * self.H
+        rests = [{"start": a - 5 * 86400 - 48 * self.H, "end": a - 5 * 86400, "src": ["ddd"]},
+                 {"start": a, "end": end, "src": ["ddd"]}]
+        if cur_start is not None:
+            rests.append({"start": cur_start, "end": now, "src": ["ddd"]})
+        t = crew([86400] * n, [now + mapon_off] * n)
+        with mock.patch.object(T, "weekly_status", return_value=(None, None)), \
+                mock.patch.object(T, "get_driver_rests", return_value=({"rests": rests, "from": 0}, None)):
+            return T.weekly_rest_info(t, now), T.tacho_panel(t, now_ts=now)
+
+    def test_oi7554_resting_12h(self):
+        since = self.DL - 2 * self.H
+        r, p = self._info(since + 12 * self.H, since)
+        self.assertEqual((r["dl"], r["need"], r["rest_since"]), (self.DL, 162000, since))
+        self.assertEqual(p["drivers"][0]["week"]["rest_start"], self.DL)
+        self.assertGreater(p["drivers"][0]["week"]["rest_start_mapon"], self.DL)
+
+    def test_30h_not_enough_after_reduced(self):
+        since = self.DL - 2 * self.H
+        r, _ = self._info(since + 30 * self.H, since)
+        self.assertEqual((r["dl"], r["rest_since"]), (self.DL, since))
+
+    def test_45h_done(self):
+        since = self.DL - 2 * self.H
+        now = since + 46 * self.H
+        r, _ = self._info(now, since)
+        self.assertEqual((r["dl"], r["need"]), (int(now + 6 * 86400), 86400))
+        self.assertNotIn("rest_since", r)
+
+    def test_24h_done_after_full(self):
+        since = self.DL - 2 * self.H
+        now = since + 25 * self.H
+        r, _ = self._info(now, since, last_h=46)
+        self.assertEqual((r["dl"], r["need"]), (int(now + 6 * 86400), 162000))
+
+    def test_driving_past_deadline(self):
+        r, _ = self._info(self.DL + 3600)
+        self.assertEqual(r["dl"], self.DL)
+        self.assertNotIn("rest_since", r)
+
+    def test_no_history_keeps_mapon(self):
+        t = crew([86400], [self.DL])
+        with mock.patch.object(T, "weekly_status", return_value=(None, None)), \
+                mock.patch.object(T, "get_driver_rests", return_value=(None, "нет")):
+            r = T.weekly_rest_info(t, self.DL - 3600)
+        self.assertEqual(r["mapon"], self.DL)
+        self.assertNotIn("dl", r)

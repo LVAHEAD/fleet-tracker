@@ -5,7 +5,7 @@ from fetat.domain.local_time import local_tz, to_local_str
 from fetat.domain.regions import _country_at
 from fetat.utils.timefmt import ts_west
 from fetat.clients.google_routes import road_distance_km_google
-from fetat.clients.mapon import (fetch_group_unit_ids, fetch_reefer_units, fetch_units, get_tacho, unit_driver_names,
+from fetat.clients.mapon import (unit_moving, fetch_group_unit_ids, fetch_reefer_units, fetch_units, get_tacho, unit_driver_names,
                                  unit_driving_days, unit_route_segments)
 from fetat.config import GOOGLE_API_KEY, HEAD_TRUCK_GROUP_ID, MAPON_API_KEY
 from fetat.domain.bans import (bans_hits_text, bans_near_text, bans_on_route, countries_times_text, country_chain,
@@ -386,6 +386,11 @@ def _add_tacho(result, unit, trailer, crew=None, x10=False, crew_seen=None, tm=N
             g = _gps_shift_of(unit)                          # v3.104: смена по GPS — поправка, если тахограф отстаёт
             if g:
                 tacho["gps"] = g
+            if not team:                                     # срок недельного: отдых «без карты» не там, где трак ехал (как в Truck Info)
+                try:
+                    tacho["moving"] = unit_moving(unit.get("unit_id"))
+                except Exception as _e:
+                    warn("fleet:moving", _e)
             result["crew"] = "team" if team else "solo"
             result["crew_src"] = src
             try:                                             # v3.233: срок и тип недельного отдыха (значок у ETA)

@@ -399,6 +399,11 @@ def api_truck_info():
     if not tacho:
         out["tacho_error"] = terr
     else:
+        if not _team(tacho):                    # одиночка: отдых «без карты» не там, где трак ехал, — и в окне Тахографа
+            try:
+                tacho = dict(tacho, moving=unit_moving(uid))
+            except Exception as _e:
+                warn("truck-info:moving", _e)
         try:                                    # v3.362: панель «Tachograph» как всплывашка Флота (static/tacho-pop.js), без плана поездки
             out["panel"] = tacho_panel(tacho)
             ti = truck_info(fetch_reefer_units().get(uid))   # v3.409: блок «Грузовик» в панели Tachograph

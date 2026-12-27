@@ -82,7 +82,8 @@
         : tile("Daily rest start", "bed", riga(t.rest_start), mh(restIn), null)) +
       tile("This week", "clock", mh(w.driving), wRem != null ? mh(wRem) : "", wRem != null ? (w.driving || 0) / ((w.driving || 0) + wRem || WEEK_CAP) : null) +
       tile("Next week", "clock", num(w.next) != null ? mh(w.next) : "—", "", null) +
-      tile("Weekly rest" + weeklyTag(pp), "bed", riga(w.rest_start, true), (wkIn != null ? mh(wkIn) : "") + weeklyNeed(pp), null);
+      tile("Weekly rest" + weeklyTag(pp), "bed", num(w.rest_start_mapon) && Math.abs(w.rest_start_mapon - w.rest_start) > 3600
+        ? '<span title="Срок как в Truck Info. У Mapon: ' + riga(w.rest_start_mapon, true).replace(/<[^>]*>/g, " ") + '">' + riga(w.rest_start, true) + "</span>" : riga(w.rest_start, true), (wkIn != null ? mh(wkIn) : "") + weeklyNeed(pp), null);
   }
 
   // v3.409: блок «Грузовик» между плитками и строкой «Тахограф … GPS …»: топливо, AdBlue, вес состава, оси, до ТО (только показ, данные Mapon CAN)

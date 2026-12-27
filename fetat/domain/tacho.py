@@ -151,8 +151,15 @@ def weekly_rest_info(tacho, now_ts=None):
     out["unconfirmed"] = bool(out["mapon"] and (not out["ddd"] or abs(out["mapon"] - out["ddd"]) > 3600))
     # Правило Truck Info — везде (решение Владимира 26.12, OI-7554): последний недельный сокращённый (24–45 ч) —
     # следующий 45ка, даже если Mapon пишет 24 (раньше, v3.233, — только если срок попадал на следующую неделю)
-    if (out["mapon"] or out["ddd"]) and (not out["need"] or out["need"] < WEEKLY_FULL_SEC):
-        red = _last_weekly_reduced(tacho, now)
+    # Срок (dl) — тоже по цепочке Truck Info, самый ранний в экипаже: Mapon при идущем отдыхе или просрочке сдвигает свой
+    # на «последний отдых + 6 суток», хотя недельного не было, и предупреждение пропадало (OI-7554, 27.12). Нет истории — срок Mapon
+    nx = [x for x in _weekly_next_crew(tacho, now) if x]
+    if nx:
+        out["dl"] = int(min(x["dl"] for x in nx))
+        if now > out["dl"] and all(x["rest_since"] and x["rest_since"] <= out["dl"] for x in nx):
+            out["rest_since"] = int(max(x["rest_since"] for x in nx))      # встали вовремя, но норму ещё не отстояли
+    if not out["need"] or out["need"] < WEEKLY_FULL_SEC:
+        red = next((x["reduced_at"] for x in nx if x["reduced_at"]), None)
         if red:
             out.update(rule45=True, need_mapon=out["need"], need=int(WEEKLY_FULL_SEC), reduced_at=red)
     return out
@@ -268,23 +275,37 @@ def weekly_compensation(hist, now_ts=None):
     return debts[::-1]
 
 
-def _last_weekly_reduced(tacho, now):
-    """Начало последнего завершённого недельного отдыха, если он сокращённый (24–45 ч), у любого водителя экипажа; иначе None.
-    Недельный выбирается той же цепочкой, что в Truck Info (`designate_weekly`): «большая 9ка» не считается.
-    Отдых, который идёт сейчас, не берём — его норму решает предыдущий."""
+def weekly_next(driver_id, now, moving=None):
+    """Следующий недельный отдых водителя — той же цепочкой, что в Truck Info (`designate_weekly`), без сроков Mapon:
+    {dl — начать не позже (конец последнего недельного + 6 суток), reduced_at — начало последнего, если он сокращённый
+    (тогда следующий 45ка), rest_since — отдыхает с (или None)}; None — недельного в истории нет.
+    Идущий отдых становится недельным, только когда набрал свою норму: 45 ч после сокращённого, 24 ч после полного."""
+    hist, _ = get_driver_rests(driver_id)
+    if not hist:
+        return None
+    rests, t0 = hist.get("rests") or [], hist.get("from") or 0
+    if moving:
+        rests = clip_rests_by_moving(rests, moving)
+    cur = rests[-1] if rests and now - rests[-1]["end"] < 1800 else None
+    desig = designate_weekly([r for r in rests if r is not cur], t0)
+    reduced = lambda ds: bool(ds) and ds[-1]["end"] - ds[-1]["start"] < WEEKLY_FULL_SEC
+    if cur and cur["end"] - cur["start"] >= (WEEKLY_FULL_SEC if reduced(desig) else WEEKLY_MIN_SEC):
+        desig = designate_weekly(rests, t0)
+    if not desig:
+        return None
+    return {"dl": desig[-1]["end"] + WEEKLY_PERIOD_SEC, "reduced_at": int(desig[-1]["start"]) if reduced(desig) else None,
+            "rest_since": cur["start"] if cur else None}
+
+
+def _weekly_next_crew(tacho, now):
+    """weekly_next по каждому водителю экипажа (до двух); не посчиталось — None на его месте."""
+    out = []
     for d in (tacho.get("drivers") or [])[:2]:
-        did = d.get("driver_id")
-        if not did:
-            continue
         try:
-            hist, _ = get_driver_rests(did)
+            out.append(weekly_next(d["driver_id"], now, None if _team(tacho) else tacho.get("moving")) if d.get("driver_id") else None)
         except Exception:
-            continue
-        rests = [r for r in (hist or {}).get("rests") or [] if now - r["end"] >= 1800]
-        desig = designate_weekly(rests, (hist or {}).get("from") or 0)
-        if desig and desig[-1]["end"] - desig[-1]["start"] < WEEKLY_FULL_SEC:
-            return int(desig[-1]["start"])
-    return None
+            out.append(None)
+    return out
 
 
 def weekly_for_tacho(tacho):
@@ -809,6 +830,7 @@ def tacho_panel(tacho, sim=None, weekly=None, now_ts=None):
     drivers = tacho.get("drivers") or []
     day_max = TEAM_DAY_SEC if team else SOLO_DAY_SEC
     out_d = []
+    nxt = _weekly_next_crew(tacho, t)
     for d in drivers[:2]:
         w = d.get("week") or {}
         out_d.append({
@@ -825,6 +847,10 @@ def tacho_panel(tacho, sim=None, weekly=None, now_ts=None):
                          ext=[_ni(w.get("10h_driving_extensions_used")), _ni(w.get("10h_driving_extensions_available"))],
                          short=[_ni(w.get("9h_rest_shortening_used")), _ni(w.get("9h_rest_shortening_available"))]),
         })
+        own = nxt[len(out_d) - 1]                          # срок недельного — как в Truck Info и во Флоте; Mapon — в подсказке
+        if own:
+            wk = out_d[-1]["week"]
+            wk["rest_start_mapon"], wk["rest_start"] = wk.get("rest_start"), _ni(own["dl"])
     p = tacho_summary_parts(tacho, sim, weekly)
     # v3.223: недельный отдых экипажа — один на всех, по более строгому водителю (Mapon: weekly_rest_min, 24 / 45 ч)
     mins = [m for m in ((d["week"] or {}).get("rest_min") for d in out_d) if isinstance(m, (int, float)) and m > 0]

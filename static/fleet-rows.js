@@ -668,11 +668,14 @@ function weeklyChipHtml(w) {
 // а срок отдыха наступает во время ожидания) — тоже метка: 24ка / 45ка начнётся раньше окна, выгрузиться в окно не успеть
 function weeklyOverHtml(w, etaStr, delivery) {
   if (!w || !w.need) return "";
-  const dl = w.mapon > 1e9 ? w.mapon : w.ddd; // срок как в окне Тахографа (Mapon); ddd — только если Mapon нет
+  const dl = w.dl > 1e9 ? w.dl : w.mapon > 1e9 ? w.mapon : w.ddd; // срок как в Truck Info; Mapon / ddd — только если истории отдыхов нет
   if (!(dl > 1e9)) return "";
   const e = parseEta(etaStr);
   if (!e) return "";
   const fmt = (ts) => new Date(ts * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  if (w.rest_since) {   // встали вовремя, но недельный ещё не отстояли — ETA без этого отдыха, поэтому метка остаётся
+    return ` <span class="wk-over" title="${escapeHtml(`Стоит с ${fmt(w.rest_since)}, недельный отдых (${Math.round(w.need / 3600)}ка) закончится ${fmt(w.rest_since + w.need)}. ETA этот отдых не учитывает; уедет раньше — недельный не выполнен (срок был ${fmt(dl)})`)}">⚠ ${Math.round(w.need / 3600)}ка</span>`;
+  }
   if (e.getTime() <= dl * 1000) {
     let ws = null;
     try { const w0 = delivery ? parseDeliveryWindow(delivery) : null; ws = w0 && w0.start ? w0.start.getTime() : null; } catch (x) { ws = null; }
