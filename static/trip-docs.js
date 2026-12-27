@@ -290,8 +290,11 @@
         l.map((x) => `<button type="button" class="td-d" data-id="${x.id}" title="${E(x.orig)}">${tile(x.ext, "")}<span class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)}</small><small>${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></span></button>`).join("");
     };
     el.addEventListener("click", (e) => {
+      // клик по файлу — просмотр; мимо файлов — дальше, в попап: откроется редактор
+      const b = e.target.closest("button[data-id]");
+      if (!b) return;
       e.stopPropagation();
-      const b = e.target.closest("button[data-id]"), l = b ? live(mem.get(id) || {}) : [], x = l.find((y) => y.id === b.dataset.id);
+      const l = live(mem.get(id) || {}), x = l.find((y) => y.id === b.dataset.id);
       if (!x) return;
       if (VIEW.includes(x.ext)) see(l.filter((y) => VIEW.includes(y.ext)), x); else location.href = `/api/fleet/doc/${x.id}?dl=1`;
     });

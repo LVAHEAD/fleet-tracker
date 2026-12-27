@@ -290,7 +290,7 @@ function showComPop(tri) {
   comPop.addEventListener("mouseleave", () => { comHideT = setTimeout(hideComPop, 250); });
   // v3.18: клик по полосе прокрутки — просто прокрутка, редактор не открываем
   const scr = comPop.querySelector(".com-txt") || comPop;
-  const onBar = (e) => scr.contains(e.target) && e.target === scr && (e.offsetX > scr.clientWidth || e.offsetY > scr.clientHeight);
+  const onBar = (e) => (e.target === scr || e.target.classList.contains("com-pop-docs")) && (e.offsetX > e.target.clientWidth || e.offsetY > e.target.clientHeight);
   comPop.addEventListener("mousedown", (e) => { if (onBar(e)) e.stopPropagation(); });
   comPop.addEventListener("click", (e) => { e.stopPropagation(); if (onBar(e)) return; openComEditor(row.id, tri, k); });
 }
