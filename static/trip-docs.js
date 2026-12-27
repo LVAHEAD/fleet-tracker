@@ -272,7 +272,7 @@
       (l.length > 1 ? `<a class="ar-btn" href="/api/fleet/docs-zip?id=${encodeURIComponent(t.id)}">Скачать всё</a>` : "") + "</div>" +
       (m.err ? `<p class="ar-warn">${E(m.err)}</p>` : !m.docs ? '<p class="ar-sm">Загружаю список…</p>' : "") +
       (m.docs || []).map((x) => (x.gone ? `<div class="td-g">${E(x.type)} — удалён ${x.can ? `<button type="button" class="td-lnk" data-undo="${x.id}">вернуть</button>` : ""}</div>`
-        : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n"><b>${E(x.type)}</b><small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
+        : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n">${x.can ? `<select class="td-ty" data-tydoc="${x.id}" aria-label="Тип документа" title="Изменить тип">${TYPES.map((y) => `<option${y === x.type ? " selected" : ""}>${y}</option>`).join("")}</select>` : `<b>${E(x.type)}</b>`}<small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
           `<a class="ar-btn" href="/api/fleet/doc/${x.id}?dl=1" title="Скачать ${E(x.name)}">↓</a>${x.can ? `<button type="button" class="ar-btn" data-del="${x.id}" title="Удалить (7 дней можно вернуть)">×</button>` : ""}</div>`)).join("") +
       '<div class="td-drop sm"><span>Перетащите файлы сюда, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-add>выберите</button></span></div>';
     // у точек карточки — типы приложенных к ним документов
@@ -326,6 +326,20 @@
     } catch (err) { b.disabled = false; toast((a.del ? "Не удалось удалить: " : "Не удалось вернуть: ") + err.message); }
   }
   document.addEventListener("click", boxClick);
+  // смена типа у уже загруженного файла — в блоке «Документы»
+  document.addEventListener("change", async (e) => {
+    const s = e.target, did = s.dataset && s.dataset.tydoc;
+    if (!did || !box || !box.el.contains(s)) return;
+    const m = mem.get(box.t.id), x = m && m.docs.find((y) => y.id === did);
+    if (!x) return;
+    s.disabled = true;
+    try {
+      const r = await post("/api/fleet/docs/type", { doc: did, type: s.value });
+      Object.assign(x, { type: r.doc.type, name: r.doc.name });
+      toast("✓ Тип: " + r.doc.type);
+    } catch (err) { toast("Не удалось изменить тип: " + err.message); }
+    paint();
+  });
   // файл не-картинка, брошенный в текст комментария, — в документы
   const drop = (l) => { if (box && l.length) addTo(box.t, l); };
 

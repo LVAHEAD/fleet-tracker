@@ -87,6 +87,21 @@ def add(rid, rec, typ, pt, orig, data, user):
     return dict(doc, id=did), _recount(rid)
 
 
+def set_type(doc, rec, typ):
+    """Сменить тип документа; имя файла на Диске — по новому типу (трипа уже нет — имя прежнее). -> изменённые поля"""
+    if typ not in DOC_TYPES:
+        raise ValueError("не тот тип документа")
+    fields = {"type": typ}
+    if rec is not None and typ != doc.get("type"):
+        used = [d.get("name") for d in live(FLEET_DOCS.trip(doc["rid"])) if d["id"] != doc["id"]]
+        name = file_name(rec, typ, doc["ext"], used)
+        if not gdrive.rename(doc["gid"], name):
+            raise gdrive.DriveError("на Диске этого файла уже нет")
+        fields["name"] = name
+    FLEET_DOCS.update(doc["id"], fields)
+    return fields
+
+
 def rename_trip(rid, rec):
     """Имена папки и файлов трипа — по нынешней схеме (загруженные раньше назывались иначе). -> [[было, стало]] по файлам"""
     out, used = [], []

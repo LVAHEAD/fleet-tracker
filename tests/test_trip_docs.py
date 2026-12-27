@@ -112,6 +112,15 @@ class DocsApiTest(unittest.TestCase):
         row = next(x for x in self.c.get(f"/api/fleet/archive?since={AT - 1}", headers=OTHER).get_json()["rows"] if x["id"] == "777")
         self.assertEqual(row["docs"], 2)
 
+    def test_change_type(self):
+        did = self.add().get_json()["doc"]["id"]
+        head = dict(OWNER, **{"X-Fetat": "1"})
+        with mock.patch.object(gdrive, "rename", lambda f, n: True):
+            r = self.c.post("/api/fleet/docs/type", headers=head, json={"doc": did, "type": "Order"}).get_json()
+        self.assertEqual((r["doc"]["type"], r["doc"]["name"]), ("Order", "261221_Order_K-415T_AB-1207_NordFrukt_NF-2218.pdf"))
+        self.assertEqual(self.docs()["docs"][0]["type"], "Order")
+        self.assertEqual(self.c.post("/api/fleet/docs/type", headers=head, json={"doc": did, "type": "X"}).status_code, 400)
+
     def test_open_trip(self):
         FLEET_STORE.patch("555", dict(ROW), (), {"created_by": "janis@gmail.com"})
         self.addCleanup(FLEET_STORE.purge, "555")

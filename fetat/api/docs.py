@@ -140,6 +140,26 @@ def api_docs_undo():
     return _set_gone(False)
 
 
+@bp.route("/api/fleet/docs/type", methods=["POST"])
+def api_docs_type():
+    """{doc, type} — сменить тип документа (CMR / Order / …). Права — как на удаление."""
+    if not _ours():
+        return jsonify({"ok": False, "error": "запрос не со страницы аппы"}), 403
+    user = _user()
+    try:
+        body = request.get_json(silent=True) or {}
+        d = FLEET_DOCS.get(_did(body.get("doc")))
+        if d is None or d.get("gone_at"):
+            return jsonify({"ok": False, "error": "документа уже нет"}), 404
+        rec = _trip(d["rid"])
+        if not _doc_out(d, user, user == "local" or can_assign(user), (rec or {}).get("owner") or "")["can"]:
+            return jsonify({"ok": False, "error": "изменить может тот, кто загрузил, хозяин трипа или назначающий"}), 403
+        fields = trip_docs.set_type(d, rec, body.get("type"))
+        return jsonify({"ok": True, "doc": _doc_out(dict(d, **fields), user, True, "")})
+    except Exception as e:
+        return _fail(e)
+
+
 @bp.route("/api/fleet/docs/rename", methods=["POST"])
 def api_docs_rename():
     """{id} — переименовать документы трипа по нынешней схеме. Только админ."""
