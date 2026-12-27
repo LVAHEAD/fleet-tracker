@@ -11,9 +11,39 @@ comBtnHtml / comOf / comHead, placeFloat, showComPop / hideComPop, openComEditor
 let comPop = null, comEd = null, comHideT = null;
 
 // v3.11: комментарий точки — k = 0 общий (строка), k ≥ 1 — своя точка extra[k - 1]
-function comBtnHtml(com, k) {
+function comBtnTitle(com, k, docs) {
+  if (docs) return `Документы: ${docs}${com ? " и комментарий" : ""} — клик, чтобы открыть`;
+  return com ? "Комментарий — клик, чтобы изменить" : (k < 0 ? "Комментарий и документы всего трипа" : k ? "Добавить комментарий к точке " + STOP_NUM[k + 1] : "Добавить комментарий");
+}
+const comBtnInner = (com, docs) => (docs ? `📎<b>${Number(docs)}</b>` : COM_SVG(!!com));
+// docs — сколько документов у трипа (только значок всего трипа, k = -1)
+function comBtnHtml(com, k, docs) {
   return `${com ? `<span class="com-tri" data-k="${k}" title="Комментарий"></span>` : ""}`
-    + `<button class="com-ic${com ? " has" : ""}" data-k="${k}" title="${com ? "Комментарий — клик, чтобы изменить" : (k < 0 ? "Добавить комментарий ко всему трипу" : k ? "Добавить комментарий к точке " + STOP_NUM[k + 1] : "Добавить комментарий")}">${COM_SVG(!!com)}</button>`;
+    + `<button class="com-ic${com || docs ? " has" : ""}${docs ? " docs" : ""}" data-k="${k}" title="${comBtnTitle(com, k, docs)}">${comBtnInner(com, docs)}</button>`;
+}
+// число документов изменилось — правим значок на месте (строку не перерисовываем)
+window.fleetDocsN = function (id, n) {
+  const cur = rows.find((r) => String(r.id) === String(id));
+  if (!cur || (cur.docs_n || 0) === n || !window.fleetServerField) return;
+  const row = window.fleetServerField(id, "docs_n", n);
+  const b = document.querySelector(`#fleet-tbody tr[data-id="${row.id}"] .com-ic[data-k="-1"]`);
+  if (!b) return;
+  b.classList.toggle("has", !!(row.tcom || n));
+  b.classList.toggle("docs", !!n);
+  b.title = comBtnTitle(row.tcom, -1, n);
+  b.innerHTML = comBtnInner(row.tcom, n);
+};
+// блок «Документы» в окне комментария ко всему трипу
+function comDocsMount(ed, row) {
+  const el = ed.querySelector(".com-docs");
+  if (!el || !window.tripDocs) return;
+  const pts = [row].concat(row.extra || []).map((p, i) => ({ n: i + 1, lo: p.lo, swap: p.swap, t: String(p.target || "").trim() })).filter((p) => p.t);
+  window.tripDocs.mount(el, { id: String(row.id), unit: row.unit, trl: row.trailer, cl: row.client, ref: row.ref, pts });
+  // список подгрузился и окно выросло — не выпускаем его за нижний край
+  new ResizeObserver(() => {
+    const r = ed.getBoundingClientRect();
+    if (r.height && r.bottom > window.innerHeight - 8) ed.style.top = Math.max(8, window.innerHeight - 8 - r.height) + "px";
+  }).observe(ed);
 }
 // v3.412: k = -1 — комментарий ко всему трипу (поле row.tcom, кнопка в ячейке «Референс»)
 function comOf(row, k) {
@@ -262,6 +292,7 @@ function closeComEditor(save) {
   const k = Number(comEd.dataset.k || 0);
   const val = comEditorToMd(comEd.querySelector(".com-body"));
   const uploaded = comEd._up || [];
+  if (window.tripDocs) window.tripDocs.unmount(comEd.querySelector(".com-docs"));
   comEd.remove();
   comEd = null;
   {   // v3.472: убранные из комментария скриншоты и загруженные в отменённой правке — удаляем (корзина трипов их не трогает)
@@ -315,6 +346,7 @@ function openComEditor(id, anchor, k) {
       <input type="file" class="com-file" accept="image/*" multiple hidden>
     </div>
     <div class="com-body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${ph}"></div>
+    ${k < 0 ? '<div class="com-docs"></div>' : ""}
     <div class="com-ed-row">
       <button type="button" data-a="copy" title="Копирует текст для WhatsApp: *жирный*, _курсив_, без цветов">Скопировать</button>
       <button type="button" data-a="del" class="com-del">Удалить</button>
@@ -326,6 +358,7 @@ function openComEditor(id, anchor, k) {
   ed.innerHTML = comMdToHtml(comOf(row, k));
   try { document.execCommand("styleWithCSS", false, false); } catch (err) { /* не критично */ }
   placeFloat(comEd, anchor);
+  if (k < 0) comDocsMount(comEd, row);
   ed.focus();
   try {
     const rg = document.createRange();
@@ -348,7 +381,9 @@ function openComEditor(id, anchor, k) {
   });
   ed.addEventListener("dragover", (e) => { if (Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
   ed.addEventListener("drop", (e) => {
-    const pics = Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith("image/"));
+    const all = Array.from(e.dataTransfer.files || []);
+    const pics = all.filter((f) => f.type.startsWith("image/"));
+    if (k < 0 && window.tripDocs && all.length > pics.length) { e.preventDefault(); window.tripDocs.drop(all.filter((f) => !pics.includes(f))); }
     if (!pics.length) return;
     e.preventDefault();
     comAddShots(ed, pics);
@@ -357,6 +392,7 @@ function openComEditor(id, anchor, k) {
   fileIn.addEventListener("change", () => { comAddShots(ed, Array.from(fileIn.files || [])); fileIn.value = ""; });
   comEd.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (e.target.closest && e.target.closest(".com-docs")) { window.tripDocs.boxClick(e); return; }
     const btn = e.target.closest && e.target.closest("[data-a]");
     const a = btn && btn.dataset.a;
     if (a === "b") document.execCommand("bold");

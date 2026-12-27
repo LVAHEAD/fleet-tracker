@@ -76,6 +76,17 @@ def _gone(meta):
 
 
 # ---------- v3.22: «✓ Завершён» ----------
+def _docs_mark(rid, d, deleted):
+    """Есть документы — пометить папку трипа на Диске. Сбой Диска удалению и восстановлению не мешает."""
+    if not d["data"].get("docs_n"):
+        return
+    try:
+        from fetat.services.trip_docs import mark_deleted
+        mark_deleted(rid, done_record(d, "", _now_ms()), deleted)
+    except Exception as _e:
+        warn("fleet:docs_mark", _e)
+
+
 def can_complete(user, d):
     """Завершить / вернуть трип: хозяин трипа или назначающий (админ или «Назначает = да» в листе «Диспетчеры»)."""
     u = str(user or "").lower()
@@ -103,11 +114,18 @@ def api_fleet_complete():
         except Exception as _e:
             warn("fleet:docs", _e)
             docs_n = 0
-        FLEET_DONE.put(rid, dict(done_record(d, user, now, clean_marks(body.get("marks"))), docs_n=docs_n))
+        done = dict(done_record(d, user, now, clean_marks(body.get("marks"))), docs_n=docs_n)
+        FLEET_DONE.put(rid, done)
         FLEET_STORE.patch(rid, meta={"completed": True, "completed_by": user, "completed_at": now,
                                      "updated_by": user, "updated_at": now, "lock_by": "", "lock_until": 0})
         from fetat.services.trip_codes import save_codes
         save_codes(rid, d.get("data") or {})     # v3.495: коды загрузки и выгрузки для архива
+        if docs_n:      # приложены до ✓: тягач или прицеп могли смениться — имена по итоговому трипу
+            try:
+                from fetat.services.trip_docs import rename_trip
+                rename_trip(rid, done)
+            except Exception as _e:
+                warn("fleet:docs_rename", _e)
         return jsonify({"ok": True, "now": now})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503
@@ -128,6 +146,8 @@ def api_fleet_reopen():
         if not can_complete(user, {"data": row, "meta": meta}):
             return jsonify({"ok": False, "error": "вернуть трип может его хозяин или назначающий"}), 403
         row.pop("id", None)
+        if "docs_n" in rec:
+            row["docs_n"] = rec["docs_n"]     # добавленные в архиве — тоже на значке во Флоте
         FLEET_STORE.patch(rid, _fleet_clean(row), (), {
             "created_by": meta.get("created_by") or user, "created_at": meta.get("created_at") or now,
             "deleted": False, "completed": False, "completed_by": "", "completed_at": 0,
@@ -246,6 +266,7 @@ def api_fleet_sync():
                     raise PermissionError("удалить строку может только тот, кто её создал, или её диспетчер")
                 FLEET_STORE.patch(rid, meta={"deleted": True, "deleted_by": user, "deleted_at": now,
                                              "updated_by": user, "updated_at": now, "lock_by": "", "lock_until": 0})
+                _docs_mark(rid, d, True)
             else:
                 meta = {"updated_by": user, "updated_at": now, "edited_at": now}
                 keys = set((op.get("set") or {}).keys()) | set(op.get("unset") or [])
@@ -398,6 +419,7 @@ def api_fleet_restore():
             return jsonify({"ok": False, "error": "строка уже удалена насовсем"}), 404
         FLEET_STORE.patch(rid, meta={"deleted": False, "deleted_by": "", "deleted_at": 0,
                                      "updated_by": user, "updated_at": now, "edited_at": now})
+        _docs_mark(rid, d, False)
         return jsonify({"ok": True, "now": now})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 503

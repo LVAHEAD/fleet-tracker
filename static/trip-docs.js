@@ -1,6 +1,6 @@
 /* v3.502: документы трипа (CMR, Order, Thermo, PalletReport, Other). Файлы хранятся на Google Диске, список — /api/fleet/docs.
    Окно «✓ Завершить» во Флоте (сначала трип завершается, потом грузятся файлы — сбой Диска завершению не мешает)
-   и блок «Документы» в карточке архива (tripDocs.mount). */
+   и блок «Документы» в карточке архива и в окне комментария ко всему трипу (tripDocs.mount). */
 (function () {
   "use strict";
   const TYPES = ["CMR", "Order", "Thermo", "PalletReport", "Other"], MAX = 20 * 1048576;
@@ -232,9 +232,11 @@
 
   // ---------- блок «Документы» в карточке архива ----------
   const mem = new Map();        // id трипа → {docs, folder, at, err}
-  let box = null;               // {el, t, cb}
+  let box = null, under = null; // {el, t, cb}; under — карточка архива, пока открыт блок в комментарии
   const live = (m) => (m.docs || []).filter((x) => !x.gone);
+  function unmount(el) { if (box && box.el === el) { box = under; under = null; } }
   function mount(el, t, cb) {
+    if (box && box.el !== el && box.el.isConnected && !box.el.closest(".com-ed")) under = box;
     box = { el, t, cb };
     const m = mem.get(t.id);
     paint();
@@ -244,10 +246,11 @@
     if (mem.size > 80) mem.clear();
     const old = mem.get(id) || {};
     mem.set(id, Object.assign(old, { at: Date.now() }));
-    try { const d = await js("/api/fleet/docs?id=" + encodeURIComponent(id)); mem.set(id, { docs: d.docs, folder: d.folder, at: Date.now() }); } catch (e) { mem.set(id, { docs: old.docs, folder: old.folder, at: 0, err: e.message }); }
+    try { const d = await js("/api/fleet/docs?id=" + encodeURIComponent(id)); mem.set(id, { docs: d.docs, folder: d.folder, at: Date.now() }); row(id, live(d).length); } catch (e) { mem.set(id, { docs: old.docs, folder: old.folder, at: 0, err: e.message }); }
     if (box && box.t.id === id) paint();
   }
-  const count = (id, n) => { if (box && box.t.id === id) box.cb(n); };
+  const row = (id, n) => { if (window.fleetDocsN) window.fleetDocsN(id, n); };     // значок в строке Флота
+  const count = (id, n) => { row(id, n); if (box && box.t.id === id && box.cb) box.cb(n); };
   function paint() {
     if (!box || !box.el.isConnected) return;
     const { el, t } = box, m = mem.get(t.id) || {}, l = live(m), name = (n) => (t.pts.find((p) => p.n === n) || { t: "" }).t;
@@ -271,7 +274,7 @@
       onAdd: (r) => { const m = mem.get(t.id); if (m && m.docs) m.docs.push(r.doc); count(t.id, r.n); if (box && box.t.id === t.id) { paint(); if (m && !m.folder) fetchDocs(t.id); } } });
     if (list) add(list);
   }
-  document.addEventListener("click", async (e) => {
+  async function boxClick(e) {
     const b = box && box.el.contains(e.target) && e.target.closest("button");
     if (!b) return;
     const a = b.dataset, id = box.t.id, m = mem.get(id);
@@ -290,7 +293,10 @@
       count(id, r.n);
       paint();
     } catch (err) { b.disabled = false; toast((a.del ? "Не удалось удалить: " : "Не удалось вернуть: ") + err.message); }
-  });
+  }
+  document.addEventListener("click", boxClick);
+  // файл не-картинка, брошенный в текст комментария, — в документы
+  const drop = (l) => { if (box && l.length) addTo(box.t, l); };
 
   // ---------- просмотр ----------
   let vw = null;                // {el, l, i}
@@ -355,5 +361,5 @@
     const b = el.querySelector("button");
     if (b) b.addEventListener("click", () => window.open("/api/drive/connect", "_blank"));
   }
-  window.tripDocs = { finish, mount, bar };
+  window.tripDocs = { finish, mount, unmount, boxClick, drop, bar };
 })();

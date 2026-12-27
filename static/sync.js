@@ -450,6 +450,16 @@
     const owner = row.disp === "-" ? "" : canonEmail(row.disp || (m && m.created_by) || "");
     return !owner || owner === "local" || owner === me();
   };
+  // поле, которое пишет сервер (docs_n): ставим в строку и в «отправленное», чтобы не уходило назад как правка
+  window.fleetServerField = function (id, k, v) {
+    const row = rows.find((r) => key(r.id) === key(id));
+    if (!row) return null;
+    row[k] = v;
+    const o = S.synced.get(key(id));
+    if (o) o[k] = JSON.stringify(v);
+    return row;
+  };
+
   window.fleetComplete = async function (id) {
     try {
       // v3.493: времена ✓ с экрана (у ручной ✓ — отъезд по Mapon, в строке его нет) — для хронологии в архиве

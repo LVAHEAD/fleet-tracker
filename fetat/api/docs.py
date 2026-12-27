@@ -1,4 +1,4 @@
-"""v3.502: документы завершённых трипов (файлы — на Google Диске Владимира) и подключение Диска."""
+"""v3.502: документы трипов (открытых и завершённых) (файлы — на Google Диске Владимира) и подключение Диска."""
 import secrets
 from urllib.parse import quote
 
@@ -11,7 +11,7 @@ from fetat.domain.dispatchers import can_assign
 from fetat.domain.trip_docs import DOC_MAX, DOC_TYPES, file_ext, folder_names, view_mime
 from fetat.services import trip_docs
 from fetat.store.docs_store import FLEET_DOCS
-from fetat.store.fleet_store import FLEET_DONE, _fleet_rid
+from fetat.store.fleet_store import FLEET_DONE, FLEET_STORE, _fleet_rid, done_record
 from fetat.utils.log import warn
 from fetat.utils.timefmt import _now_ms
 from fetat.utils.text import canon_email
@@ -57,6 +57,17 @@ def _doc_out(d, user, boss, owner):
             "size": d.get("size") or 0, "by": d.get("by") or "", "at": d.get("at"), "gone": bool(d.get("gone_at")), "can": can}
 
 
+def _trip(rid):
+    """Запись трипа: из архива, а пока трип не завершён — из строки Флота. Нет ни там, ни там — None."""
+    rec = FLEET_DONE.get(rid)
+    if rec is not None:
+        return rec
+    d = FLEET_STORE.get(rid)
+    if d is None or d["meta"].get("deleted"):
+        return None
+    return done_record(d, "", _now_ms())
+
+
 # ---------- документы трипа ----------
 @bp.route("/api/fleet/docs")
 def api_docs():
@@ -64,7 +75,7 @@ def api_docs():
     user = _user()
     try:
         rid = _fleet_rid(request.args.get("id"))
-        rec = FLEET_DONE.get(rid) or {}
+        rec = _trip(rid) or {}
         boss = user == "local" or can_assign(user)
         docs = [d for d in FLEET_DOCS.trip(rid) if not d.get("gone_at") or _now_ms() - d["gone_at"] < trip_docs.UNDO_MS]
         dirs = [d["dir"] for d in trip_docs.live(docs) if d.get("dir")]
@@ -76,7 +87,7 @@ def api_docs():
 
 @bp.route("/api/fleet/docs", methods=["POST"])
 def api_docs_add():
-    """multipart: id, type, pt, file — один файл (до 20 МБ) в папку завершённого трипа."""
+    """multipart: id, type, pt, file — один файл (до 20 МБ) в папку трипа."""
     if not _ours():
         return jsonify({"ok": False, "error": "запрос не со страницы аппы"}), 403
     if (request.content_length or 0) > DOC_MAX + 100_000:
@@ -89,9 +100,9 @@ def api_docs_add():
             return jsonify({"ok": False, "error": "нет файла, типа или точки"}), 400
         if not file_ext(f.filename):
             return jsonify({"ok": False, "error": "такие файлы не принимаем: нужен PDF, фото, Word или Excel"}), 400
-        rec = FLEET_DONE.get(rid)
+        rec = _trip(rid)
         if rec is None:
-            return jsonify({"ok": False, "error": "этого трипа нет в архиве — возможно, его вернули во Флот"}), 404
+            return jsonify({"ok": False, "error": "этого трипа нет ни во Флоте, ни в архиве (новая строка сохраняется пару секунд)"}), 404
         data = f.read(DOC_MAX + 1)
         if not data or len(data) > DOC_MAX:
             return jsonify({"ok": False, "error": "файл пустой" if not data else "файл больше 20 МБ"}), 400
@@ -109,7 +120,7 @@ def _set_gone(gone):
         d = FLEET_DOCS.get(_did((request.get_json(silent=True) or {}).get("doc")))
         if d is None:
             return jsonify({"ok": False, "error": "документа уже нет"}), 404
-        owner = (FLEET_DONE.get(d["rid"]) or {}).get("owner") or ""
+        owner = (_trip(d["rid"]) or {}).get("owner") or ""
         if not _doc_out(d, user, user == "local" or can_assign(user), owner)["can"]:
             return jsonify({"ok": False, "error": "удалить может тот, кто загрузил, хозяин трипа или назначающий"}), 403
         return jsonify({"ok": True, "n": trip_docs.set_gone(d, gone, user)})
@@ -181,7 +192,7 @@ def api_docs_zip():
         docs = trip_docs.live(FLEET_DOCS.trip(rid))
         if not docs:
             return jsonify({"ok": False, "error": "документов нет"}), 404
-        rec = FLEET_DONE.get(rid)
+        rec = _trip(rid)
         return _file(trip_docs.zip_all(docs), (folder_names(rec)[1] if rec else "Документы") + ".zip", "application/zip", False)
     except Exception as e:
         return _fail(e)

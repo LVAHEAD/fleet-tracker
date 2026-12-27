@@ -7,7 +7,7 @@ import zipfile
 from fetat.clients import gdrive
 from fetat.domain.trip_docs import DOC_TYPES, MIMES, ROOT_NAME, file_ext, file_name, folder_names, orig_name
 from fetat.store.docs_store import FLEET_DOCS
-from fetat.store.fleet_store import FLEET_DONE
+from fetat.store.fleet_store import FLEET_DONE, FLEET_STORE
 from fetat.utils.log import warn
 from fetat.utils.timefmt import _now_ms
 
@@ -48,9 +48,12 @@ def live(docs):
 
 
 def recount(rid):
-    """Сколько документов у трипа → fleet_done.docs_n (столбец и фильтр архива)."""
+    """Сколько документов у трипа → docs_n: у завершённого — fleet_done (столбец и фильтр архива), у открытого — строка Флота (значок)."""
     n = len(live(FLEET_DOCS.trip(rid)))
-    FLEET_DONE.update(rid, {"docs_n": n})
+    if FLEET_DONE.get(rid) is not None:
+        FLEET_DONE.update(rid, {"docs_n": n})
+    elif FLEET_STORE.get(rid) is not None:
+        FLEET_STORE.patch(rid, {"docs_n": n}, (), {"updated_at": _now_ms()})     # служебное поле — не «правка» человека
     return n
 
 
@@ -96,6 +99,13 @@ def rename_trip(rid, rec):
             FLEET_DOCS.update(d["id"], {"name": name})
             out.append([d["name"], name])
     return out
+
+
+def mark_deleted(rid, rec, deleted):
+    """Строку удалили, не завершив трип, — папке на Диске имя «DELETED-…»; восстановили из корзины — прежнее."""
+    name = ("DELETED-" if deleted else "") + folder_names(rec)[1]
+    for fid in {d["dir"] for d in live(FLEET_DOCS.trip(rid)) if d.get("dir")}:
+        gdrive.rename(fid, name)
 
 
 def set_gone(doc, gone, user):

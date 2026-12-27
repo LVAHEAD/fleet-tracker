@@ -112,6 +112,33 @@ class DocsApiTest(unittest.TestCase):
         row = next(x for x in self.c.get(f"/api/fleet/archive?since={AT - 1}", headers=OTHER).get_json()["rows"] if x["id"] == "777")
         self.assertEqual(row["docs"], 2)
 
+    def test_open_trip(self):
+        FLEET_STORE.patch("555", dict(ROW), (), {"created_by": "janis@gmail.com"})
+        self.addCleanup(FLEET_STORE.purge, "555")
+        self.addCleanup(FLEET_DONE.remove, "555")
+        r = self.add(rid="555", typ="Order", name="order.pdf").get_json()
+        self.assertEqual((r["ok"], r["n"]), (True, 1))
+        self.assertEqual(FLEET_STORE.get("555")["data"]["docs_n"], 1)
+        self.assertIsNone(FLEET_DONE.get("555"))          # открытый трип в архив не попадает
+        self.assertEqual(len(self.c.get("/api/fleet/docs?id=555", headers=OTHER).get_json()["docs"]), 1)
+        FLEET_STORE.patch("555", {"unit": "CD-99"})       # сменили тягач — при ✓ имена по итоговому трипу
+        renamed = []
+        with mock.patch.object(gdrive, "rename", lambda f, n: renamed.append(n) or True):
+            self.assertTrue(self.c.post("/api/fleet/complete", headers=OWNER, json={"id": "555"}).get_json()["ok"])
+        self.assertEqual(FLEET_DONE.get("555")["docs_n"], 1)
+        self.assertTrue(renamed and all("CD-99" in n for n in renamed), renamed)
+
+    def test_deleted_trip_folder_is_marked(self):
+        FLEET_STORE.patch("556", dict(ROW), (), {"created_by": "janis@gmail.com"})
+        self.addCleanup(FLEET_STORE.purge, "556")
+        self.add(rid="556")
+        names = []
+        with mock.patch.object(gdrive, "rename", lambda f, n: names.append(n) or True):
+            self.c.post("/api/fleet/sync", headers=OWNER, json={"ops": [{"id": "556", "delete": True}]})
+            self.c.post("/api/fleet/restore", headers=OWNER, json={"id": "556"})
+        self.assertTrue(names[0].startswith("DELETED-"), names)
+        self.assertEqual(names[1], names[0][len("DELETED-"):])
+
     def test_folder_in_trash_is_made_again(self):
         self.add()
         self.d.gone.add("d2")
@@ -124,7 +151,7 @@ class DocsApiTest(unittest.TestCase):
         for kw in ({"name": "a.exe"}, {"name": "a.html"}, {"typ": "ЦМР"}, {"pt": "x"}, {"data": b""}, {"data": b"x" * (dom.DOC_MAX + 1)}):
             self.assertEqual(self.add(**kw).status_code, 400, list(kw))
         self.assertEqual(self.add(data=b"x" * (dom.DOC_MAX + 200_000)).status_code, 413)
-        self.assertEqual(self.add(rid="778").status_code, 404)
+        self.assertEqual(self.add(rid="99999999901").status_code, 404)
         self.assertEqual(self.d.files, {})
 
     def test_view_and_download(self):
