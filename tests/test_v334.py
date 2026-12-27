@@ -85,24 +85,5 @@ def read(p):
         return f.read()
 
 
-class SidePanelWidthTest(unittest.TestCase):
-    """v3.34: одна ширина всех боковых панелей; резерв таблицы прежний."""
-
-    def test_one_width(self):
-        js = APP_JS
-        self.assertIn("window.sidePanelW", js)
-        self.assertIn('"side-w"', js)
-        for f in ("static/map-panel.js", "static/eta-calc.js", "static/notebook.js"):
-            self.assertIn("sidePanelW", read(f), f)
-        for f in ("static/style.css", "static/eta-calc.css", "static/notebook.css"):
-            css = read(f)
-            self.assertNotIn("--mapw", css, f)
-            self.assertNotIn("--calcw", css, f)
-        self.assertIn(".nb-resize", read("static/notebook.css"))
-
-    def test_table_reserve_unchanged(self):
-        self.assertIn("--side-res: var(--sidepw, var(--sidew))", read("static/style.css"))
-
-
 if __name__ == "__main__":
     unittest.main()

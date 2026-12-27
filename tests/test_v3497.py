@@ -83,11 +83,5 @@ class ChangelogSinceTest(unittest.TestCase):
         self.assertNotIn("3.98", vers)
 
 
-class StaticTest(unittest.TestCase):
-    def test_ferries_img_lazy(self):
-        with open(ROOT + "/templates/index.html", encoding="utf-8") as f:
-            self.assertIn('<img loading="lazy" src="{{ url_for(\'static\', filename=\'ferries/ferries.jpg\')', f.read())
-
-
 if __name__ == "__main__":
     unittest.main()

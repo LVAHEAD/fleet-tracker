@@ -60,15 +60,5 @@ class V3222(unittest.TestCase):
         self.assertIsNone(r["diesel_h"])
         self.assertIsNone(r["run"])
 
-    def test_front(self):
-        js = rd("static", "reefer-pop.js")
-        for s in ("Incoming temperature", "Set temperature", "Outgoing temperature", "Temperature 2", "Run mode", "Diesel hours", "Europe/Riga"):
-            self.assertIn(s, js)
-        self.assertNotIn("Battery voltage", js)             # в ответе Mapon этого поля нет — плитку не рисуем
-        self.assertIn("reefer-pop.js", rd("templates", "index.html"))
-        app = APP_JS
-        self.assertEqual(app.count("${rp} title="), 2)       # обе плашки (Temp и NoTemp) несут data-rp
-
-
 if __name__ == "__main__":
     unittest.main()

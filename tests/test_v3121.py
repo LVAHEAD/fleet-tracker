@@ -34,14 +34,5 @@ class V3121(unittest.TestCase):
         v = _point_view(p)
         self.assertEqual((v["unit_no"], v["st"], v["dir"]), ("OI-1781", "driving", 90))
 
-    def test_badges_on_route_map(self):
-        s = read("static", "route-tab.js")
-        for name in ("routePointBadge", "routeTargetLine", "routeUnitDisp", "routeBadgeCode"):
-            self.assertIn("function " + name, s)
-        self.assertIn("null, map);", s)              # makeBadge рисует на карте From → To
-        self.assertIn("function makeBadge(lat, lng, html, className, offsetY, onClick, onMap)", read("static", "map-core.js"))
-        self.assertIn("o.setMap(onMap || map);", read("static", "map-core.js"))
-
-
 if __name__ == "__main__":
     unittest.main()

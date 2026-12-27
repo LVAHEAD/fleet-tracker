@@ -35,27 +35,5 @@ class PresenceVersionTest(unittest.TestCase):
         self.assertFalse(any("peek" in e for e in presence._seen))
 
 
-class FrontendSourceTest(unittest.TestCase):
-    def test_empty_row_obeys_dispatcher_filter(self):
-        src = _read("static/fleet-sort-filter.js")
-        # v3.176: фильтр «O» прячет пустые строки, кроме только что добавленных; иначе — по диспетчеру
-        # v3.188: плюс фильтр даты (TimeSlot) — кроме только что добавленной строки
-        self.assertIn('if (!row.unit) {', src)
-        self.assertIn('if (loFilter === "O" && !freshEmptyIds.has(row.id)) return false;', src)
-        self.assertIn('return ownPass(row) && rowPassesClient(row) && ((freshEmptyIds.has(row.id) && !clientName(row)) || rowPassesSlot(row));', src)   # v3.278: + клиент
-        self.assertIn("rowPassesFilterWith(row, rowPassesOwn)", src)
-
-    def test_add_row_switches_filter_to_self(self):
-        src = APP_JS
-        self.assertRegex(src, r"if \(!rowPassesOwn\(nr\)\)")
-
-    def test_update_pill_wired(self):
-        js = _read("static/presence.js")
-        self.assertIn("update-pill", js)
-        self.assertIn("/api/presence?peek=1", js)
-        self.assertTrue(re.search(r"verNum\(d\.version\) > verNum\(PAGE_VER\)", js))
-        self.assertIn(".update-pill", _read("static/style.css"))
-
-
 if __name__ == "__main__":
     unittest.main()

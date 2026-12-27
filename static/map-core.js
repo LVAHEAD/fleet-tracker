@@ -767,6 +767,7 @@ function drawRoute(rowId, keepView) {   // v3.84: keepView — перерисо�
   selectedRowId = rowId;           // v1.75: для режима таргетов "Выбранная"
   markSelectedRow();               // v3.26: строка отмечена, её машинка — с подписью и вне кластера
   syncMapVisibility();
+  try { if (window.TripTrack) TripTrack.select(rowId); } catch (e) { console.error("TripTrack", e); }
 
   if (routePolyline) {
     routePolyline.setMap(null);

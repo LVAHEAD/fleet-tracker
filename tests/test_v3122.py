@@ -45,12 +45,5 @@ class V3122(unittest.TestCase):
         self._run(dn, ["10", "20"], resolver=boom)
         self.assertNotIn("leg_km", dn[1])
 
-    def test_client_shows_km(self):
-        self.assertIn("done_leg_km", read("static", "done-marks.js"))
-        s = APP_JS
-        self.assertIn("done-km done-km-n", s)
-        self.assertIn("done-km-n", read("static", "style.css"))
-
-
 if __name__ == "__main__":
     unittest.main()

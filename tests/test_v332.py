@@ -71,24 +71,5 @@ class CorridorPickTest(unittest.TestCase):
         self.assertIn("error", d)
 
 
-class FrontWiringTest(unittest.TestCase):
-    def test_calc_eu_time(self):
-        js = read("static/eta-calc.js")
-        self.assertIn('"Europe/Berlin"', js)
-        self.assertNotIn(".getHours()", js)
-        self.assertIn("openWith", js)
-
-    def test_route_button_and_corridor(self):
-        html = read("templates/index.html")
-        self.assertIn('id="route-to-calc"', html)
-        self.assertIn('id="route-corridor"', html)
-        self.assertIn('"corridor"', read("static/sync.js"))
-
-    def test_left_edge_fix(self):
-        self.assertIn("var(--side-ml", read("static/style.css"))
-        for f in ("static/map-panel.js", "static/eta-calc.js", "static/notebook.js"):
-            self.assertIn("sideMarginFix()", read(f), f)
-
-
 if __name__ == "__main__":
     unittest.main()

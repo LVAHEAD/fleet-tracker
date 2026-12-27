@@ -45,23 +45,5 @@ class TrailerDoneTest(unittest.TestCase):
         self.assertNotIn("12 км", build_cmp("ok", [], km=5)["text"])        # порог 5 км: ровно 5 — не расхождение
 
 
-class WiringTest(unittest.TestCase):
-    def read(self, *p):
-        with open(os.path.join(ROOT, *p), encoding="utf8") as f:
-            return f.read()
-
-    def test_server_hook(self):
-        s = self.read("fetat", "services", "fleet_calc.py")
-        self.assertIn("_add_trailer_done(result, payload, target_orig, unit, units)", s)
-        self.assertIn("lt[\"done_cmp\"]", s)
-
-    def test_front(self):
-        self.assertIn("lt.done_cmp.text", APP_JS)
-        self.assertIn("tripBasicsPopup(id)", APP_JS)
-        t = self.read("static", "trailer-link.js")
-        self.assertIn("function tripBasicsPopup", t)
-        self.assertIn("openSwapPop", t)
-
-
 if __name__ == "__main__":
     unittest.main()

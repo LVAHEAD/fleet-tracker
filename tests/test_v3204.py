@@ -95,40 +95,5 @@ class UnitFilterSlotsTest(UnitFilterTest):
         self.assertEqual(self.r["mine"], "vl@x.com|L")   # «Мои» = набор своего диспетчера
 
 
-class WiringTest(unittest.TestCase):
-    def test_unit_filter_wiring(self):
-        html = _read("templates", "index.html")
-        self.assertIn('id="unit-flt-th"', html)
-        self.assertLess(html.index("unit-filter.js"), html.index("app.js"))
-        sf = _read("static", "fleet-sort-filter.js")
-        self.assertNotIn("awaitsComplete(row)) return true", sf)   # v3.278: «ждущие ✓» подчиняются и фильтру по машинам
-        self.assertLess(sf.index("rowPassesClient(row)"), sf.index("rowPassesUnit(row)"))
-        css = _read("static", "style.css")
-        self.assertIn("th.th-unit.unit-on", css)
-        self.assertIn("unitFilterMark()", APP_JS)   # заголовок обновляется при смене L / O
-
-    def test_chain_column(self):
-        html = _read("templates", "index.html")
-        self.assertLess(html.index("col-unit"), html.index("col-chain"))
-        self.assertLess(html.index("col-chain"), html.index("col-status"))
-        self.assertIn(">C</th>", html)
-        self.assertIn('"chain"', _read("fetat", "store", "fleet_store.py"))
-        js = APP_JS
-        self.assertIn('class="chain-cell"', js)
-        self.assertIn('setRowField(id, "chain"', js)
-        self.assertIn("chain-need", js)
-        self.assertIn("NO|SE", js)
-
-    def test_load_sort_and_mark(self):
-        sf = _read("static", "fleet-sort-filter.js")
-        self.assertIn('"load"', sf)
-        self.assertIn("function loadKey", sf)
-        self.assertIn('data-sort="load"', _read("templates", "index.html"))
-        app = APP_JS
-        self.assertIn("markDateText", app)
-        self.assertIn('"красный"', app)
-        self.assertIn("seg-open", app)
-
-
 if __name__ == "__main__":
     unittest.main()

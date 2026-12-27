@@ -31,15 +31,5 @@ class SiteArrivalTest(unittest.TestCase):
             self.assertIsNone(self.points.site_arrival({"unit_id": 1, "lat": 1, "lng": 1, "state": {}}))
 
 
-class FrontSourceTest(unittest.TestCase):
-    def test_markers(self):
-        import os
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        app = APP_JS
-        self.assertIn("function onSiteArr(row, data, k)", app)
-        css = open(os.path.join(root, "static", "style.css"), encoding="utf-8").read()
-        self.assertIn(".eta-arr.eta-arr-late", css)
-
-
 if __name__ == "__main__":
     unittest.main()

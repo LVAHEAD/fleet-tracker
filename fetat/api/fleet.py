@@ -199,6 +199,19 @@ def api_fleet_hist_fill():
         return jsonify({"ok": False, "error": str(e)}), 503
 
 
+@bp.route("/api/com-shot-clean", methods=["POST"])
+def api_com_shot_clean():
+    """Скриншоты без ссылок из комментариев: {delete: true} — удалить, без него — только посчитать. Только назначающий."""
+    from fetat.services.shot_clean import clean_shots
+    if not can_assign(_fleet_user()) and _fleet_user() != "local":
+        return jsonify({"ok": False, "error": "только назначающий"}), 403
+    body = request.get_json(force=True, silent=True) or {}
+    try:
+        return jsonify({"ok": True, "res": clean_shots(delete=body.get("delete") is True)})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 503
+
+
 @bp.route("/api/fleet/archive")
 def api_fleet_archive():
     """v3.495: вкладка «Архив трипов»: ?since=мс (0 — все) — трипы, завершённые с этого момента, свежие сверху. Видят все;

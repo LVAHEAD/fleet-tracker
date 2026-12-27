@@ -7,6 +7,7 @@
 /api/calc-batch POST
 /api/changelog GET
 /api/com-shot POST
+/api/com-shot-clean POST
 /api/com-shot/<sid> DELETE
 /api/com-shot/<sid> GET
 /api/corridors POST
@@ -77,6 +78,7 @@
 /api/stops-where GET
 /api/trip-gap POST
 /api/trip-history POST
+/api/trip-track POST
 /api/truck-info GET
 /api/truck-rest-stop GET
 /api/unit-lists GET,PUT

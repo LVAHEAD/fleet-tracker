@@ -95,18 +95,5 @@ class RowMemoryTest(unittest.TestCase):
         self.assertEqual(A._crew_seen({"crew_seen": 1791000000}), 1791000000.0)
 
 
-class FrontMemoryTest(unittest.TestCase):
-    def test_frontend_and_autofield_wired(self):
-        import os
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with appjs_io() as f:
-            js = f.read()
-        self.assertIn("keepCrewSeen(row, data)", js)
-        self.assertIn("crew_seen: Math.floor(row.crewSeen.t / 1000)", js)
-        with open(os.path.join(root, "fetat", "api", "fleet.py"), encoding="utf-8") as f:
-            py = f.read()
-        self.assertIn('"crewSeen"', py)                              # служебное поле — не «правка» человека
-
-
 if __name__ == "__main__":
     unittest.main()

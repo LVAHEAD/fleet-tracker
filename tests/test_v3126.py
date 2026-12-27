@@ -30,11 +30,5 @@ class V3126(unittest.TestCase):
         self.assertEqual([e["path"] for e in eps if not e["doc"]], [])
         self.assertIn("/api/warm", [e["path"] for e in eps])
 
-    def test_calc_all_rows_visible_first(self):
-        js = APP_JS
-        self.assertIn("rowPassesFilter", js[js.index("function calcAllRows"):js.index("// ---------- v1.59: автообновление")])
-        self.assertIn("/api/refresh-stat", js)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -100,8 +100,10 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-h .ec-lgt { margin-left: 6px; }
 .ec-panel:not(.ec-leg-on) .ec-legend { display: none; }   /* v3.486: легенда свёрнута под «легенда ▸» */
 .ec-strip { position: relative; margin: 0 5px; }
-.ec-above { position: relative; height: 24px; }
-.ec-pin { position: absolute; bottom: 2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
+.ec-above { position: relative; height: 14px; }
+.ec-above:empty { height: 4px; }
+.ec-strip:has(.ec-above:empty) .ec-ov, .ec-strip:has(.ec-above:empty) .ec-hs { top: 4px; }
+.ec-pin { position: absolute; bottom: 1px; transform: translateX(-50%); display: flex; gap: 3px; align-items: center; line-height: 1;
   font-size: 9px; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ec-pin .ec-ico { color: #5F5E5A; }
 .ec-bar { display: flex; height: 16px; border-radius: 3px; overflow: hidden; border: 1px solid #e0e0e0; }
@@ -112,11 +114,11 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-panel .s { background: #6f9de0; }   /* v3.482: стоянка на точке */
 .ec-panel .w { background: #c0392b; }
 .ec-panel .w.wr { background: #9400ff; }   /* срок недельного отдыха — фиолетовый, чтобы не путать с «остаток кончился» */
-.ec-ov { position: absolute; left: 0; right: 0; top: 24px; height: 16px; pointer-events: none; }
+.ec-ov { position: absolute; left: 0; right: 0; top: 14px; height: 16px; pointer-events: none; }
 .ec-mid { position: absolute; top: -2px; bottom: -2px; width: 1px; background: #1a1a1a; opacity: .5; }
 .ec-wkl { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #c0392b; }
 .ec-wkl.ec-wrl { background: #9400ff; width: 2px; }
-.ec-hs { position: absolute; left: 0; right: 0; top: 24px; height: 16px; }
+.ec-hs { position: absolute; left: 0; right: 0; top: 14px; height: 16px; }
 .ec-hdl { position: absolute; top: -4px; bottom: -4px; width: 10px; margin-left: -5px; cursor: ew-resize; touch-action: none;
   display: flex; align-items: center; justify-content: center; }
 .ec-hdl::before { content: ""; width: 3px; height: 100%; border-radius: 2px; background: #5F5E5A; opacity: .75; }
@@ -242,3 +244,4 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-hsw { position: absolute; top: -3px; width: 18px; height: 18px; transform: translateX(-50%); background: #2f6fd6 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' fill-rule='evenodd' d='M2 14h20v2H2zM12 6h6l4 5v3H12zM14 8h3.2l2 3H14z'/><path fill='white' d='M3 12h8v2H3z'/><path fill='white' d='M4.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z'/><path fill='white' d='M14.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z'/></svg>") center / 14px no-repeat; border-radius: 3px; }
 .ec-htot b { font-weight: 600; color: #444; }
 .ec-hleg { font-size: 9px; color: #666; }
+.ec-tzn { font-size: 10.5px; font-weight: 400; color: #767676; margin-left: 6px; cursor: help; }

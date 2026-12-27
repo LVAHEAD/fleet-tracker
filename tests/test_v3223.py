@@ -30,20 +30,5 @@ class V3223(unittest.TestCase):
         p = A.tacho_panel(crew([86400, 162000]))
         self.assertEqual((p["weekly_need"], p["weekly_mixed"]), (162000, True))
 
-    def test_front(self):
-        js = rd("static", "tacho-pop.js")
-        self.assertIn("weeklyNeed(pp)", js)
-        self.assertIn("tiles(ds[tab] || null, p.at, p)", js)
-        self.assertIn("open(el), 1000)", js)    # 30.10: одна задержка 1 с для всплывашек статуса и рефа
-        self.assertIn("open(el), 1000)", rd("static", "reefer-pop.js"))
-
-    def test_comment_window_fits_screen(self):
-        rc = rd("static", "row-comments.js")
-        self.assertIn('el.classList.contains("com-ed")', rc)
-        self.assertIn("window.innerHeight - H - 8", rc)
-        css = rd("static", "style.css")
-        self.assertIn(".com-ed { max-height: calc(100vh - 13px)", css)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -134,25 +134,6 @@ def _read(*parts):
         return f.read()
 
 
-class WiringTest(unittest.TestCase):
-    def test_calc_front(self):
-        js = _read("static", "eta-calc.js")
-        self.assertIn("function applySeed(", js)
-        self.assertIn("/api/unit-seed", js)
-        self.assertEqual(js.count("applySeed("), 3)    # объявление, fromRow, ftSeed
-        self.assertEqual(js.count("fleetCrewFor(from)"), 2)       # v3.115: ручной 👤 / 👥 из строки Флота — и в /api/route, и в /api/unit-seed
-        self.assertIn("fleetCrewFor(froms[0])", _read("static", "route-tab.js"))
-        self.assertIn("function fleetCrewFor(", APP_JS)
-
-    def test_client_filter_wiring(self):
-        self.assertIn("rowPassesClient(row)", _read("static", "fleet-sort-filter.js"))
-        html = _read("templates", "index.html")
-        self.assertIn('id="client-flt-th"', html)
-        self.assertLess(html.index("client-filter.js"), html.index("app.js"))
-        sf = _read("static", "fleet-sort-filter.js")
-        self.assertNotIn("awaitsComplete(row)) return true", sf)   # v3.278: исключения для ждущих «✓ Завершён» больше нет — фильтры действуют на все трипы
-
-
 DRIVER = r"""
 const fs = require('fs'), vm = require('vm');
 const code = fs.readFileSync(process.argv[1], 'utf8');

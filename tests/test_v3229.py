@@ -164,13 +164,5 @@ class FixPayloadTest(unittest.TestCase):
         self.assertEqual(len(_fixes({"fix_at": [1.0] * 40})), 13)
 
 
-class FixSourceTest(unittest.TestCase):
-    def test_fix_view_for_everyone(self):
-        app = APP_JS
-        self.assertIn("function fixViewAllowed", app)
-        self.assertNotIn('dispTag(fleetMe()) === "VL"', app)    # v3.384: фикс-вердикт у всех, не пилот VL
-        self.assertIn("fix_at", app)
-
-
 if __name__ == "__main__":
     unittest.main()

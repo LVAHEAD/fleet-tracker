@@ -14,8 +14,3 @@ class UnitTrackTest(unittest.TestCase):
         self.assertEqual(_track_ts("", 5), 5)
         with self.assertRaises(ValueError):
             _track_ts("вчера", 0)
-
-    def test_endpoint_registered(self):
-        from app import app
-        rules = {r.rule for r in app.url_map.iter_rules()}
-        self.assertIn("/api/unit-track", rules)

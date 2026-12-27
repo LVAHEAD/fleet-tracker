@@ -269,6 +269,39 @@ def api_trip_history():
     return jsonify(out)
 
 
+@bp.route("/api/trip-track", methods=["POST"])
+def api_trip_track():
+    """Пройденный путь живого трипа для карты Флота. Тело: как у /api/trip-history (unit, marks, swaps) плюс
+    points — тексты точек ①②…, left_km — от машины до следующей точки, corridor — выбор коридора."""
+    if not MAPON_API_KEY:
+        return jsonify({"error": "MAPON_API_KEY не настроен"}), 500
+    from fetat.domain.trip_history import leg_marks, parse_marks, swap_moments
+    from fetat.services.trip_track import trip_track
+    b = request.get_json(silent=True) or {}
+    now = _time.time()
+    moments = swap_moments(b.get("swaps"), now)
+    marks = leg_marks(parse_marks(b.get("marks"), now), moments)
+    start = min((m["ts"] for m in marks), default=0)
+    if not start or start >= now:
+        return jsonify({"error": "точек ещё не пройдено"}), 400
+    start = max(start, now - 31 * 86400 + 600)
+    texts = [str(x or "")[:120] for x in (b.get("points") or [])][:12]
+    try:
+        left_km = float(b.get("left_km"))
+    except (TypeError, ValueError):
+        left_km = None
+    try:
+        unit = _find_unit(b.get("unit"))
+        if not unit:
+            return jsonify({"error": "трак не найден"}), 404
+        units = fetch_units(MAPON_API_KEY)
+        out = trip_track(unit, b.get("unit"), units, texts, marks, moments, start, now, left_km, b.get("corridor"), _find_unit)
+    except Exception as e:
+        warn("trip-track", e)
+        return jsonify({"error": f"Не удалось получить путь: {e}"}), 502
+    return jsonify(out)
+
+
 @bp.route("/api/truck-rest-stop")
 def api_truck_rest_stop():
     """v3.360: где трак стоял во время отдыха водителя (Truck Info, клик по строке отдыха): ?unit=номер&from=ts&to=ts."""

@@ -29,17 +29,5 @@ class V3226(unittest.TestCase):
             self.assertEqual(gr.road_distance_km_google(51.0, 7.0, 52.0, 8.0, "k", None, kind="leg", cache_only=True), (None, None))
             g.assert_not_called()
 
-    def test_front(self):
-        app = APP_JS
-        self.assertIn("done_leg_km: x.done_leg_km", app)          # extraCalc больше не теряет км пройденной точки
-        self.assertIn("chain-hi", app)
-        self.assertIn(".chain-cell.chain-hi .chain-cb:not(:checked)", rd("static", "style.css"))
-        self.assertIn("chain_geo", rd("static", "done-marks.js"))
-        ec = rd("static", "eta-calc.js")
-        self.assertIn("waiting ? nowMs : S.etd", ec)
-        self.assertIn('class="wt"', ec)
-        self.assertIn(".ec-day i.wt", rd("static", "eta-calc.css"))
-
-
 if __name__ == "__main__":
     unittest.main()

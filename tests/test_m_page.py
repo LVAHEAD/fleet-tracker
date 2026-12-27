@@ -85,12 +85,5 @@ class MobileDoneTimes(unittest.TestCase):
         self.assertNotIn("d_at", p[1])
         self.assertNotIn("d_at", p[2])
 
-    def test_card_has_no_route_button(self):
-        """v3.456: кнопки «Маршрут» (навигация от текущего положения) в раскрытии больше нет."""
-        js = open("static/m.js", encoding="utf-8").read()
-        self.assertNotIn("Маршрут", js)
-        self.assertIn("data-ref", js)
-
-
 if __name__ == "__main__":
     unittest.main()

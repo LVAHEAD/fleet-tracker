@@ -153,26 +153,5 @@ class FlushAtExitTest(unittest.TestCase):
         fl.assert_not_called()
 
 
-class FrontendTest(unittest.TestCase):
-    def read(self, rel):
-        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            return f.read()
-
-    def test_filter_buttons(self):
-        html = self.read("templates/index.html")
-        self.assertIn('<span class="own-btns"></span>', html)
-        self.assertNotIn('data-own="mine"', html)
-        self.assertNotIn("own-sel", html)
-
-    def test_complete_button_after_controls(self):
-        js = APP_JS
-        i_menu = js.index('<button class="del-btn">✕ удалить строку</button>')
-        i_cmpl = js.index('<button class="cmpl-btn" hidden')
-        # v3.95: «✓ Завершить» перенесена в ячейку машины (слева, под диспетчером) — до меню строки
-        i_unit = js.index('<td class="unit-cell"')
-        self.assertGreater(i_cmpl, i_unit)
-        self.assertLess(i_cmpl, i_menu)
-
-
 if __name__ == "__main__":
     unittest.main()

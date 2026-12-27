@@ -101,7 +101,7 @@ const EtaCalc = (() => {
     panel.innerHTML = `
       <div class="ec-resize" title="Потянуть — шире / уже (ширина запоминается)"></div>
       <div class="w-label"></div>
-      <div class="ec-head"><span>⏱ ETA-калькулятор</span><button type="button" class="ec-x" title="Закрыть (Esc)">×</button></div>
+      <div class="ec-head"><span>⏱ ETA-калькулятор <small class="ec-tzn" title="Шкала, ETD, ETA и история трипа — по времени EU (Берлин). Во Флоте и в подсказках точек — местное время страны точки («лок.»)">время EU (Берлин)</small></span><button type="button" class="ec-x" title="Закрыть (Esc)">×</button></div>
       <div class="ec-body">
         <div class="ec-sec ec-ft">
           <div class="ec-ftg"><span class="ec-ftk">From</span><input type="text" id="ec-from" list="points-list" autocomplete="off" placeholder="машина, ГПС, город или код">
@@ -750,7 +750,7 @@ const EtaCalc = (() => {
   function ptInDays(w, days) { return !!w && days.some((x) => x.w.getUTCDate() === w.d && x.w.getUTCMonth() + 1 === w.mo); }
   function ptTip(p) {
     const nm = (STOP_NUM[p.n] || p.n) + " " + (p.name || "—");
-    return p.done ? nm + " · пройдена" + (p.at ? " " + p.at : "") : nm + " · ETA " + (p.eta || "—") + (p.km != null ? " · " + km(p.km) : "");
+    return p.done ? nm + " · пройдена" + (p.at ? " " + p.at + " лок." : "") : nm + " · ETA " + (p.eta ? p.eta + " лок." : "—") + (p.km != null ? " · " + km(p.km) : "");
   }
   function kmMs(k0) {
     const ds = S.ev.filter((e) => e.k === "d");

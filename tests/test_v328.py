@@ -11,44 +11,6 @@ def read(rel):
         return f.read()
 
 
-class EtaCalcWiringTest(unittest.TestCase):
-    def test_page_has_tab_css_and_script(self):
-        html = read("templates/index.html")
-        self.assertIn('id="calc-tab"', html)
-        self.assertIn("eta-calc.css", html)
-        self.assertIn("eta-calc.js", html)
-        # калькулятор грузится после map-panel.js (карта закрывает его через window.etaCalc)
-        self.assertLess(html.index("filename='map-panel.js'"), html.index("filename='eta-calc.js'"))
-
-    def test_one_panel_at_a_time(self):
-        js = read("static/eta-calc.js")
-        self.assertIn("Notebook.close()", js)
-        self.assertIn("window.fleetMapPanel.close()", js)
-        self.assertIn("window.etaCalc.close()", read("static/notebook.js"))
-        self.assertIn("window.etaCalc.close()", read("static/map-panel.js"))
-
-    def test_no_server_calls(self):
-        # v3.39: расклад — /api/eta-plan (движок Флота), коды регионов — для мини-карты;
-        # v3.51: Routes — только из полей From / To (/api/route, как вкладка From → To);
-        # v3.114: машина в From без To — данные машины (/api/unit-seed, Google не нужен)
-        js = read("static/eta-calc.js")
-        # v3.300: + позиции своей машины на мини-карте (/api/positions, лёгкий, без Google)
-        # v3.486: + «История трипа» (/api/trip-history, Mapon route/list, только при раскрытии блока)
-        self.assertEqual(js.count("fetch("), 6)
-        self.assertIn('fetch("/api/trip-history"', js)
-        self.assertIn('fetch("/api/positions?t="', js)
-        self.assertIn('fetch("/api/unit-seed"', js)
-        self.assertIn('fetch("/api/region-codes")', js)
-        self.assertIn('fetch("/api/eta-plan"', js)
-        self.assertIn('fetch("/api/route"', js)
-        self.assertNotIn("/api/calc", js)
-
-    def test_tab_under_notebook(self):
-        css = read("static/eta-calc.css")
-        self.assertIn("top: calc(50% + 42px)", css)
-        self.assertIn("body.calc-open .nb-tab, body.calc-open .map-tab { right: var(--sidepw", css)   # v3.34
-
-
 class EtaCalcSimulateTest(unittest.TestCase):
     """Правила расчёта калькулятора (v3.39 — calc_plan на сервере) на примерах, согласованных в песочнице."""
 

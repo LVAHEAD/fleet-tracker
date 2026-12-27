@@ -105,8 +105,10 @@
 
 ## Проверка перед `//кодим`
 
+Тесты пишем на поведение (Python или node). Проверки «в файле есть такая строка» не добавляем: чистка 27.12.
+
 - `python -m py_compile` по всем `.py`;
-- `python -m unittest discover -s tests` — все зелёные;
+- `python -m pytest -q tests` — все зелёные (без pytest: `python -m unittest discover -s tests -t .` — без `-t .` падает; тесты-функции unittest пропускает);
 - список маршрутов совпадает с эталоном;
 - `tests/test_replay.py` совпадает с эталоном. Если поведение меняется намеренно (обычный билд с фичей) — пересобрать эталон: `python3 tests/replay_run.py "$PWD" "$PWD/tests/fixtures/replay_golden.json"` и проверить diff глазами;
 - в отчёте Владимиру — что проверить руками после деплоя (чек-лист в `REFACTOR.md`).

@@ -44,15 +44,5 @@ class SwissFlagTest(unittest.TestCase):
         self.assertFalse(fleet_calc._enters_switzerland(None, None))
 
 
-class FrontSourceTest(unittest.TestCase):
-    def test_markers(self):
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        rd = lambda *p: open(os.path.join(root, *p), encoding="utf-8").read()
-        self.assertIn("function refreshRoute(rowId)", rd("static", "map-core.js"))
-        self.assertIn("drawRoute(id, isSelected(id))", rd("static", "map-core.js"))
-        self.assertIn("refreshRoute(id)", APP_JS)
-        self.assertIn("cor-warn", rd("static", "corridor-menu.js"))
-
-
 if __name__ == "__main__":
     unittest.main()

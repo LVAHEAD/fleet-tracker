@@ -55,13 +55,6 @@ class V3233(unittest.TestCase):
         self.assertEqual(len(allr["weekly"]), 2)
         self.assertEqual(len(ddd["weekly"]), 1)
 
-    def test_front(self):
-        js = APP_JS
-        self.assertIn("function weeklyChipHtml(", js)   # v3.431: вызов из ячейки ETA убран (серая плашка), функция осталась
-        self.assertIn("weekly: data.weekly_rest", js)
-        self.assertIn(".wk-rest", rd("static", "style.css"))
-
-
 if __name__ == "__main__":
     unittest.main()
 
@@ -123,10 +116,6 @@ class V3234Panel(unittest.TestCase):
         with mock.patch.object(T, "weekly_rest_info", return_value={"need": 86400}):
             p = T.tacho_panel(t)
         self.assertEqual((p["weekly_need"], p["weekly_rule45"]), (86400, False))
-
-    def test_front_star(self):
-        self.assertIn("weekly_rule45", rd("static", "tacho-pop.js"))
-
 
 class WeeklyNextOwnDeadline(unittest.TestCase):
     """27.12: срок недельного — цепочка Truck Info, а не Mapon (OI-7554: Mapon сдвинул 27.12 04:02 на 01.01, ⚠ пропал)."""

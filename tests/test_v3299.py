@@ -30,13 +30,3 @@ class Positions(unittest.TestCase):
         self.assertEqual(us[0]["dir"], 90)
         self.assertEqual(set(us[0]), {"number", "kind", "lat", "lng", "st", "dir"})   # без spd / dur / code
 
-
-class Client(unittest.TestCase):
-    def test_map_core(self):
-        s = (ROOT / "static" / "map-core.js").read_text(encoding="utf-8")
-        self.assertIn('"/api/positions?t="', s)
-        self.assertIn("IDLE_MS = 5 * 60 * 1000", s)
-        self.assertIn("pollPaused", s)
-        self.assertIn("LIVE_GLIDE_MS = 30000", s)
-        self.assertIn('status === "driving" ? LIVE_GLIDE_MS : GLIDE_MS', s)
-        self.assertIn("truckCur[rowId] || lastTruckPos[rowId]", s)

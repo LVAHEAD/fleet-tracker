@@ -92,14 +92,5 @@ class AddStopKeepsRowType(unittest.TestCase):
         self.assertEqual(self.r["manual_wins"], "L")           # ручное «не пройдена» важнее авто-✓
 
 
-class Wiring(unittest.TestCase):
-    def test_app_uses_shift(self):
-        with appjs_io() as f:
-            src = f.read()
-        self.assertIn("shiftDoneFlags(id, k + 1, 1)", src)
-        self.assertIn("shiftDoneFlags(id, k, -1)", src)
-        self.assertIn("lastDoneFlags[id] = lastCalcText[id].doneFlags", src)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -29,23 +29,5 @@ class OffBucketsTest(unittest.TestCase):
             self.assertEqual(gr._truck_miss_reason(k, True, now, 50.05, lng), want, km)
         self.assertEqual(gr._truck_miss_reason(k, True, now), "off")   # без координат — прежнее поведение
 
-    def test_labels_exist(self):
-        for key in ("off_2_3", "off_3_5", "off_5_10", "off_far"):
-            self.assertIn(key, gusage.MISS)
-
-
-class FrontTest(unittest.TestCase):
-    def test_tacho_pop_only_over_flag_and_crew(self):
-        js = rd("static", "tacho-pop.js")
-        self.assertIn('const AREA = ".cc-badge, .crew-b"', js)
-        self.assertIn("!t.closest(AREA)", js)
-
-    def test_copy_trailer_number(self):
-        js = APP_JS
-        self.assertIn('class="hitch-pill trl-copy"', js)
-        self.assertIn("navigator.clipboard.writeText", js)
-        self.assertIn(".trl-copy", rd("static", "style.css"))
-
-
 if __name__ == "__main__":
     unittest.main()

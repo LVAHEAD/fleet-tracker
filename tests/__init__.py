@@ -1,7 +1,7 @@
 """Тесты F.ETA.T (стандартный unittest, без внешних зависимостей).
 
 Запуск из корня проекта:
-    python -m unittest discover -s tests -v
+    python -m unittest discover -s tests -t . -v
 
 Тесты обращаются к коду через объект A. A ищет имя в app.py и в модулях fetat/,
 а подмена (A.x = ...) ставится во все модули, где это имя есть, — так подмена

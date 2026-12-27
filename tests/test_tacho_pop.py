@@ -39,8 +39,3 @@ class PanelTest(unittest.TestCase):
         p = A.tacho_panel(t)
         self.assertEqual(p["fix"]["kind"], "nocard")
         self.assertEqual(p["left_src"], "gps")
-
-    def test_client_wired(self):
-        self.assertIn("tacho-pop.js", rd("templates", "index.html"))
-        self.assertIn("data-tp", APP_JS)
-        self.assertIn("Europe/Riga", rd("static", "tacho-pop.js"))

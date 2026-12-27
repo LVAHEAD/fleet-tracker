@@ -19,19 +19,5 @@ class MapWindowTest(unittest.TestCase):
         for s in ("map-core.js", "map-window.js", "MAP_DISP_KEY", "IS_MAP_WINDOW"):
             self.assertIn(s, html)
 
-    def test_main_page_loads_mirror(self):
-        self.assertIn("map-mirror.js", (ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
-
-    def test_mirror_source(self):
-        s = src("map-mirror.js")
-        for w in ("updateMarker", "updateTargetMarker", "updateTrailerLink", "drawRoute", "renderRows", "fleet-map-win", "fleet-map-win-pos"):
-            self.assertIn(w, s)
-
-    def test_window_source(self):
-        s = src("map-window.js")
-        for w in ("fleet-map-win", "onGoogleMapsReady", "rowPassesFilterWith", "location.reload"):
-            self.assertIn(w, s)
-
-
 if __name__ == "__main__":
     unittest.main()

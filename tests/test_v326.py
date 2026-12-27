@@ -152,37 +152,5 @@ class GusageTextsTest(unittest.TestCase):
         self.assertTrue(t.startswith("Запросы к Google Routes"))
         self.assertIn("Счёт Google недоступен: нет доступа", t)
 
-    def test_page_copies_preloaded_text(self):
-        with open(os.path.join(ROOT, "static/gusage-page.js"), encoding="utf-8") as f:
-            js = f.read()
-        self.assertIn("texts = d.texts || {}", js)
-        self.assertIn("let text = texts[sel];", js)
-
-
-class MapPanelTest(unittest.TestCase):
-    def read(self, rel):
-        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            return f.read()
-
-    def test_markup(self):
-        html = self.read("templates/index.html")
-        self.assertIn('<aside id="map-panel" class="map-panel"', html)
-        self.assertIn('<div id="map"></div>', html)            # id карты прежний — мобильная версия и initMap
-        self.assertIn('id="map-tab"', html)
-        self.assertLess(html.index("app.js"), html.index("map-panel.js"))
-
-    def test_mechanics_present(self):
-        js = APP_JS + self.read("static/map-core.js")   # v3.71: блок карты — в map-core.js
-        for name in ("function recluster", "function syncMapVisibility", "function selectFromMap",
-                     "function truckIcon", 'localStorage.getItem("fleet-target-v326")', "rowFilteredOut(rid)"):
-            self.assertIn(name, js, name)
-        self.assertNotIn("setOpacity(pale", js)                # чужие не бледные, а спрятаны
-
-    def test_one_panel_at_a_time(self):
-        self.assertIn("window.fleetMapPanel.close()", self.read("static/notebook.js"))
-        self.assertIn("Notebook.close()", self.read("static/map-panel.js"))
-        self.assertIn(".nb-tab.open { right: var(--sidepw", self.read("static/notebook.css"))   # v3.34: одна ширина панелей
-
-
 if __name__ == "__main__":
     unittest.main()

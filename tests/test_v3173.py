@@ -70,24 +70,6 @@ class V3173(unittest.TestCase):
         self.assertIn("--stop-h: 23px", read("static", "mobile.css"))
 
 
-class V3174(unittest.TestCase):
-    def test_col_order_wiring(self):
-        html = read("templates", "index.html")
-        self.assertLess(html.index("app.js"), html.index("col-order.js"))
-        js = read("static", "col-order.js")
-        for s in ("fleet-col-order", "data-ci", "MutationObserver", "col-reset-btn", "max-width: 767px"):
-            self.assertIn(s, js)
-        css = read("static", "style.css")
-        self.assertIn('#fleet-table td[data-ci="3"] { overflow: hidden; }', css)
-        self.assertIn('td[data-ci="0"] .drag-h', css)
-
-    @unittest.skipUnless(NODE, "нет node")
-    def test_col_order_validates_saved(self):
-        # битый / неполный порядок — исходный (логика load)
-        js = read("static", "col-order.js")
-        self.assertIn("a.length === N", js)
-
-
 class V3175(unittest.TestCase):
     def test_changelog_disp_field(self):
         from fetat.api.meta import parse_changelog
@@ -96,12 +78,3 @@ class V3175(unittest.TestCase):
         self.assertEqual(items[1]["disp"], "")
         top = parse_changelog(read("CHANGELOG.md"))[0]
         self.assertTrue(top["disp"], "в верхней записи нет строки «Для диспетчеров:»")
-
-    def test_wiring(self):
-        html = read("templates", "index.html")
-        self.assertLess(html.index("whats-new.js"), html.index("presence.js"))
-        self.assertIn("fleetWhatsNew", read("static", "presence.js"))
-        js = read("static", "whats-new.js")
-        self.assertNotIn("innerHTML", js)                      # текст — только через textContent
-        for s in ("fleet-seen-ver", "}, true);", "Escape"):
-            self.assertIn(s, js)

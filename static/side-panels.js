@@ -107,6 +107,25 @@ window.whenGoogleMaps = function (fn) {
   else (window._gmQueue = window._gmQueue || []).push(fn);
 };
 
+// все точки трипа: номер, имя, км, ETA, пройденные — со временем факта (⏱ и «Пройденный путь» на карте)
+function tripPts(row, c) {
+  const first = c.ecAt || 0;
+  // v3.481: все точки трипа для меток на шкале ⏱: номер, имя, км от машины, ETA как во Флоте; пройденные — со временем факта
+  const pts = [{ target: row.target }].concat(row.extra || []).map((x, j) => {
+    const ce = j >= 1 ? (c.extra || [])[j - 1] : null, fl = (c.doneFlags || [])[j] || {};
+    const man = (row.done || {})[j], done = man === true ? true : man === false ? false : !!fl.done;
+    const sw = j === 0 ? row.swap : x.swap;   // v3.492: перецеп — «История трипа» идёт за грузом
+    if (ce && ce.error && !sw) return null;
+    const at = done ? (j >= 1 ? (ce && ce.done_at) : fl.at) : null;
+    const kmj = done ? null : (j === first ? c.ecKm : (ce && ce.dist_km != null ? Number(ce.dist_km) : null));
+    const eta = done ? null : (j === first ? c.etaStr : ce && (ce.eta_tacho || ce.eta_local));
+    return { n: j + 1, name: String(x.target || "").trim(), done, at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null,
+      hat: done && fl.at ? String(fl.at) : null,   // v3.492: ✓ по Берлину для «Истории трипа» (at у ②+ — местное время страны точки)
+      swap: sw && sw.from && sw.to ? { from: sw.from, to: sw.to, swap_at: sw.at || null, msrc: fl.msrc || null, auto: !!fl.auto } : null };
+  }).filter(Boolean);
+  return pts;
+}
+
 // v3.31: открыт ⏱ калькулятор — клик по строке передаёт ему км до первой непройденной точки, линию маршрута
 // и данные тахографа (всё из последнего расчёта строки, без новых запросов)
 // v3.48: клик по значку страны — калькулятор открывается сам (force), расчёт — от точки k (если кликнули у точки Таргета)
@@ -169,19 +188,7 @@ function ecFromRow(id, force, k) {
   const passed = !!(c.doneFlags && c.doneFlags[at] && c.doneFlags[at].done);
   // завершённый трип (все точки ✓): клик по строке или флагу — тоже машина на карте, подпись — последняя точка
   const finished = !!(c.doneFlags && c.doneFlags.length && c.doneFlags.every((f) => f.done));
-  // v3.481: все точки трипа для меток на шкале ⏱: номер, имя, км от машины, ETA как во Флоте; пройденные — со временем факта
-  const pts = [{ target: row.target }].concat(row.extra || []).map((x, j) => {
-    const ce = j >= 1 ? (c.extra || [])[j - 1] : null, fl = (c.doneFlags || [])[j] || {};
-    const man = (row.done || {})[j], done = man === true ? true : man === false ? false : !!fl.done;
-    const sw = j === 0 ? row.swap : x.swap;   // v3.492: перецеп — «История трипа» идёт за грузом
-    if (ce && ce.error && !sw) return null;
-    const at = done ? (j >= 1 ? (ce && ce.done_at) : fl.at) : null;
-    const kmj = done ? null : (j === first ? c.ecKm : (ce && ce.dist_km != null ? Number(ce.dist_km) : null));
-    const eta = done ? null : (j === first ? c.etaStr : ce && (ce.eta_tacho || ce.eta_local));
-    return { n: j + 1, name: String(x.target || "").trim(), done, at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null,
-      hat: done && fl.at ? String(fl.at) : null,   // v3.492: ✓ по Берлину для «Истории трипа» (at у ②+ — местное время страны точки)
-      swap: sw && sw.from && sw.to ? { from: sw.from, to: sw.to, swap_at: sw.at || null, msrc: fl.msrc || null, auto: !!fl.auto } : null };
-  }).filter(Boolean);
+  const pts = tripPts(row, c);
   if ((k != null || finished) && passed && pinPos && pinPos.unitLat != null) {
     const n = k != null ? at : c.doneFlags.length - 1;
     const tgt = n === 0 ? row.target : ((row.extra || [])[n - 1] || {}).target;

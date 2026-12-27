@@ -70,20 +70,5 @@ class ClientLettersTest(unittest.TestCase):
         self.assertEqual(self.r["notVl"], [True] * 8)
 
 
-class WiringTest(unittest.TestCase):
-    def test_status_header_and_hook(self):
-        html = _read("templates", "index.html")
-        self.assertIn('id="status-th"', html)
-        self.assertIn('class="st-lbl"', html)
-        self.assertIn("clientLetters.render()", APP_JS)
-
-    def test_left_panel_ghost_swap(self):
-        js, css = _read("static", "left-panel.js"), _read("static", "style.css")
-        self.assertIn("lp-ghost", js)
-        self.assertNotIn("left-swap", js)
-        self.assertNotIn("left-swap", css)
-        self.assertIn(".left-panel.lp-from", css)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -130,16 +130,6 @@ class FerryMenuTest(unittest.TestCase):
         self.assertIsNone(clean_line_id("evil"))
         self.assertEqual(clean_line_id("fin-trv-hel"), "fin-trv-hel")
 
-    def test_wiring(self):
-        import os
-        r = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        rd = lambda *p: open(os.path.join(r, *p), encoding="utf-8").read()
-        html = rd("templates", "index.html")
-        self.assertLess(html.index("ferry-menu.js"), html.index("filename='app.js'"))
-        self.assertIn("ferryMenu(b,", APP_JS)
-        self.assertIn("row.ferry ? { ferry: row.ferry }", APP_JS)
-
-
 class TerminalCoordsSyncTest(unittest.TestCase):
     """📍 терминалов на странице «Паромы» (static/ferries.js) = PORTS расчёта ETA."""
 
