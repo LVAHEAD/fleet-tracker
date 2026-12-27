@@ -17,7 +17,7 @@
   const guess = (n, had) => {
     n = n.toLowerCase();
     return /cmr|цмр/.test(n) ? "CMR" : /therm|term|temp|терм/.test(n) ? "Thermo" : /pall?et|палл?ет/.test(n) ? "PalletReport"
-      : /order|ордер|zajavka|заявк/.test(n) ? "Order" : had ? "Other" : "CMR";
+      : /order|ордер|zajavka|заявк|\.(msg|eml)$/.test(n) ? "Order" : had ? "Other" : "CMR";
   };
   const outs = (pts) => pts.filter((p) => p.lo === "O" && !p.swap);
   async function js(url, opt) {
