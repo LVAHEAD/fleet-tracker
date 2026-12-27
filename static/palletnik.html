@@ -70,7 +70,7 @@ aside section:last-child{border-bottom:0}
 html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 header{flex:none}main{flex:1;min-height:0;max-width:none;grid-template-columns:276px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none}#s-help{flex:0 1 auto;min-height:0;overflow:hidden;margin-top:auto;padding-block:9px}aside section{padding:14px 16px}
-.stage{padding:8px 10px;display:flex;min-height:0}.trs{flex:1;padding:0;gap:10px;justify-content:safe center;overflow-y:hidden}
+.stage{padding:8px 10px;display:flex;min-height:0}.trs{flex:1;padding:0;gap:10px;justify-content:flex-start;overflow-y:hidden}
 .tr{padding:2px 4px}.tr strong{display:inline;font-size:20px;margin-right:6px}.tr span{white-space:nowrap}
 .tpl{gap:4px}.tpl button{min-height:80px}.sw{flex-wrap:nowrap;gap:5px}.sw button{width:23px;height:25px}}
 @media(min-width:641px) and (max-height:700px){#s-help{display:none}aside section{padding:10px 16px}aside h2{margin-bottom:5px}#sum .big b{font-size:24px}#sum .q{margin-top:2px}.sw{margin:7px 0}}
@@ -79,15 +79,15 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 </style>
 <header>
 <div class="seg"><button id="k1">1 камера</button><button id="k2">2 камеры</button></div>
-<div class="g"><button id="press" title="Сдвинуть паллеты к кабине, порядок не меняется">Прижать</button><button id="re" title="Переставить те же паллеты как можно короче">Уплотнить</button>
+<div class="g"><button id="new">Новый прицеп</button><button id="clr" title="Убрать все паллеты из выбранного прицепа">Очистить</button><button id="dup">Копия</button><button id="rm">Убрать</button></div>
+<div class="g"><details class="pop" id="tm"><summary>Шаблоны</summary><div><div id="tm-list"></div><p class="hint" id="tm-msg" role="status">Загружаю…</p>
+<div class="row" id="tm-save"><input id="tm-name" maxlength="44" aria-label="Название шаблона" placeholder="Название" style="flex:1"><button id="tm-add">Сохранить</button></div><p class="hint">Сохранит раскладку выбранного прицепа: места, цвета и стенку, без подписей.</p></div></details></div>
+<div class="g"><button id="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4.5 4.5 0 0 1 0 9H8"/></svg></button><button id="redo" title="Вернуть (Ctrl + Y)" aria-label="Вернуть"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
+<div class="g end"><button id="press" title="Сдвинуть паллеты к кабине, порядок не меняется">Прижать</button><button id="re" title="Переставить те же паллеты как можно короче">Уплотнить</button>
 <details class="pop"><summary>По количеству</summary><div>
 <div class="cnt"><b id="c1-t">Весь прицеп</b><label>eur 120×80<input id="e1" type="number" min="0" max="40" value="13" inputmode="numeric"></label><label>fin 120×100<input id="f1" type="number" min="0" max="40" value="15" inputmode="numeric"></label></div>
 <div class="cnt" id="c2" hidden><b>2-я камера (у дверей)</b><label>eur 120×80<input id="e2" type="number" min="0" max="40" value="6" inputmode="numeric"></label><label>fin 120×100<input id="f2" type="number" min="0" max="40" value="0" inputmode="numeric"></label></div>
 <button id="auto" style="width:100%">Разложить</button><p class="hint">Заменит паллеты в выбранном прицепе.</p></div></details>
-<details class="pop" id="tm"><summary>Шаблоны</summary><div><div id="tm-list"></div><p class="hint" id="tm-msg" role="status">Загружаю…</p>
-<div class="row" id="tm-save"><input id="tm-name" maxlength="44" aria-label="Название шаблона" placeholder="Название" style="flex:1"><button id="tm-add">Сохранить</button></div><p class="hint">Сохранит раскладку выбранного прицепа: места, цвета и стенку, без подписей.</p></div></details></div>
-<div class="g"><button id="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4.5 4.5 0 0 1 0 9H8"/></svg></button><button id="redo" title="Вернуть (Ctrl + Y)" aria-label="Вернуть"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
-<div class="g end"><button id="new">Новый прицеп</button><button id="clr" title="Убрать все паллеты из выбранного прицепа">Очистить</button><button id="dup">Копия</button><button id="rm">Убрать</button>
 <button id="txt" title="Скопировать раскладку выбранного прицепа текстом">Скопировать текст</button></div></header>
 <main>
 <aside>
@@ -343,7 +343,7 @@ function remove(){const tr=cur();tr.ps=tr.ps.filter(p=>!sel.has(p.id));sel.clear
 on('del',remove);
 on('same',()=>{const c=chosen();cur().ps.forEach(p=>{if(c.some(q=>q.t===p.t&&q.label===p.label&&q.c===p.c))sel.add(p.id)});draw()});
 on('undo',()=>go(past,next));on('redo',()=>go(next,past));
-on('new',()=>{S.trs.push({wall:0,ps:[]});S.act=S.trs.length-1;sel.clear();say('');commit();stage.scrollLeft=1e5});
+on('new',()=>{S.trs.unshift({wall:0,ps:[]});S.act=0;sel.clear();say('');commit();$('trs').scrollLeft=0});
 on('dup',()=>{const c=JSON.parse(JSON.stringify(cur()));c.ps.forEach(p=>p.id=uid++);S.trs.splice(++S.act,0,c);sel.clear();say('Копия стоит рядом и выбрана.');commit()});
 on('clr',()=>{cur().ps=[];sel.clear();say('');commit()});
 on('rm',()=>{S.trs.splice(S.act,1);S.act=Math.max(0,S.act-1);sel.clear();say('');commit()});
