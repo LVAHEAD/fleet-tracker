@@ -96,6 +96,12 @@ Fleet ETA Tracker — вкладка [.] (блокнот)
   // грузим лениво — при первом открытии вкладки [.]
   let frtLoaded = false;
   const notesTabBtn = document.querySelector('.main-tab-btn[data-tab="notes"]');
+  // v3.510: «Рейтинг» и «GF построитель» — вкладки без кнопки в меню, открываются отсюда
+  document.querySelectorAll("[data-open-tab]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const b = document.querySelector(`.main-tab-btn[data-tab="${a.dataset.openTab}"]`);
+    if (b) { b.click(); window.scrollTo(0, 0); }
+  }));
   if (notesTabBtn) notesTabBtn.addEventListener("click", () => {
     if (!frtLoaded) { frtLoaded = true; loadFrt(false); }
   });

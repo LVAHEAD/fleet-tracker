@@ -59,6 +59,8 @@
 /api/notebook/<rid> PATCH
 /api/notebook/<rid>/comments POST
 /api/notebook/<rid>/comments/<cid> DELETE
+/api/pallet-templates GET,POST
+/api/pallet-templates/<tid> DELETE
 /api/parking-map GET
 /api/parking-note POST
 /api/positions GET

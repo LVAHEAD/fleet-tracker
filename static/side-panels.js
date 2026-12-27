@@ -80,7 +80,7 @@ const SIDE_KEEP = [
    (body.tab-archive в style.css). Уходим из архива — возвращаем те, что были открыты, если вместо них не открыли другую. */
 let sideBack = null;
 function sideForTab(target) {
-  const b = document.body, arch = target === "archive";
+  const b = document.body, arch = target === "archive" || target === "pallets";   // v3.510: «Паллетнику» тоже нужна вся ширина
   if (arch === b.classList.contains("tab-archive")) return;
   const nb = typeof Notebook !== "undefined" ? { open: Notebook.open, close: Notebook.close, isOpen: () => b.classList.contains("nb-open") } : null;
   const right = [window.fleetMapPanel, nb, window.etaCalc, window.fleetBellPanel].filter(Boolean);

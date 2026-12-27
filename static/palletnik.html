@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Паллетник</title>
+<style>
+/* v3.510: раскладка паллет в рефе, вид сверху; вкладка «Паллетник» через iframe (из песочницы «Погрузка»).
+   Прицепы — в браузере (localStorage), шаблоны — общие, /api/pallet-templates */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#1b1f26,#e8ebf0);--dim:light-dark(#5a6270,#a3acba);--line:light-dark(#d5d9e0,#363c47);--soft:light-dark(#f4f6f9,#1d2128);--blue:#2f6fd6;--btn:light-dark(#2f6fd6,#8fb6f7);--bad:light-dark(#c62828,#ff8a80);--ok:light-dark(#1b7a3d,#7fd79b);--rail:light-dark(#22262d,#4b5260);--floor:light-dark(#fff,#262b34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1{font-size:26px;line-height:1.1;margin:0}h2{font-size:16px;margin:0 0 10px}p{margin:0}
+button{font:inherit;font-weight:600;min-height:40px;padding:6px 13px;border:1px solid var(--btn);border-radius:7px;background:var(--bg);color:var(--btn);cursor:pointer}
+button:hover,button:active,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.4;pointer-events:none}
+:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
+input{font:inherit;font-size:16px;height:40px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:16px 20px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+header p{color:var(--dim);font-size:14px}
+main{display:grid;grid-template-columns:284px minmax(0,1fr);max-width:1500px}
+aside{border-right:1px solid var(--line)}
+aside section{padding:16px 20px;border-bottom:1px solid var(--line)}
+.tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.tpl button{min-height:96px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;line-height:1.2;touch-action:none;user-select:none}
+.tpl i{display:block;border:2px solid #111;background:#ffe699}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sw button{width:32px;height:32px;min-height:0;padding:0;border:1px solid #777}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.hint{font-size:13px;color:var(--dim);margin-top:8px}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cnt b{grid-column:1/-1;font-size:14px}
+#ghost{position:fixed;z-index:9;pointer-events:none;border:2px solid #111;opacity:.8;display:none}
+</style>
+<style>
+.stage{padding:14px 20px 28px}
+.bar{gap:6px;align-items:center}.bar button{font-size:14px;min-height:38px;padding:5px 11px}
+.seg{display:flex}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0;margin-left:-1px}
+
+#sum .big{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline}#sum .big b{font-size:24px;font-variant-numeric:tabular-nums}
+#sum .st{font-weight:700}.st.good{color:var(--ok)}.st.warn{color:light-dark(#9a5b00,#ffc46b)}.st.bad{color:var(--bad)}
+#sum ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px}#sum li{padding:2px 0}
+#msg{font-size:14px;font-weight:600}#msg.bad{color:var(--bad)}
+.trs{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 12px}
+.tr{flex:none;text-align:center;border-radius:9px;padding:6px 8px 8px;border:2px solid transparent;cursor:pointer}
+.tr.on{border-color:var(--blue)}
+.tr svg{display:block;user-select:none}.tr strong{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tr span{font-size:13px;color:var(--dim)}
+.p{cursor:grab;touch-action:none}.p rect{stroke:#111;stroke-width:3}.p.sel rect{stroke:#2f6fd6;stroke-width:8}.p.no rect{stroke:#d32f2f;stroke-width:8}
+.p text{font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.h{touch-action:none;cursor:crosshair}.h.rot{cursor:grab}.h circle{fill:#2f6fd6;stroke:#fff}.h path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}.pv{pointer-events:none}.pv rect{stroke:#2f6fd6;stroke-width:6;stroke-dasharray:14 9;opacity:.75}.pv .n{fill:#2f6fd6;opacity:1;stroke:none}.pv text{fill:#fff;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.wall{cursor:ns-resize;touch-action:none}
+.tpl i{flex:none}.tpl span{font-weight:500;letter-spacing:-.2px}
+header{padding:8px 16px;align-items:center;gap:8px 18px}header h1{font-size:22px}.g{display:flex;gap:6px}.end{margin-left:auto}
+header button,summary{font-size:14px;min-height:36px;padding:5px 12px}#undo,#redo{width:38px;padding:0;display:grid;place-items:center}#undo svg,#redo svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop{position:relative}summary{list-style:none;display:flex;align-items:center;border:1px solid var(--btn);border-radius:7px;color:var(--btn);font-weight:600;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary:hover,.pop[open] summary{background:var(--blue);border-color:var(--blue);color:#fff}
+.pop>div{position:absolute;z-index:8;top:calc(100% + 6px);left:0;width:250px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 28px #0003}.pop.last>div{left:auto;right:52px;width:270px}.pop.last button{width:100%;margin-bottom:6px}
+#tm>div{width:min(456px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow-y:auto}#tm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:10px}@media(max-width:999px){#tm>div{position:fixed;left:auto;right:12px;top:84px;max-height:calc(100vh - 100px)}}
+.tc{position:relative}.tc>button:first-child{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:13px;line-height:1.2}.tc svg{height:150px;background:var(--floor);outline:2px solid var(--rail)}.tc span{overflow-wrap:anywhere}
+.tc .x{position:absolute;top:3px;right:3px;min-height:26px;padding:0 8px;font-size:13px;border-color:transparent}.tc .x.sure{background:#c62828;color:#fff}
+ul.hint{padding:0;list-style:none}ul.hint li{padding:2px 0}ul.hint b{color:var(--ink)}
+#msg:not(:empty){margin-top:8px}#sum .big{gap:2px 12px}#sum .big b{font-size:28px;line-height:1.15}#sum p{font-size:15px}#sum .q{color:var(--dim);font-size:14px;margin-top:4px}
+aside section:last-child{border-bottom:0}
+@media(min-width:641px){
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
+header{flex:none}main{flex:1;min-height:0;max-width:none;grid-template-columns:276px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+aside{overflow-y:auto}aside section{padding:14px 16px}
+.stage{padding:8px 10px;display:flex;min-height:0}.trs{flex:1;padding:0;gap:10px;justify-content:safe center;overflow-y:hidden}
+.tr{padding:2px 4px}.tr strong{display:inline;font-size:20px;margin-right:6px}.tr span{white-space:nowrap}
+.tpl{gap:4px}.tpl button{min-height:80px}.sw{flex-wrap:nowrap;gap:5px}.sw button{width:23px;height:25px}}
+@media(min-width:641px) and (max-height:700px){aside section{padding:10px 16px}aside h2{margin-bottom:5px}#sum .big b{font-size:24px}#sum .q{margin-top:2px}.sw{margin:7px 0}}
+@media(min-width:641px) and (max-width:999px){main{grid-template-columns:232px minmax(0,1fr)}header{gap:6px 10px;padding:8px 12px}header button,summary{font-size:13px;padding:4px 8px;min-height:32px}}
+@media(max-width:640px){main{display:flex;flex-direction:column}aside{display:contents}aside section{padding:12px 16px}.stage{padding:10px 16px}header{gap:8px}.g{flex-wrap:wrap}header button,summary{flex:none}.end{margin-left:0}.pop.last>div{right:auto;left:-120px}}
+</style>
+<header>
+<div class="seg"><button id="k1">1 камера</button><button id="k2">2 камеры</button></div>
+<div class="g"><button id="press" title="Сдвинуть паллеты к кабине, порядок не меняется">Прижать</button><button id="re" title="Переставить те же паллеты как можно короче">Уплотнить</button>
+<details class="pop"><summary>По количеству</summary><div>
+<div class="cnt"><b id="c1-t">Весь прицеп</b><label>eur 120×80<input id="e1" type="number" min="0" max="40" value="13" inputmode="numeric"></label><label>fin 120×100<input id="f1" type="number" min="0" max="40" value="15" inputmode="numeric"></label></div>
+<div class="cnt" id="c2" hidden><b>2-я камера (у дверей)</b><label>eur 120×80<input id="e2" type="number" min="0" max="40" value="6" inputmode="numeric"></label><label>fin 120×100<input id="f2" type="number" min="0" max="40" value="0" inputmode="numeric"></label></div>
+<button id="auto" style="width:100%">Разложить</button><p class="hint">Заменит паллеты в выбранном прицепе.</p></div></details>
+<details class="pop" id="tm"><summary>Шаблоны</summary><div><div id="tm-list"></div><p class="hint" id="tm-msg" role="status">Загружаю…</p>
+<div class="row" id="tm-save"><input id="tm-name" maxlength="44" aria-label="Название шаблона" placeholder="Название" style="flex:1"><button id="tm-add">Сохранить</button></div><p class="hint">Сохранит раскладку выбранного прицепа: места, цвета и стенку, без подписей.</p></div></details></div>
+<div class="g"><button id="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4.5 4.5 0 0 1 0 9H8"/></svg></button><button id="redo" title="Вернуть (Ctrl + Y)" aria-label="Вернуть"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
+<div class="g end"><button id="new">Новый прицеп</button><button id="clr" title="Убрать все паллеты из выбранного прицепа">Очистить</button><button id="dup">Копия</button><button id="rm">Убрать</button>
+<details class="pop last"><summary>Ещё</summary><div>
+<button id="txt">Скопировать текстом</button>
+<ul class="hint"><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть, чтобы размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Delete</b> — удалить</li></ul><p class="hint">Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p></div></details></div></header>
+<main>
+<aside>
+<section id="s-sum"><div id="sum"></div><p id="msg" role="status"></p></section>
+<section id="s-add"><h2>Добавить</h2><div class="tpl" id="tpl"></div>
+<div class="row"><input id="n" type="number" min="1" max="40" value="6" inputmode="numeric" aria-label="Сколько штук" style="width:72px"><button id="add" style="flex:1">Поставить</button></div></section>
+<section id="s-sel" hidden><h2 id="sel-t">Выбрана паллета</h2>
+<input id="sel-lab" maxlength="14" placeholder="Подпись" aria-label="Подпись"><div class="sw" id="sw-sel" aria-label="Цвет выбранных паллет"></div>
+<div class="row"><button id="same" style="flex:1">Такие же</button><button id="del" style="flex:1">Удалить</button></div></section>
+</aside>
+<div class="stage"><div class="trs" id="trs"></div></div>
+</main>
+<div id="ghost"></div>
+<script>
+{
+const W=240,L=1331,WMAX=1080,WMIN=80,TIGHT=15,KEY='fetat-load-v1';
+const T={eur:80,fin:100},COL=['#ffe699','#00a3e0','#fff2cc','#ffee00','#dcebf7','#f8cbad','#b7dfa5','#d9c7ee'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const m=v=>(v/100).toFixed(2).replace('.',',')+' м';
+const dim=p=>p.o==='L'?[T[p.t],120]:[120,T[p.t]];          // [ширина, длина], см
+const bot=p=>p.y+dim(p)[1];
+let anc=0,S,uid=1,sel=new Set(),drag=null,past=[],next=[],tplSel=['eur','L'],colAdd=null;
+const cur=()=>S.trs[S.act];
+
+/* ---------- геометрия ---------- */
+const hit=(a,b)=>{const[aw,al]=dim(a),[bw,bl]=dim(b);return a.x<b.x+bw-.5&&b.x<a.x+aw-.5&&a.y<b.y+bl-.5&&b.y<a.y+al-.5};
+function ok(tr,p,ign){const[w,l]=dim(p);
+  if(p.x<-.5||p.y<-.5||p.x+w>W+.5||p.y+l>L+.5)return false;
+  if(tr.wall&&p.y<tr.wall-.5&&p.y+l>tr.wall+.5)return false;
+  return !tr.ps.some(q=>q!==p&&q.id!==p.id&&!(ign&&ign.has(q.id))&&hit(p,q))}
+function edges(tr,p,ign){const[w,l]=dim(p),xs=new Set([0,W-w,(W-w)/2]),ys=new Set([0,L-l]);
+  if(tr.wall){ys.add(tr.wall);ys.add(tr.wall-l)}
+  for(const q of tr.ps){if(q.id===p.id||ign&&ign.has(q.id))continue;const[qw,ql]=dim(q);
+    xs.add(q.x);xs.add(q.x+qw);xs.add(q.x-w);ys.add(q.y);ys.add(q.y+ql);ys.add(q.y-l)}
+  return[[...xs],[...ys]]}
+const inCh=(tr,p,c)=>!tr.wall||!c||(c===1?bot(p)<=tr.wall+.5:p.y>=tr.wall-.5);
+function first(tr,t,o,c,y0=0){                                    // ближайшее к кабине свободное место
+  const p={id:-1,t,o,x:0,y:0},w=dim(p)[0],xs=[0],ys=[y0];if(tr.wall)ys.push(tr.wall);
+  for(const q of tr.ps){xs.push(q.x+dim(q)[0]);ys.push(bot(q))}
+  const X=[...new Set(xs)].filter(x=>x+w<=W+.5).sort((a,b)=>a-b),Y=[...new Set(ys)].filter(y=>y>=y0-.5).sort((a,b)=>a-b);
+  for(p.y of Y)for(p.x of X)if(inCh(tr,p,c)&&ok(tr,p))return{x:p.x,y:p.y};
+  return null}
+function near(tr,p,ign,max){const[xs,ys]=edges(tr,p,ign);let b=null,bd=max;
+  for(const x of[...xs,p.x])for(const y of[...ys,p.y]){const d=Math.hypot(x-p.x,y-p.y);if(d<bd&&ok(tr,{...p,x,y},ign)){bd=d;b={x,y}}}
+  return b}
+/* прижать к ближайшим краям, если до них не больше dx / dy см */
+function snap(tr,p,dx,dy){const[xs,ys]=edges(tr,p);let b=null,bd=1e9;
+  for(const x of[...xs,p.x])for(const y of[...ys,p.y]){const ax=Math.abs(x-p.x),ay=Math.abs(y-p.y);if(ax>dx||ay>dy)continue;
+    const d=ax+ay+(xs.includes(x)?0:500)+(ys.includes(y)?0:500);if(d<bd&&ok(tr,{...p,x,y})){bd=d;b={x,y}}}
+  return b}
+const wallOk=(tr,y)=>y>=WMIN&&y<=WMAX&&!tr.ps.some(p=>p.y<y-.5&&bot(p)>y+.5);
+function wallNear(tr,y){const c=[y,WMAX,...tr.ps.flatMap(p=>[p.y,bot(p)])];
+  const s=c.slice(1).filter(v=>Math.abs(v-y)<14&&wallOk(tr,v)).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];if(s!=null)return s;
+  return c.filter(v=>wallOk(tr,v)).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0]??null}
+
+/* ---------- плотная раскладка: k рядов eur вдоль + две колонки поперёк ---------- */
+const memo={};
+function plan(E,F){const key=E+'_'+F;if(memo[key])return memo[key];let b={len:Infinity};
+  for(let k=Math.floor(E/3);k>=0;k--){const e=E-3*k;
+    for(let a=0;a<=F;a++)for(let c=0;c<=e;c++){const l=100*a+80*c,r=100*(F-a)+80*(e-c);if(l<r)continue;
+      const len=120*k+l,d=l-r;if(len<b.len||len===b.len&&k===b.k&&d<b.d)b={len,k,a,c,d}}}
+  const out=[],e=E-3*b.k;
+  for(let i=0;i<b.k;i++)for(let j=0;j<3;j++)out.push({t:'eur',o:'L',x:80*j,y:120*i});
+  [[b.a,b.c,0],[F-b.a,e-b.c,120]].forEach(([f,q,x])=>{let y=120*b.k;
+    for(let i=0;i<f;i++,y+=100)out.push({t:'fin',o:'C',x,y});
+    for(let i=0;i<q;i++,y+=80)out.push({t:'eur',o:'C',x,y})});
+  return memo[key]={len:b.len===Infinity?0:b.len,ps:out.sort((p,q)=>p.y-q.y||p.x-q.x)}}
+const num=(ps,t)=>ps.filter(p=>p.t===t).length;
+const parts=tr=>tr.wall?[tr.ps.filter(p=>p.y<tr.wall-.5),tr.ps.filter(p=>p.y>=tr.wall-.5)]:[tr.ps];
+function put(ps,E,F,y0){const pl=plan(E,F),pool={eur:ps.filter(p=>p.t==='eur'),fin:ps.filter(p=>p.t==='fin')};
+  for(const t in pool)pool[t].sort((a,b)=>a.y-b.y||a.x-b.x);
+  return pl.ps.map(s=>({...(pool[s.t].shift()||{id:uid++,label:'',c:s.t==='eur'?COL[0]:COL[1]}),...s,y:s.y+y0}))}
+function layout(tr,groups){                                  // groups: [[паллеты, eur, fin], …]
+  const len=groups.map(g=>plan(g[1],g[2]).len),two=groups.length>1;
+  if(two&&len[0]>WMAX)return`Не влезает: 1-й камере нужно ${m(len[0])}, а стенка — не дальше ${m(WMAX)}.`;
+  const w=two?Math.max(len[0],WMIN):0,need=w+(two?len[1]:len[0]);
+  if(need>L)return`Не влезает: нужно ${m(need)}, не хватает ${m(need-L)}.`;
+  tr.ps=groups.flatMap((g,i)=>put(...g,i?w:0));if(two)tr.wall=w;return''}
+function fill(tr,t,o,n,c,label,col){let i=0;for(;i<n;i++){const s=first(tr,t,o,c);if(!s)break;tr.ps.push({id:uid++,t,o,...s,label,c:col})}return i}
+function room(tr,t,c){let b=0;for(const o of['L','C']){const q={wall:tr.wall,ps:tr.ps.slice()},u=uid;b=Math.max(b,fill(q,t,o,40,c,'',''));uid=u}return b}
+function roomRe(tr,t,i){const ps=parts(tr),lim=tr.wall?(i?L-Math.max(WMIN,plan(num(ps[0],'eur'),num(ps[0],'fin')).len):Math.min(WMAX,L-plan(num(ps[1],'eur'),num(ps[1],'fin')).len)):L;
+  let n=0;const E=num(ps[i],'eur'),F=num(ps[i],'fin');while(n<40&&plan(E+(t==='eur'?n+1:0),F+(t==='fin'?n+1:0)).len<=lim)n++;return n}
+
+const box=a=>{if(!a.length)return null;const x=Math.min(...a.map(p=>p.x)),y=Math.min(...a.map(p=>p.y));return{x,y,w:Math.max(...a.map(p=>p.x+dim(p)[0]))-x,l:Math.max(...a.map(bot))-y}};
+/* копии выбранного блока: i — сколько раз вбок, j — вниз (минус — влево, вверх) */
+function copies(tr,i,j){const a=tr.ps.filter(p=>sel.has(p.id)),b=box(a),q={wall:tr.wall,ps:tr.ps.slice()},out=[];
+  const seq=n=>Array.from({length:Math.abs(n)+1},(_,k)=>Math.sign(n)*k);
+  for(const v of seq(j))for(const h of seq(i))if(v||h)for(const p of a){const c={...p,id:-1-out.length,x:p.x+h*b.w,y:p.y+v*b.l};const z=ok(q,c)?c:snap(q,c,14,h&&!v?79:14);if(z){Object.assign(c,{x:z.x,y:z.y});q.ps.push(c);out.push(c)}}
+  return out}
+/* ---------- рисунок ---------- */
+const lum=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
+let K=.55;
+function svg(tr,i){let g='';
+  for(let y=0;y<=13;y++)g+=`<text x="-26" y="${y*100}" font-size="19" fill="var(--dim)" text-anchor="end" dominant-baseline="central">${y}</text>`;
+  g+=`<rect x="-20" y="-20" width="${W+40}" height="${L+20}" fill="var(--rail)"/><rect width="${W}" height="${L}" fill="var(--floor)"/>`;
+  for(let y=120;y<L;y+=120)g+=`<rect x="-20" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
+  for(let y=80;y<L;y+=80)g+=`<rect x="${W}" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
+  if(tr.wall)g+=`<rect x="-20" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/><rect x="${W}" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/>`;
+  g+=`${i===S.act?`<text x="${W/2}" y="-34" font-size="21" fill="var(--dim)" text-anchor="middle">кабина</text><text x="${W/2}" y="${L+26}" font-size="21" fill="var(--dim)" text-anchor="middle">двери</text>`:""}`;
+  for(const p of tr.ps){const[w,l]=dim(p),s=p.label||p.t,on=i===S.act&&sel.has(p.id);
+    g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${p.t}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
+  if(tr.wall)g+=`<g class="wall" data-wall="1" transform="translate(0,${tr.wall})"><rect x="-32" y="-22" width="${W+64}" height="44" fill="transparent"/><rect x="-32" y="-5" width="${W+64}" height="10" fill="#d32f2f"/><rect x="${W/2-24}" y="-11" width="48" height="22" rx="8" fill="#d32f2f" stroke="#fff" stroke-width="3"/></g>`;
+  if(i===S.act&&sel.size){const b=box(tr.ps.filter(p=>sel.has(p.id))),q=Math.min(10/K,27),z=(c,x,y,t,d)=>`<g class="h ${c}" data-h="${c}" transform="translate(${x},${y})"><title>${t}</title><circle r="${q*1.5}" style="opacity:0"/><circle r="${q}" stroke-width="${q*.18}"/><path stroke-width="${.2*10}" transform="scale(${q/10})" d="${d}"/></g>`;
+    if(b)g+=z('rot',b.x+b.w,b.y,'Повернуть: нажать или потянуть','M4.6 -2.6A5.2 5.2 0 1 0 5.2 1M5 -6V-2.4H1.4')+z('dup',b.x+b.w,b.y+b.l,'Размножить: потянуть вниз или вбок','M0 -5V5M-5 0H5')}
+  const vw=W+100,vh=L+92;
+  return`<svg data-i="${i}" viewBox="-56 -56 ${vw} ${vh}" width="${vw*K}" height="${vh*K}">${g}</svg>`}
+function draw(){
+  panel();const st=$('trs');K=innerWidth<641?Math.max(.46,Math.min(.72,(innerHeight-120)/1423)):Math.max(.24,Math.min(.95,(st.clientHeight-38)/1423,((st.clientWidth-10*(S.trs.length-1))/S.trs.length-13)/346));
+  const sc=$('trs').scrollLeft,f=document.activeElement?.dataset?.id;
+  $('trs').innerHTML=S.trs.map((t,i)=>`<div class="tr${i===S.act?' on':''}" data-t="${i}">${svg(t,i)}<strong>${t.ps.length}</strong><span>${t.wall&&t.ps.length?parts(t).map(p=>p.length).join(' + '):''}</span></div>`).join('');
+  $('trs').scrollLeft=sc;if(f)$('trs').querySelector(`[data-id="${f}"]`)?.focus({preventScroll:true})}
+let shown='';
+function panel(){const tr=cur(),two=!!tr.wall,ps=parts(tr),end=Math.max(0,...tr.ps.map(bot)),free=L-end;
+  const st=!tr.ps.length?['','Пусто']:free<TIGHT?['warn','Впритык, плотно']:['good','Влезает'];
+  const lab={};tr.ps.forEach(p=>{if(p.label)lab[p.label]=(lab[p.label]||0)+1});
+  const a=room(tr,'eur',0),f=room(tr,'fin',0),e=num(tr.ps,'eur'),n=num(tr.ps,'fin');
+  $('sum').innerHTML=`<div class="big"><b>${tr.ps.length} шт.</b><span class="st ${st[0]}">${st[1]}</span></div><p>Свободно <b>${m(free)}</b>${a||f?`, войдёт ещё ${[a?a+' eur':'',f?f+' fin':''].filter(Boolean).join(' или ')}`:''}</p>`+
+    (two&&tr.ps.length?ps.map((q,i)=>`<p class="q">${i+1}-я камера ${m(i?L-tr.wall:tr.wall)}: ${q.length} шт.</p>`).join(''):'')+
+    (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' fin':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'');
+  $('k1').setAttribute('aria-pressed',!two);$('k2').setAttribute('aria-pressed',two);
+  $('c2').hidden=!two;$('c1-t').textContent=two?'1-я камера (у кабины)':'Весь прицеп';
+  $('undo').disabled=!past.length;$('redo').disabled=!next.length;$('rm').disabled=S.trs.length<2;
+  $('press').disabled=$('re').disabled=$('clr').disabled=!tr.ps.length;
+  const sk=S.act+'/'+two+'/'+S.trs.length;if(sk!==shown){shown=sk;if(tr.ps.length)ps.forEach((q,i)=>{$('e'+(i+1)).value=num(q,'eur');$('f'+(i+1)).value=num(q,'fin')})}
+  const ss=tr.ps.filter(p=>sel.has(p.id));$('s-sel').hidden=!ss.length;
+  if(ss.length){$('sel-t').textContent=ss.length>1?`Выбрано: ${ss.length}`:`Выбрана ${ss[0].t}`;
+    if(document.activeElement!==$('sel-lab'))$('sel-lab').value=ss.every(p=>p.label===ss[0].label)?ss[0].label:'';swatch('sw-sel',ss[0].c)}
+  $('tpl').innerHTML=[['eur','L'],['eur','C'],['fin','C'],['fin','L']].map(([t,o])=>{const[w,l]=dim({t,o});
+    return`<button data-t="${t}" data-o="${o}" aria-pressed="${tplSel[0]===t&&tplSel[1]===o}"><i style="width:${w*.3}px;height:${l*.3}px;background:${t==='eur'?COL[0]:COL[1]}"></i><span>${t}<br>${o==='L'?'вдоль':'поперёк'}</span></button>`}).join('')}
+const addCol=()=>colAdd||(tplSel[0]==='eur'?COL[0]:COL[1]);
+function swatch(id,c){$(id).innerHTML=COL.map((v,i)=>`<button data-c="${v}" aria-label="Цвет ${i+1}" aria-pressed="${v===c}" style="background:${v}"></button>`).join('')}
+
+/* ---------- история, хранение ---------- */
+const pack=()=>JSON.stringify(S);
+function save(){try{localStorage.setItem(KEY,pack())}catch(e){}}
+function load(s){S=typeof s==='string'?JSON.parse(s):s;uid=1+Math.max(0,...S.trs.flatMap(t=>t.ps.map(p=>p.id)));
+  for(const t of S.trs){for(const p of t.ps)p.x=Math.max(0,Math.min(p.x,W-dim(p)[0]));for(const p of t.ps)if(!ok(t,p)){const q=near(t,p,null,60);if(q)Object.assign(p,q)}
+    for(const p of t.ps){const q=snap(t,p,8,8);if(q)Object.assign(p,q)}}}
+let base='';
+function commit(){const n=pack();if(n!==base){past.push(base);if(past.length>80)past.shift();next=[];base=n;save()}draw()}
+function go(a,b){if(!a.length)return;b.push(base);base=a.pop();load(base);sel.clear();save();say('');draw()}
+function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
+const blank=()=>({act:0,trs:[1,2,3].map(()=>({wall:0,ps:[]}))});
+
+/* ---------- мышь и палец ---------- */
+const stage=$('trs'),pt=(e,s)=>{const r=s.getBoundingClientRect();return[(e.clientX-r.left)/K-56,(e.clientY-r.top)/K-56]};
+stage.addEventListener('pointerdown',e=>{if(e.button)return;const card=e.target.closest('.tr');if(!card)return;
+  const hd=e.target.closest('.h');
+  if(hd){const s=hd.closest('svg'),[x,y]=pt(e,s),a=chosen();e.preventDefault();
+    drag={h:hd.dataset.h,x,y,b:box(a),moved:false,flip:false,add:[],pos:new Map(a.map(p=>[p.id,{x:p.x,y:p.y,o:p.o}]))};
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
+  let off=0;const i=+card.dataset.t,g=e.target.closest('.p'),w=e.target.closest('.wall'),id=g&&+g.dataset.id;
+  if(i!==S.act){S.act=i;sel.clear();say('')}
+  if(g){const c=e.ctrlKey||e.metaKey,a=e.shiftKey&&cur().ps.find(p=>p.id===anc);
+    if(a){const b=box([a,cur().ps.find(p=>p.id===id)]);if(!c)sel.clear();       // Shift — всё между первой и этой
+      for(const p of cur().ps){const[w,l]=dim(p),x=p.x+w/2,y=p.y+l/2;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.l)sel.add(p.id)}}
+    else{anc=id;if(c){if(sel.has(id))off=id;else sel.add(id)}else if(!sel.has(id)){sel.clear();sel.add(id)}}}
+  else if(!w)sel.clear();
+  draw();save();
+  if(!g&&!w||g&&!sel.has(id))return;
+  const s=stage.querySelector(`svg[data-i="${i}"]`),[x,y]=pt(e,s);
+  drag={s,x,y,w:!!w,id,off,copy:!!g&&(e.ctrlKey||e.metaKey||e.altKey),moved:false,pos:new Map(cur().ps.filter(p=>sel.has(p.id)).map(p=>[p.id,[p.x,p.y]])),wall:cur().wall};
+  if(e.pointerType!=='touch')e.preventDefault();
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const tr=cur(),sv=stage.querySelector(`svg[data-i="${S.act}"]`),[x,y]=pt(e,sv);
+  if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<8)return;drag.moved=true;
+  if(drag.h){handle(tr,sv,x,y);return}
+  if(drag.copy){drag.copy=false;drag.made=true;const m=new Map(),was=drag.pos;drag.pos=new Map();
+    for(const p of chosen()){const c={...p,id:uid++};tr.ps.push(c);m.set(p.id,c.id);drag.pos.set(c.id,was.get(p.id))}
+    sel=new Set(m.values());drag.id=m.get(drag.id);draw();drag.s=stage.querySelector(`svg[data-i="${S.act}"]`)}
+  drag.s.querySelectorAll('.h').forEach(n=>n.remove());
+  if(drag.w){const v=wallNear(tr,Math.max(WMIN,Math.min(WMAX,Math.round(drag.wall+y-drag.y))));if(v!=null){tr.wall=v;drag.s.querySelector('.wall').setAttribute('transform',`translate(0,${v})`)}return}
+  const G=chosen().map(q=>{const[w,l]=dim(q),[zx,zy]=drag.pos.get(q.id);return{q,w,l,zx,zy}}),mn=f=>Math.min(...G.map(f)),mx=f=>Math.max(...G.map(f));
+  const lx=v=>Math.max(-mn(g=>g.zx),Math.min(W-mx(g=>g.zx+g.w),v)),ly=v=>Math.max(-mn(g=>g.zy),Math.min(L-mx(g=>g.zy+g.l),v));
+  let dx=lx(x-drag.x),dy=ly(y-drag.y),bx=12,by=12,sx=dx,sy=dy;                      // прилипает любая паллета группы, не только та, за которую тянут
+  for(const g of G){const[xs,ys]=edges(tr,g.q,sel);
+    for(const c of xs){const d=Math.abs(c-g.zx-dx);if(d<bx){bx=d;sx=c-g.zx}}
+    for(const c of ys){const d=Math.abs(c-g.zy-dy);if(d<by){by=d;sy=c-g.zy}}}
+  dx=lx(sx);dy=ly(sy);
+  let d1=dy,d2=dy;const w0=tr.wall;                                                 // стенка: каждая камера упирается в неё отдельно
+  if(w0){const A=G.filter(g=>g.zy<w0-.5),B=G.filter(g=>g.zy>=w0-.5),cr=g=>g.zy+dy<w0-.5&&g.zy+dy+g.l>w0+.5;
+    if(A.some(cr))d1=w0-Math.max(...A.map(g=>g.zy+g.l));if(B.some(cr))d2=w0-Math.min(...B.map(g=>g.zy))}
+  for(const g of G){g.q.x=g.zx+dx;g.q.y=g.zy+(w0&&g.zy>=w0-.5?d2:d1)}
+  for(const q of tr.ps)if(sel.has(q.id)){const n=drag.s.querySelector(`[data-id="${q.id}"]`);n.setAttribute('transform',`translate(${q.x},${q.y})`);n.classList.toggle('no',!ok(tr,q,sel));if(n.nextSibling&&!drag.up)n.parentNode.insertBefore(n,drag.s.querySelector('.wall'))}
+  drag.up=true});
+function handle(tr,sv,x,y){const b=drag.b;
+  if(drag.h==='rot'){const cx=b.x+b.w/2,cy=b.y+b.l/2,a=Math.abs(Math.atan2(y-cy,x-cx)-Math.atan2(drag.y-cy,drag.x-cx))*180/Math.PI,d=Math.min(a,360-a),f=d>28&&d<152;
+    if(f===drag.flip)return;drag.flip=f;for(const p of chosen())Object.assign(p,drag.pos.get(p.id));if(f)turn();else say('');draw();return}
+  const hz=Math.abs(x-drag.x)>=Math.abs(y-drag.y);          // куда тянут: по главному направлению копия сразу, по второму — с запасом
+  const n=(v,a,s,t)=>v>a+s?Math.max(0,Math.ceil((v-a-s)/s-t)):v<a?-Math.max(0,Math.ceil((a-v)/s-t)):0;
+  drag.add=copies(tr,n(x,b.x,b.w,hz?.06:.35),n(y,b.y,b.l,hz?.35:.06));
+  sv.querySelector('.pv')?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pv');
+  const f=17/K,tx=Math.max(0,Math.min(W,x)),ty=Math.max(f,y-f*1.6);
+  g.innerHTML=drag.add.map(p=>{const[w,l]=dim(p);return`<rect x="${p.x+3}" y="${p.y+3}" width="${w-6}" height="${l-6}" fill="${p.c}"/>`}).join('')+`<rect class="n" x="${tx-f*1.3}" y="${ty-f*.75}" width="${f*2.6}" height="${f*1.5}" rx="${f*.4}"/><text x="${tx}" y="${ty}" font-size="${f}">+${drag.add.length}</text>`;
+  sv.append(g)}
+function dupOne(){const tr=cur();let a=[];for(const[i,j]of[[1,0],[0,1],[-1,0],[0,-1]]){a=copies(tr,i,j);if(a.length===sel.size)break;a=[]}
+  if(!a.length&&sel.size===1){const p=chosen()[0],s=first(tr,p.t,p.o,0);if(s)a=[{...p,...s}]}
+  if(!a.length){say('Рядом нет места для копии.',1);return}
+  sel.clear();a.forEach(p=>{p.id=uid++;tr.ps.push(p);sel.add(p.id)});say('');commit()}
+function drop(){if(!drag)return;const d=drag,tr=cur();drag=null;
+  if(d.h==='rot'){d.moved?commit():rotate();return}
+  if(d.h){if(!d.moved){dupOne();return}
+    d.add.forEach(p=>{p.id=uid++;tr.ps.push(p);sel.add(p.id)});say(d.add.length?`Добавлено: ${d.add.length}.`:'');commit();return}
+if(!d.moved){if(d.off){sel.delete(d.off);draw()}return}
+  if(d.w){say('');commit();return}
+  const mv=tr.ps.filter(p=>sel.has(p.id));
+  if(mv.some(p=>!ok(tr,p,sel))){const s=mv.length===1&&near(tr,mv[0],null,70);
+    if(s)Object.assign(mv[0],s);else{if(d.made){tr.ps=tr.ps.filter(p=>!sel.has(p.id));sel.clear();say('Туда копия не встаёт.',1);draw();return}
+    for(const p of mv)[p.x,p.y]=d.pos.get(p.id);say('Туда не встаёт — вернул на место.',1);draw();return}}
+  say('');commit()}
+stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',()=>{if(drag){load(base);drag=null;draw()}});
+stage.addEventListener('keydown',e=>{const g=e.target.closest?.('.p');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+g.closest('.tr').dataset.t;if(i!==S.act){S.act=i;sel.clear()}const id=+g.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);draw()}});
+
+/* образцы: клик — выбрать, перетащить — поставить одну */
+let tp=null;
+$('tpl').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||e.button)return;tp={t:b.dataset.t,o:b.dataset.o,x:e.clientX,y:e.clientY,mv:false};if(tplSel[0]!==tp.t)colAdd=null;tplSel=[tp.t,tp.o]});
+$('tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tplSel=[b.dataset.t,b.dataset.o];panel()}});
+addEventListener('pointermove',e=>{if(!tp)return;if(!tp.mv&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<7)return;tp.mv=true;const[w,l]=dim(tp),g=$('ghost').style;g.display='block';g.width=w*K+'px';g.height=l*K+'px';g.left=e.clientX-w*K/2+'px';g.top=e.clientY-l*K/2+'px';g.background=addCol()});
+addEventListener('pointercancel',()=>{tp=null;$('ghost').style.display='none'});
+addEventListener('pointerup',e=>{if(!tp)return;const d=tp;tp=null;$('ghost').style.display='none';if(!d.mv){panel();return}
+  const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tr');if(!c){panel();return}
+  S.act=+c.dataset.t;const tr=cur(),[x,y]=pt(e,c.querySelector('svg')),[w,l]=dim(d);
+  const p={id:uid++,t:d.t,o:d.o,x:Math.max(0,Math.min(W-w,x-w/2)),y:Math.max(0,Math.min(L-l,y-l/2)),label:'',c:addCol()};
+  const s=snap(tr,p,20,20)||near(tr,p,null,130);sel.clear();
+  if(!s){say('Здесь нет места для этой паллеты.',1);draw();return}
+  p.x=s.x;p.y=s.y;tr.ps.push(p);sel.add(p.id);say('');commit()});
+
+/* ---------- кнопки ---------- */
+const on=(id,f)=>$(id).addEventListener('click',f),int=id=>Math.max(0,Math.min(40,parseInt($(id).value)||0));
+on('add',()=>{const tr=cur(),n=int('n'),[t,o]=tplSel;if(!n)return;const u=uid,k=fill(tr,t,o,n,0,'',addCol());sel=new Set(tr.ps.filter(p=>p.id>=u).map(p=>p.id));
+  if(k<n){const r=tr.wall?0:roomRe(tr,t,0);say(`Встало ${k} из ${n}, на ${n-k} места нет.`+(r>0?` Если уплотнить, войдёт ещё ${r}.`:''),1)}else say('');commit()});
+on('auto',()=>{const tr=cur(),g=[[[],int('e1'),int('f1')]];if(tr.wall)g.push([[],int('e2'),int('f2')]);const r=layout(tr,g);sel.clear();if(r)say(r,1);else{say('');document.querySelectorAll('.pop').forEach(d=>d.open=false);commit()}});
+on('re',()=>{const tr=cur(),r=layout(tr,parts(tr).map(p=>[p,num(p,'eur'),num(p,'fin')]));if(r)say(r,1);else{say('');commit()}});
+on('press',()=>{const tr=cur();for(let k=0;k<2;k++)for(const p of[...tr.ps].sort((a,b)=>a.y-b.y)){const lo=tr.wall&&p.y>=tr.wall-.5?tr.wall:0;
+    const ys=[lo,...tr.ps.filter(q=>q!==p).map(bot)].filter(y=>y>=lo&&y<p.y).sort((a,b)=>b-a);let b=p.y;
+    for(const y of ys){if(tr.ps.some(q=>q!==p&&q.x<p.x+dim(p)[0]-.5&&p.x<q.x+dim(q)[0]-.5&&bot(q)>y+.5&&q.y<b-.5))break;b=y}p.y=b}
+  say('Прижато к кабине'+(tr.wall?' и к стенке.':'.'));commit()});
+on('k1',()=>{cur().wall=0;say('');commit()});
+on('k2',()=>{const tr=cur();if(tr.wall)return;const y=wallNear(tr,WMAX);if(y==null){say('Стенку поставить негде: нет ровной линии между рядами. Нажмите «Уплотнить».',1);return}tr.wall=y;say(y<WMAX-1?`Стенка встала на ${m(y)} — ближайшая ровная линия между рядами.`:'');commit()});
+const chosen=()=>cur().ps.filter(p=>sel.has(p.id));
+$('sw-sel').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){chosen().forEach(p=>p.c=c);commit()}});
+$('sel-lab').addEventListener('input',e=>{chosen().forEach(p=>p.label=e.target.value.trim());draw()});$('sel-lab').addEventListener('change',commit);
+function rotate(){turn();commit()}
+function turn(){const tr=cur(),a=chosen().sort((p,q)=>p.y-q.y||p.x-q.x);
+  if(a.length>1){const y0=box(a).y,was=a.map(p=>({x:p.x,y:p.y,o:p.o})),q={wall:tr.wall,ps:tr.ps.filter(p=>!sel.has(p.id))};   // группу ставим заново от её верхнего края
+    for(const p of a){const o=p.o==='L'?'C':'L',z=first(q,p.t,o,!tr.wall?0:p.y<tr.wall-.5?1:2,y0);
+      if(!z){a.forEach((p,i)=>Object.assign(p,was[i]));say('Не повернуть: на всю группу не хватает места.',1);return}
+      Object.assign(p,z,{o});q.ps.push(p)}
+    say('');return}
+let bad=0;for(const p of chosen()){const o=p.o;p.o=o==='L'?'C':'L';if(!ok(tr,p)){const s=near(tr,p,null,125);if(s)Object.assign(p,s);else{p.o=o;bad++}}}say(bad?`Не повернуть: рядом нет места (${bad}).`:'',bad)}
+function remove(){const tr=cur();tr.ps=tr.ps.filter(p=>!sel.has(p.id));sel.clear();say('');commit()}
+on('del',remove);
+on('same',()=>{const c=chosen();cur().ps.forEach(p=>{if(c.some(q=>q.t===p.t&&q.label===p.label&&q.c===p.c))sel.add(p.id)});draw()});
+on('undo',()=>go(past,next));on('redo',()=>go(next,past));
+on('new',()=>{S.trs.push({wall:0,ps:[]});S.act=S.trs.length-1;sel.clear();say('');commit();stage.scrollLeft=1e5});
+on('dup',()=>{const c=JSON.parse(JSON.stringify(cur()));c.ps.forEach(p=>p.id=uid++);S.trs.splice(++S.act,0,c);sel.clear();say('Копия стоит рядом и выбрана.');commit()});
+on('clr',()=>{cur().ps=[];sel.clear();say('');commit()});
+on('rm',()=>{S.trs.splice(S.act,1);S.act=Math.max(0,S.act-1);sel.clear();say('');commit()});
+on('txt',()=>{const tr=cur(),q=(ps)=>{const g={};ps.forEach(p=>{const k=`${p.t} ${p.t==='eur'?'120×80':'120×100'}${p.label?' '+p.label:''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,v])=>`${v} × ${k}`).join(', ')||'пусто'},end=Math.max(0,...tr.ps.map(bot));
+  const t=`Паллет: ${tr.ps.length}. `+(tr.wall?parts(tr).map((p,i)=>`${i+1}-я камера${i?' (у дверей)':' (у кабины)'}: ${q(p)}`).join('. ')+`. Стенка: ${m(tr.wall)} от передней`:q(tr.ps))+`. Занято ${m(end)}, свободно ${m(L-end)}.`;
+  navigator.clipboard.writeText(t).then(()=>say('Скопировано: '+t)).catch(()=>say(t))});
+addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();cur().ps.forEach(p=>sel.add(p.id));draw();return}
+  if((e.ctrlKey||e.metaKey)&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();e.code==='KeyY'||e.shiftKey?go(next,past):go(past,next);return}
+  if(e.ctrlKey||e.metaKey||!sel.size)return;
+  if(k==='delete'||k==='backspace'){e.preventDefault();remove()}else if(e.code==='KeyR')rotate();else if(k==='escape'){sel.clear();draw()}});
+document.addEventListener('pointerdown',e=>document.querySelectorAll('.pop[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+on('txt',()=>$('txt').closest('details').open=false);
+addEventListener('resize',()=>{if(!drag)draw()});
+
+/* ---------- шаблоны: общие для всех диспетчеров, /api/pallet-templates ---------- */
+let TM=[],canDel=false,ready=false;
+const tmsg=(t,bad)=>{$('tm-msg').textContent=t;$('tm-msg').style.color=bad?'var(--bad)':'';$('tm-msg').hidden=!t};
+const defC=t=>t==='eur'?COL[0]:COL[1];
+/* паллета в шаблоне — строка «eL80,120#rrggbb»: тип, L вдоль / C поперёк, x, y в см, цвет (если не обычный) */
+const clean=d=>({name:String(d.name||'Без названия'),wall:+d.wall||0,ps:(Array.isArray(d.ps)?d.ps:[]).slice(0,60).map(v=>/^([ef])([LC])([\d.]+),([\d.]+)(#[0-9a-f]{6})?$/i.exec(v)).filter(Boolean).map(q=>{const t=q[1]==='e'?'eur':'fin';return{t,o:q[2],x:+q[3],y:+q[4],c:q[5]||defC(t)}})});
+function tmDraw(){$('tm-list').innerHTML=TM.map((t,i)=>`<div class="tc"><button data-i="${i}" title="Поставить в выбранный прицеп${t.by?`. Сохранил: ${esc(t.by)}`:''}"><svg viewBox="0 0 ${W} ${L}">${t.ps.map(p=>{const[w,l]=dim(p);return`<rect x="${p.x+3}" y="${p.y+3}" width="${w-6}" height="${l-6}" fill="${p.c}" stroke="#111" stroke-width="7"/>`}).join('')}${t.wall?`<rect y="${t.wall-9}" width="${W}" height="18" fill="#d32f2f"/>`:''}</svg><span>${esc(t.name)}</span></button>${canDel?`<button class="x" data-x="${i}" aria-label="Удалить шаблон ${esc(t.name)}">×</button>`:''}</div>`).join('')}
+const tmSame=()=>TM.find(t=>t.name.toLowerCase()===$('tm-name').value.trim().toLowerCase());
+const tmBtn=()=>{const x=tmSame(),busy=x&&!x.own;$('tm-add').textContent=x&&x.own?'Заменить':'Сохранить';$('tm-add').disabled=!ready||busy||!cur().ps.length;
+  if(ready)tmsg(busy?'Такое название уже есть — возьмите другое.':'',busy)};
+async function tmApi(method,path,body){                         // список на экране меняем только по ответу сервера
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const q=await fetch('/api/pallet-templates'+(path||''),{method,signal:c.signal,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}),d=await q.json();
+    if(!q.ok||!Array.isArray(d.templates))throw new Error(d.error||'База не ответила');
+    canDel=!!d.can_del;TM=d.templates.map(x=>({...clean(x),id:String(x.id),own:!!x.own,by:x.by||''}));ready=true;tmDraw()}
+  catch(e){throw new Error(e.name==='AbortError'||e instanceof SyntaxError||e instanceof TypeError?'Сервер не ответил, попробуйте ещё раз.':e.message)}
+  finally{clearTimeout(t)}}
+const tmName=()=>{const q=cur().ps,e=num(q,'eur'),f=num(q,'fin');let nm=q.length?(e&&f?`${q.length}: ${e} eur + ${f} fin`:`${q.length} ${e?'eur':'fin'}`)+(cur().wall?`, камеры ${parts(cur()).map(p=>p.length).join(' + ')}`:''):'';
+  $('tm-name').value=nm;for(let k=2;nm&&tmSame();k++)$('tm-name').value=`${nm} (${k})`;tmBtn()};
+$('tm').addEventListener('toggle',async()=>{if(!$('tm').open)return;tmName();const was=$('tm-name').value;
+  if(!ready)tmsg('Загружаю…');try{await tmApi('GET');if($('tm-name').value===was)tmName();else tmBtn()}catch(e){tmsg(e.message,1)}});
+$('tm-name').addEventListener('input',tmBtn);
+$('tm-list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x!=null){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Удалить?';return}
+    b.disabled=true;try{await tmApi('DELETE','/'+encodeURIComponent(TM[+b.dataset.x].id));tmBtn()}catch(e){tmDraw();tmsg(e.message,1)}return}
+  const t=TM[+b.dataset.i],tr=cur();tr.ps=t.ps.map(p=>({...p,id:uid++,label:''}));tr.wall=t.wall;sel.clear();say('');$('tm').open=false;commit()});
+on('tm-add',async()=>{const name=$('tm-name').value.trim(),tr=cur();if(!name){tmsg('Впишите название.',1);return}
+  $('tm-add').disabled=true;
+  try{await tmApi('POST','',{name,wall:tr.wall||0,ps:tr.ps.map(p=>p.t[0]+p.o+Math.round(p.x*10)/10+','+Math.round(p.y*10)/10+(p.c===defC(p.t)?'':p.c))});tmBtn();tmsg('Сохранено: '+name)}
+  catch(e){tmBtn();tmsg(e.message,1)}});
+
+function start(){try{const s=localStorage.getItem(KEY);s?load(s):S=blank()}catch(e){S=blank()}
+  base=pack();draw()}
+start();
+window.__t={plan,get S(){return S},ok};   // для проверок
+}
+</script></body></html>
