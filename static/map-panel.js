@@ -42,6 +42,7 @@ Fleet ETA Tracker — «Карта 2.0» (v3.26): карта Флота в вы�
     body.classList.add("map-open");
     try { localStorage.setItem(OPEN_KEY, "1"); } catch (e) { /* ignore */ }
     setTimeout(refreshMap, 280);
+    setTimeout(() => { if (window.TripTrack) window.TripTrack.select(); }, 600);   // путь выбранной строки
   }
   function close() {
     if (!panel.classList.contains("open")) return;

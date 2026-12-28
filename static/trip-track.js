@@ -1,11 +1,11 @@
 /*
-«Пройденный путь» на карте Флота: кнопка над картой для выбранной строки. Факт (Mapon) — зелёным поверх обычного маршрута
-(серый пунктир), крюк от 20 км — красным с «+N км», лишние стоянки — оранжевые кружки. Грузим только по клику
-(/api/trip-track). Только показ: ETA и ✓ не меняет.
+«Пройденный путь» на карте Флота: рисуется сам по клику на строке (карта открыта), сводка — над картой. Факт (Mapon) — зелёным поверх обычного маршрута
+(серый пунктир), крюк от 20 км — красным с «+N км», лишние стоянки — оранжевые кружки. Запрос
+(/api/trip-track) — только по выбранной строке. Только показ: ETA и ✓ не меняет.
 */
 (function () {
   const OFF_DEG = 0.045;   // ~5 км: дальше от обычного маршрута — красным (только на перегоне с крюком)
-  let rowId = null, on = false, busy = false, seq = 0, shapes = [], box = null, btn = null, info = null;
+  let rowId = null, key = "", seq = 0, shapes = [], box = null, info = null;
 
   const request = (id) => {
     const row = rows.find((r) => r.id === id);
@@ -27,28 +27,23 @@
     if (box || !map || !window.google) return;
     box = document.createElement("div");
     box.className = "tt-box";
-    box.innerHTML = '<button type="button" class="tt-btn">Пройденный путь</button><div class="tt-info" hidden></div>';
-    btn = box.firstChild; info = box.lastChild;
-    btn.addEventListener("click", () => { on ? hide() : show(); });
+    box.innerHTML = '<div class="tt-info" hidden></div>';
+    info = box.firstChild;
     map.controls[google.maps.ControlPosition.TOP_CENTER].push(box);
   }
   function clear() { shapes.forEach((s) => s.setMap(null)); shapes = []; }
   function say(html) { info.innerHTML = html; info.hidden = !html; }
-  function hide() { seq++; on = busy = false; clear(); say(""); btn.classList.remove("on"); }
+  function hide() { seq++; key = ""; clear(); say(""); }
 
-  async function show() {
-    const body = request(rowId), my = ++seq;
-    if (!body || busy) return;
-    on = busy = true;
-    btn.classList.add("on");
+  async function show(body, fit) {
+    const my = ++seq;
     say("загружаю…");
     let d;
     try { d = await fetch("/api/trip-track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()); }
     catch (e) { d = { error: "нет связи" }; }
-    if (my !== seq) return;      // строку сменили или выключили, пока грузили
-    busy = false;
+    if (my !== seq) return;      // строку сменили, пока грузили
     if (d.error) { say(escapeAttr(d.error)); return; }
-    draw(d);
+    draw(d, fit);
   }
 
   const line = (opts) => { const l = new google.maps.Polyline(Object.assign({ map }, opts)); shapes.push(l); return l; };
@@ -56,7 +51,7 @@
   const when = (sec) => new Date(sec * 1000).toLocaleString("ru-RU", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const STOP = { stop: "Стоянка", rest: "Отдых дольше нормы на", week: "Недельный дольше нормы на" };
 
-  function draw(d) {
+  function draw(d, fit) {
     clear();
     const enc = google.maps.geometry.encoding, bounds = new google.maps.LatLngBounds();
     d.legs.forEach((g) => {
@@ -97,18 +92,29 @@
     say("Пройдено <b>" + d.km + " км</b> · крюки: <b class=\"" + (d.extra_km ? "bad" : "") + "\">" + (d.extra_km ? "+" + d.extra_km + " км" : "нет") + "</b>" +
       " · лишние стоянки: <b class=\"" + (d.stops.length ? "warn" : "") + "\">" + (d.stops.length || "нет") + "</b>" +
       (skip.length ? "<br><small>км не сравнивали: " + skip.join(", ") + "</small>" : ""));
-    if (!bounds.isEmpty()) map.fitBounds(bounds, 60);
+    // путь не помещается — отдаляем ровно настолько, чтобы остался и текущий вид (только при выборе строки)
+    const v = map.getBounds();
+    if (fit && v && !bounds.isEmpty() && !(v.contains(bounds.getNorthEast()) && v.contains(bounds.getSouthWest()))) map.fitBounds(bounds.union(v), 0);
   }
 
-  // из drawRoute: сменили строку — путь убираем; у той же строки (автообновление) оставляем
+  // из drawRoute и при открытии карты: та же строка и те же точки — не перезапрашиваем (свежий трек — раз в 10 мин)
   window.TripTrack = {
     select(id) {
       mount();
       if (!box) return;
-      id = Number(id);
-      if (id !== rowId) { hide(); rowId = id; }
-      box.hidden = !request(id);
-      if (box.hidden && on) hide();
+      if (id != null) {
+        if (Number(id) !== rowId) hide();
+        rowId = Number(id);
+      }
+      if (!document.body.classList.contains("map-open")) return;
+      const body = request(rowId);
+      box.hidden = !body;
+      if (!body) { hide(); return; }
+      const next = JSON.stringify([rowId, body.unit, body.marks, body.points, body.swaps, body.corridor, Math.floor(Date.now() / 600000)]);
+      if (next === key) return;
+      const fit = key === "";
+      key = next;
+      show(body, fit);
     },
   };
 })();

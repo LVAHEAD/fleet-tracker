@@ -7,7 +7,7 @@ from fetat.config import GOOGLE_API_KEY
 from fetat.domain.ferries import find_ferry
 from fetat.domain.points import resolve_fleet_target
 from fetat.domain.trip_history import _ts, leg_segments, split_legs, track
-from fetat.domain.trip_track import DETOUR_KM, flag_stops, point_legs
+from fetat.domain.trip_track import DETOUR_KM, DETOUR_SHARE, flag_stops, point_legs
 from fetat.services.corridors import fleet_waypoints_resolved
 from fetat.utils.log import warn
 
@@ -104,7 +104,7 @@ def trip_track(unit, unit_name, units, texts, marks, moments, start, now, left_k
         plan_km, plan = _plan(coords[n_from - 1:to], corridor)
         done_km = km + left_km if current and left_km is not None else None if current else km
         extra = done_km - plan_km if plan_km is not None and done_km is not None else None
-        flag = extra is not None and extra >= DETOUR_KM
+        flag = extra is not None and extra >= max(DETOUR_KM, DETOUR_SHARE * plan_km)
         if flag:
             extra_sum += extra
         legs.append({"from": n_from, "to": to, "current": current, "km": round(km), "path": path, "plan": plan,

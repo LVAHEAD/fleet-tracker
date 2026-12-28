@@ -27,6 +27,10 @@ class FlagStops(unittest.TestCase):
     def test_point_port_and_short_are_skipped(self):
         self.assertEqual(self.kinds(seg("B", 0, 2, POINT), seg("S", 3 * H, 2), seg("B", 6 * H, 3, PORT), seg("P", 10 * H, 0.4)), [])
 
+    def test_short_ferry_wait_is_skipped(self):
+        puttgarden = (54.49924, 11.22401)
+        self.assertEqual(self.kinds(seg("B", 0, 3, puttgarden)), [])
+
     def test_rest_over_norm(self):
         self.assertEqual(self.kinds(seg("R", 0, 11.4), seg("R", 20 * H, 13)), [("rest", 1.5)])
 

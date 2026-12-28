@@ -99,6 +99,51 @@
 
   // ---------- загрузка и фильтры ----------
   // «Все» (период не задан) дальше загруженного сами не читаем — по 100 кнопкой «Подгрузить ещё»; задано только «по» — месяц до этой даты, дальше тоже кнопкой
+  // свой календарь вместо браузерного: неделя всегда с понедельника, дата — «дд.мм.гггг», ISO — в data-iso
+  const ru = (v) => (v ? v.split("-").reverse().join(".") : "");
+  function dateField(el) {
+    let pop = null, y = 0, m = 0;
+    const close = () => { if (pop) { pop.remove(); pop = null; document.removeEventListener("mousedown", out, true); } };
+    const out = (e) => { if (e.target !== el && !pop.contains(e.target)) close(); };
+    const set = (v) => { el.dataset.iso = v; el.value = ru(v); close(); el.dispatchEvent(new CustomEvent("picked")); };
+    const draw = () => {
+      const off = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      let c = '<span class="sf-c sf-e"></span>'.repeat(off);
+      for (let d = 1; d <= days; d++) {
+        const k = iso(new Date(y, m, d, 12).getTime());
+        c += `<button type="button" class="sf-c${k === el.dataset.iso ? " sf-on" : ""}${k === iso(Date.now()) ? " sf-today" : ""}" data-k="${k}"><b>${d}</b></button>`;
+      }
+      const title = new Date(y, m, 1).toLocaleString("ru-RU", { month: "long" });
+      pop.innerHTML = `<div class="sf-head"><button type="button" class="sf-nav" data-m="-1">‹</button><span class="sf-title">${title[0].toUpperCase() + title.slice(1)} ${y}</span><button type="button" class="sf-nav" data-m="1">›</button></div>`
+        + `<div class="sf-wd">${["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((w) => `<span>${w}</span>`).join("")}</div><div class="sf-grid">${c}</div>`
+        + `<div class="sf-foot"><button type="button" class="sf-today-btn" data-k="${iso(Date.now())}">Сегодня</button><button type="button" class="sf-reset" data-k="">Очистить</button></div>`;
+    };
+    el.addEventListener("click", () => {
+      if (pop) return;
+      const b = el.dataset.iso ? new Date(el.dataset.iso + "T12:00") : new Date();
+      y = b.getFullYear(); m = b.getMonth();
+      pop = document.createElement("div"); pop.className = "slot-flt-pop"; document.body.appendChild(pop); draw();
+      const r = el.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
+      pop.style.top = r.bottom + 4 + "px";
+      pop.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const t = e.target.closest("button");
+        if (!t) return;
+        if (t.dataset.m) { const d = new Date(y, m + Number(t.dataset.m), 1); y = d.getFullYear(); m = d.getMonth(); draw(); }
+        else set(t.dataset.k);
+      });
+      document.addEventListener("mousedown", out, true);
+    });
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Tab") close(); });
+    el.addEventListener("change", () => {          // набрали руками: дд.мм или дд.мм.гггг
+      const x = /^\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\s*$/.exec(el.value);
+      const d = x && new Date(+(x[3] || new Date().getFullYear()), x[2] - 1, +x[1], 12);
+      if (d && d.getDate() === +x[1]) set(iso(d.getTime()));
+      else if (!el.value.trim()) set("");
+      else el.value = ru(el.dataset.iso);
+    });
+  }
   const allMode = () => !st.per && !st.d1;
   const wantSince = () => (st.d1 ? new Date(st.d1 + "T00:00").getTime() - DAY : st.d2 ? new Date(st.d2 + "T00:00").getTime() - 31 * DAY
     : st.per ? Date.now() - (st.per + 1) * DAY : Math.min(low, Date.now() - 32 * DAY));
@@ -165,7 +210,7 @@
     $("ar-cl").value = st.cl;
     $("ar-swp").classList.toggle("on", st.swp);
     $("ar-nd").classList.toggle("on", st.nd);
-    $("ar-d1").value = st.d1; $("ar-d2").value = st.d2;
+    ["d1", "d2"].forEach((k) => { $("ar-" + k).dataset.iso = st[k]; $("ar-" + k).value = ru(st[k]); });
     if ($("ar-q").value !== st.q) $("ar-q").value = st.q;
   }
   function table() {
@@ -414,8 +459,9 @@
   // ---------- события ----------
   $("ar-q").addEventListener("input", (e) => go({ q: e.target.value }));
   $("ar-cl").addEventListener("change", (e) => go({ cl: e.target.value }));
-  $("ar-d1").addEventListener("change", (e) => go({ d1: e.target.value }));
-  $("ar-d2").addEventListener("change", (e) => go({ d2: e.target.value, per: e.target.value && !st.d1 ? 0 : st.per }));
+  dateField($("ar-d1")); dateField($("ar-d2"));
+  $("ar-d1").addEventListener("picked", (e) => go({ d1: e.target.dataset.iso }));
+  $("ar-d2").addEventListener("picked", (e) => go({ d2: e.target.dataset.iso, per: e.target.dataset.iso && !st.d1 ? 0 : st.per }));
   $("ar-per").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) go({ per: +b.dataset.p, d1: "", d2: "" }); });
   $("ar-dsp").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) go({ dsp: st.dsp === b.dataset.d ? "" : b.dataset.d }); });
   $("ar-swp").addEventListener("click", () => go({ swp: !st.swp }));

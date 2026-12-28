@@ -2168,8 +2168,6 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 /* «Пройденный путь» на карте Флота (static/trip-track.js) */
 .tt-box { margin-top: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 290px; }
 .tt-box[hidden] { display: none; }
-.tt-btn { padding: 6px 12px; border: 1px solid var(--blue); border-radius: 7px; background: #fff; color: var(--blue); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 5px rgba(0,0,0,.2); }
-.tt-btn:hover, .tt-btn.on { background: var(--blue); color: #fff; }
 .tt-info { padding: 6px 10px; border: 1px solid #d0d0d0; border-radius: 7px; background: #fff; font-size: 12.5px; line-height: 1.45; text-align: center; }
 .tt-info .bad { color: #d32f2f; }
 .tt-info .warn { color: #c46a00; }

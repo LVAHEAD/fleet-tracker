@@ -10,7 +10,7 @@
 .ar-flt { display: flex; flex-wrap: wrap; gap: 7px 10px; align-items: center; margin-bottom: 8px; }
 .ar-g { display: flex; gap: 4px; align-items: center; }
 .ar-flt input:not([type=checkbox]), .ar-flt select { height: 27px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; padding: 0 7px; font: inherit; font-size: 12px; background: #fff; color: inherit; }
-#ar-q { width: 230px; } #ar-cl { width: 150px; } .ar-flt input[type=date] { width: 122px; }
+#ar-q { width: 230px; } #ar-cl { width: 150px; } #ar-d1, #ar-d2 { width: 100px; cursor: pointer; }
 .ar-sum { margin: 0 0 8px; color: #444; }
 .ar-cw { position: relative; }
 .ar-cp { position: absolute; z-index: 15; left: 0; top: 31px; width: 260px; max-height: 70vh; overflow: auto; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.2); padding: 8px; }

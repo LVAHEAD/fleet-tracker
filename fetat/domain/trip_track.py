@@ -4,7 +4,7 @@
   - от 30 мин и это не положенный перерыв (до 75 мин после 3 ч езды с прошлой паузы);
   - суточный отдых дольше 11 ч + 30 мин (берём 11 ч, чтобы не помечать законный отдых);
   - недельный дольше 45 ч + 30 мин."""
-from fetat.domain.ferries import PORTS
+from fetat.domain.ferries import PORTS, TERMINALS
 from fetat.utils.geo import haversine_km
 
 STOP_MIN_SEC = 30 * 60
@@ -16,6 +16,7 @@ WEEKLY_OK_SEC = 45 * 3600 + 30 * 60
 NEAR_POINT_KM = 1.5
 NEAR_PORT_KM = 3.0
 DETOUR_KM = 20.0
+DETOUR_SHARE = 0.03          # на длинном плече крюк — не меньше 3 % плана
 
 
 def _near(pos, places, km):
@@ -25,7 +26,7 @@ def _near(pos, places, km):
 def flag_stops(segs, points):
     """segs — [(вид, нач, кон, км, (lat, lng) | None)] по времени (вид — как в trip_history.classify);
     points — [(lat, lng)] точек трипа. -> [{from, to, lat, lng, kind: "stop" | "rest" | "week", over}] (сек)."""
-    ports = [(p[0], p[1]) for p in PORTS.values()]
+    ports = [(p[0], p[1]) for p in PORTS.values()] + list(TERMINALS)
     out, drive = [], 0.0
     for k, a, b, _km, pos in segs:
         if k == "D":
