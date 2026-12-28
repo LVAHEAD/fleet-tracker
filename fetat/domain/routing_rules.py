@@ -135,6 +135,20 @@ def corridor_is_tie(cands):
     return bool(cands) and len(cands) > 1 and cands[1][2] - cands[0][2] <= cands[0][2] * CORRIDOR_TIE
 
 
+# v3.525 (решение Владимира 28.12): JYLHA (Любек) ↔ DELTA FLEISCH — через Bad Segeberg (B206, A7). Google строит план как
+# для легковой, местными дорогами через Bad Oldesloe (72 км против 92 у машины)
+JYLHA = (53.8995, 10.8063)
+DELTA_FLEISCH = (53.7379, 9.9844)
+BAD_SEGEBERG = (53.933, 10.27)      # на B206, из трека NV-8372 27.12
+PAIR_KM = 3.0
+
+
+def _segeberg_pair(a_lat, a_lng, b_lat, b_lng):
+    def near(lat, lng, p):
+        return lat is not None and lng is not None and haversine_km(lat, lng, p[0], p[1]) <= PAIR_KM
+    return any(near(a_lat, a_lng, x) and near(b_lat, b_lng, y) for x, y in ((JYLHA, DELTA_FLEISCH), (DELTA_FLEISCH, JYLHA)))
+
+
 def waypoints_label(waypoints):
     """v3.26: подпись правила для отрезка: «через Монблан», «паромы», «через Инсбрук» — для разбивки From → To."""
     wps = [tuple(p) for p in (waypoints or [])]
@@ -148,6 +162,8 @@ def waypoints_label(waypoints):
         return "через Фрежюс"
     if wps == [KUFSTEIN]:
         return "через Куфштайн"
+    if wps == [BAD_SEGEBERG]:
+        return "через Bad Segeberg"
     return "паромы"
 
 
@@ -215,8 +231,10 @@ def in_tyrol(lat, lng):
 
 
 def pick_waypoints_by_country(from_country, from_lat, from_lng, to_country, to_lat, to_lng):
-    """Точки маршрута по правилам; v3.325: отрезок между Тиролем и севером (Германия, Бенелюкс, Скандинавия,
+    """Точки маршрута по правилам; сначала — пары точек с заданной дорогой; v3.325: отрезок между Тиролем и севером (Германия, Бенелюкс, Скандинавия,
     Балтика…) — всегда через Куфштайн, а не Фернпасс / Арльберг (грузовые там не ездят)."""
+    if _segeberg_pair(from_lat, from_lng, to_lat, to_lng):
+        return [BAD_SEGEBERG]
     wp = _pick_waypoints_base(from_country, from_lat, from_lng, to_country, to_lat, to_lng)
     try:
         a, b = in_tyrol(from_lat, from_lng), in_tyrol(to_lat, to_lng)
