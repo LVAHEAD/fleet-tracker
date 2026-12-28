@@ -117,6 +117,44 @@ def fill_one(rid, find, now):
     return "ok"
 
 
+def preview(rid, now=None):
+    """Предварительная хронология только что завершённого трипа (27.12): то, что Mapon уже отдаёт. Ничего не пишем —
+    очередь позже соберёт окончательную. -> {unit, completed_at, hist, raw, track, has_track} или None (показать нечего)."""
+    from fetat.store.fleet_store import FLEET_DONE
+    now = now or time.time()
+    rec = FLEET_DONE.get(rid)
+    if not rec or rec.get("hist_state"):
+        return None
+    row, meta = json.loads(rec.get("row") or "{}"), json.loads(rec.get("meta") or "{}")
+    completed = int(rec.get("completed_at") or 0) / 1000
+    created = int(rec.get("created_at") or meta.get("created_at") or 0) / 1000
+    w = done_window(row, created, completed, now, json.loads(rec.get("hist_marks") or "[]"))
+    if not w:
+        return None
+    find = _find_by_name()
+    unit = find(row.get("unit"))
+    if not unit and not w["moments"]:
+        return None
+    out, parts = trip_history(unit, row.get("unit"), w["marks"], w["moments"], w["start"], w["end"], now, find)
+    if not any(g["raw"] for g in parts):
+        return None
+    out["flags"] = w["flags"]
+    trk = []
+    try:
+        for g in out.get("legs") or [{"unit": str(row.get("unit") or ""), "from": out["from"], "to": out["to"]}]:
+            a, b, u, raw = max(g["from"] / 1000, now - KEEP_SEC), g["to"] / 1000, find(g["unit"]), []
+            while u and a < b:
+                c = min(b, a + 7 * 86400)
+                raw += _route_list(u["unit_id"], a, c)
+                a = c
+            trk.append({"unit": g["unit"], "segs": track(raw, g["from"] / 1000, b)})
+    except Exception as e:          # без пути карта не нарисуется, хронология всё равно нужна
+        warn("trip-preview", e)
+        trk = []
+    return {"unit": str(row.get("unit") or ""), "completed_at": int(completed * 1000), "hist": out, "track": trk, "has_track": bool(trk),
+            "raw": [{"unit": g["unit"], "segs": compact(g["raw"], g["from"], g["to"])} for g in parts]}
+
+
 def chain_fields(rec, hist, find, now, units=None, memo=None):
     """Полная ли цепочка тягачей → поля fleet_done. hist_apart — по прицепу (domain/trip_archive.apart): груз едет в нём;
     пути прицепа нет (нет GPS, старше 31 суток) — hist_far: точки, где в момент ✓ не было тягача трипа."""

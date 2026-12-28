@@ -247,21 +247,27 @@
     $("ar-card").hidden = !t;
     if (!t) { $("ar-card").innerHTML = ""; return; }
     let h = hist.get(id) || null, err = "";
-    card(t, h, t.state === "ok" && !h ? "Загружаю хронологию…" : "");
+    if (h && h.prelim) h = null;      // предварительную перезапрашиваем: могла появиться окончательная
+    card(t, h, t.state !== "none" && !h ? "Загружаю хронологию…" : "");
     $("ar-card").scrollTop = 0;
-    if (t.state !== "ok" || h) return;
+    if (t.state === "none" || h) return;
     try {
       const d = await fetch("/api/fleet/hist?track=1&id=" + encodeURIComponent(id)).then((r) => r.json());
       if (!d.ok) throw new Error(d.error || "нет ответа");
       h = d;
       if (hist.size > 60) hist.clear();
       hist.set(id, h);
-    } catch (e) { err = "Не удалось загрузить хронологию: " + e.message; }
+    } catch (e) { if (t.state === "ok") err = "Не удалось загрузить хронологию: " + e.message; }
     if (st.id === id) card(t, h, err);
   }
   function card(t, d, msg) {
     const h = d && d.hist, W = [];
     curHist = h || null;
+    const pre = !!(d && d.prelim);
+    if (pre) {
+      t = Object.assign({}, t, { tot: h.tot, from: h.from, to: h.to });
+      W.push("Предварительная хронология: по данным Mapon на сейчас. Окончательная соберётся примерно через 6 часов после завершения.");
+    }
     if (t.flags.includes("cut")) W.push("Начало трипа было старше 31 суток: Mapon его уже не отдал, история неполная.");
     if (t.flags.includes("chain")) W.push("Цепочка неполная: между перецепами не хватает смены тягача.");
     if (t.apart && t.apart.km) {
@@ -272,7 +278,7 @@
         " до тягача трипа. Груз там вёз другой тягач, смену не отметили: км, езда и путь могут быть не по этому грузу.");
     }
     if (t.flags.includes("created")) W.push("Пройдена одна точка: история начинается с момента, когда завели трип.");
-    if (t.state !== "ok") W.push(t.state === "none" ? "Хронологии нет: Mapon не отдал данных по этой машине." : Date.now() - t.at < 2 * DAY ? "Хронология появится примерно через 6 часов после завершения." : "Хронологии нет: трип завершён раньше, чем мы начали её хранить.");
+    if (t.state !== "ok" && !pre) W.push(t.state === "none" ? "Хронологии нет: Mapon не отдал данных по этой машине." : Date.now() - t.at < 2 * DAY ? "Хронология появится примерно через 6 часов после завершения." : "Хронологии нет: трип завершён раньше, чем мы начали её хранить.");
     if (msg) W.push(msg);
     let s = `<div class="ar-ch"><h2>${E(t.unit) || "—"}${t.trl ? " · " + E(t.trl) : ""}</h2><button type="button" class="ar-x" data-x title="Закрыть">×</button></div>` +
       `<div class="ar-meta">${[E(t.cl), E(t.ref)].filter(Boolean).join(" · ") || "без клиента"} · ${tag(t)}${t.team ? " · экипаж" : ""}<br><span class="ar-mut">Завершён ${ft(t.at)}${t.tot ? ` · в пути ${ft(t.from)} – ${ft(t.to)} (${dhm(dur(t))})` : ""}</span></div>` +

@@ -90,6 +90,19 @@ class FillTest(unittest.TestCase):
         j = A.app.test_client().get("/api/fleet/hist?id=1").get_json()
         self.assertEqual(j["hist"]["tot"]["km"], 500)
 
+    def test_preview_before_final(self):
+        self._done("1", t("2026-12-21 09:00"))
+        with mock.patch.object(trip_hist, "_route_list", return_value=RAW):
+            j = A.app.test_client().get("/api/fleet/hist?track=1&id=1").get_json()
+        self.assertEqual((j["prelim"], j["hist"]["tot"]["km"]), (True, 500))
+        self.assertFalse(FLEET_DONE.get("1").get("hist_state"))      # ничего не записано, очередь соберёт сама
+        self.assertIsNone(FLEET_HIST.get("1"))
+
+    def test_preview_empty_is_404(self):
+        self._done("1", t("2026-12-21 09:00"))
+        with mock.patch.object(trip_hist, "_route_list", return_value=[]):
+            self.assertEqual(A.app.test_client().get("/api/fleet/hist?id=1").status_code, 404)
+
     def test_mapon_error_retries(self):
         self._done("1", t("2026-12-21 09:00"))
         with mock.patch.object(trip_hist, "_route_list", side_effect=RuntimeError("limit")):

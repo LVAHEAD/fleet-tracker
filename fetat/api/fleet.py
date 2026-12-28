@@ -167,8 +167,13 @@ def api_fleet_hist():
     """v3.493: ?id= — сохранённая хронология завершённого трипа: hist (как /api/trip-history) и raw — отрезки Mapon;
     &track=1 — ещё и путь по дорогам (v3.494): [{unit, segs: [[нач, кон, polyline]]}]."""
     try:
-        rec = FLEET_HIST.get(_fleet_rid(request.args.get("id")))
+        rid = _fleet_rid(request.args.get("id"))
+        rec = FLEET_HIST.get(rid)
         if rec is None:
+            from fetat.services.trip_hist import preview
+            pre = preview(rid)          # только что завершённый — что Mapon уже отдаёт, без записи
+            if pre:
+                return jsonify({**pre, "ok": True, "prelim": True})
             return jsonify({"ok": False, "error": "хронологии нет"}), 404
         trk = {"track": json.loads(rec.get("track") or "[]")} if request.args.get("track") else {}
         return jsonify({**trk, "has_track": bool(rec.get("track")), "ok": True, "unit": rec.get("unit"), "at": rec.get("at"), "completed_at": rec.get("completed_at"),
