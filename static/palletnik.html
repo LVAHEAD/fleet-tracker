@@ -105,7 +105,7 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 <div id="ghost"></div>
 <script>
 {
-const W=240,L=1331,WMAX=1080,WMIN=80,TIGHT=15,KEY='fetat-load-v1';
+const W=240,L=1331,WMAX=1080,WMIN=80,TIGHT=15,UNIT=[148,233],KEY='fetat-load-v1';
 const T={eur:80,fin:100},COL=['#ffe699','#00a3e0','#fff2cc','#ffee00','#dcebf7','#f8cbad','#b7dfa5','#d9c7ee'];
 /* ---------- языки: РУ / EN / ES; в аппе по умолчанию русский, по общей ссылке — язык браузера ---------- */
 const PUB=!/(\.run\.app|^localhost|^127\.0\.0\.1)$/.test(location.hostname);     // открыт не из аппы: шаблоны только в этом браузере
@@ -133,7 +133,7 @@ help:['<ul><li><b>Верхний уголок</b> — повернуть (или
 '<ul><li><b>Esquina superior</b> — girar (o R)</li><li><b>Esquina «+»</b> — arrastrar para multiplicar</li><li><b>Ctrl + arrastrar</b> — copiar un palet</li><li><b>Ctrl + clic</b> — seleccionar otro</li><li><b>Mayús + clic</b> — seleccionar un rango</li><li><b>Ctrl + A</b> — seleccionar todo</li><li><b>Supr</b> — eliminar</li></ul><p>Frigorífico 13,31 × 2,46 m (Krone; Schmitz mide 9 cm más). Tabique como máximo a 10,8 m: la cámara 2 admite al menos 2 filas de 3 eur.</p>'],
 m:['м','m','m'],no1:['Не влезает: 1-й камере нужно {0}, а стенка — не дальше {1}.','Does not fit: chamber 1 needs {0}, but the wall can be at most at {1}.','No cabe: la cámara 1 necesita {0} y el tabique puede estar como máximo a {1}.'],
 no2:['Не влезает: нужно {0}, не хватает {1}.','Does not fit: needs {0}, {1} short.','No cabe: se necesitan {0}, faltan {1}.'],
-cab:['кабина','cab','cabina'],doors:['двери','doors','puertas'],rot:['Повернуть: нажать или потянуть','Rotate: click or drag','Girar: clic o arrastrar'],mult:['Размножить: потянуть вниз или вбок','Multiply: drag down or sideways','Multiplicar: arrastrar hacia abajo o al lado'],
+cab:['кабина','cab','cabina'],unit:['холодилка','cooling unit','evaporador'],doors:['двери','doors','puertas'],rot:['Повернуть: нажать или потянуть','Rotate: click or drag','Girar: clic o arrastrar'],mult:['Размножить: потянуть вниз или вбок','Multiply: drag down or sideways','Multiplicar: arrastrar hacia abajo o al lado'],
 empty:['Пусто','Empty','Vacío'],tight:['Впритык, плотно','Very tight','Muy justo'],fits:['Влезает','Fits','Cabe'],pcs:['{0} шт.','{0} pcs','{0} uds.'],free:['Свободно','Free','Libre'],more:['войдёт ещё {0}','room for {0} more','caben {0} más'],or:[' или ',' or ',' o '],camN:['{0}-я камера {1}: {2} шт.','Chamber {0}, {1}: {2} pcs','Cámara {0}, {1}: {2} uds.'],
 along:['вдоль','lengthwise','a lo largo'],across:['поперёк','crosswise','a lo ancho'],noCopy:['Рядом нет места для копии.','No room nearby for a copy.','No hay sitio al lado para una copia.'],added:['Добавлено: {0}.','Added: {0}.','Añadidos: {0}.'],
 copyNo:['Туда копия не встаёт.','The copy does not fit there.','La copia no cabe ahí.'],back:['Туда не встаёт — вернул на место.','Does not fit there — moved back.','No cabe ahí: vuelve a su sitio.'],noPlace:['Здесь нет места для этой паллеты.','No room for this pallet here.','Aquí no hay sitio para este palet.'],
@@ -233,6 +233,7 @@ function svg(tr,i){let g='';
   g+=`${i===S.act?`<text x="${W/2}" y="-34" font-size="21" fill="var(--dim)" text-anchor="middle">${I('cab')}</text><text x="${W/2}" y="${L+26}" font-size="21" fill="var(--dim)" text-anchor="middle">${I('doors')}</text>`:""}`;
   for(const p of tr.ps){const[w,l]=dim(p),s=p.label||p.t,on=i===S.act&&sel.has(p.id);
     g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${p.t}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
+  if(tr.wall)g+=`<g pointer-events="none"><rect x="6" y="${L-UNIT[1]}" width="${W-12}" height="${UNIT[1]-UNIT[0]}" rx="6" fill="#2f6fd6" fill-opacity=".08" stroke="#2f6fd6" stroke-width="3" stroke-dasharray="12 8"/><text x="${W/2}" y="${L-(UNIT[0]+UNIT[1])/2}" font-size="21" fill="#2f6fd6" text-anchor="middle" dominant-baseline="central">${I('unit')}</text></g>`;   // холодилка под потолком: паллетам не мешает
   if(tr.wall)g+=`<g class="wall" data-wall="1" transform="translate(0,${tr.wall})"><rect x="-32" y="-22" width="${W+64}" height="44" fill="transparent"/><rect x="-32" y="-5" width="${W+64}" height="10" fill="#d32f2f"/><rect x="${W/2-24}" y="-11" width="48" height="22" rx="8" fill="#d32f2f" stroke="#fff" stroke-width="3"/></g>`;
   if(i===S.act&&sel.size){const b=box(tr.ps.filter(p=>sel.has(p.id))),q=Math.min(10/K,27),z=(c,x,y,t,d)=>`<g class="h ${c}" data-h="${c}" transform="translate(${x},${y})"><title>${t}</title><circle r="${q*1.5}" style="opacity:0"/><circle r="${q}" stroke-width="${q*.18}"/><path stroke-width="${.2*10}" transform="scale(${q/10})" d="${d}"/></g>`;
     if(b)g+=z('rot',b.x+b.w,b.y,I('rot'),'M4.6 -2.6A5.2 5.2 0 1 0 5.2 1M5 -6V-2.4H1.4')+z('dup',b.x+b.w,b.y+b.l,I('mult'),'M0 -5V5M-5 0H5')}
