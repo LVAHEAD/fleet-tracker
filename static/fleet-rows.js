@@ -673,12 +673,17 @@ function weeklyOverHtml(w, etaStr, delivery) {
   const e = parseEta(etaStr);
   if (!e) return "";
   const fmt = (ts) => new Date(ts * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  let ws = null;   // начало окна выгрузки
+  try { const w0 = delivery ? parseDeliveryWindow(delivery) : null; ws = w0 && w0.start ? w0.start.getTime() : null; } catch (x) { ws = null; }
+  // отдых целиком помещается между приездом и окном (решение Владимира 27.12) — не опоздун: зелёная метка «via 24ка / 45ка»
+  const wait = w.rest_since ? Math.max(0, (w.rest_since + w.need) * 1000 - Date.now()) : w.need * 1000;
+  if (ws != null && (w.rest_since || e.getTime() > dl * 1000 || ws > dl * 1000) && e.getTime() + wait <= ws) {
+    return ` <span class="wk-via" title="${escapeHtml(`Недельный отдых (${Math.round(w.need / 3600)}ка) помещается до окна выгрузки (${fmt(ws / 1000)}): приезд с отдыхом — ${fmt((e.getTime() + wait) / 1000)}. ${w.rest_since ? `Стоит с ${fmt(w.rest_since)}` : `Начать не позже ${fmt(dl)}`}`)}">⚠ via ${Math.round(w.need / 3600)}ка</span>`;
+  }
   if (w.rest_since) {   // встали вовремя, но недельный ещё не отстояли — ETA без этого отдыха, поэтому метка остаётся
     return ` <span class="wk-over" title="${escapeHtml(`Стоит с ${fmt(w.rest_since)}, недельный отдых (${Math.round(w.need / 3600)}ка) закончится ${fmt(w.rest_since + w.need)}. ETA этот отдых не учитывает; уедет раньше — недельный не выполнен (срок был ${fmt(dl)})`)}">⚠ ${Math.round(w.need / 3600)}ка</span>`;
   }
   if (e.getTime() <= dl * 1000) {
-    let ws = null;
-    try { const w0 = delivery ? parseDeliveryWindow(delivery) : null; ws = w0 && w0.start ? w0.start.getTime() : null; } catch (x) { ws = null; }
     if (ws == null || ws <= dl * 1000) return "";
     return ` <span class="wk-over" title="${escapeHtml(`Недельный отдых (${Math.round(w.need / 3600)}ка) должен начаться до ${fmt(dl)} — раньше начала окна выгрузки (${fmt(ws / 1000)}). Приедет ${fmt(e.getTime() / 1000)}, до окна ждать нельзя: отдых начнётся раньше, выгрузиться в окно не успеть`)}">⚠ ${Math.round(w.need / 3600)}ка</span>`;
   }

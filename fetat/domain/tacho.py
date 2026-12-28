@@ -153,7 +153,8 @@ def weekly_rest_info(tacho, now_ts=None):
     # следующий 45ка, даже если Mapon пишет 24 (раньше, v3.233, — только если срок попадал на следующую неделю)
     # Срок (dl) — тоже по цепочке Truck Info, самый ранний в экипаже: Mapon при идущем отдыхе или просрочке сдвигает свой
     # на «последний отдых + 6 суток», хотя недельного не было, и предупреждение пропадало (OI-7554, 27.12). Нет истории — срок Mapon
-    nx = [x for x in _weekly_next_crew(tacho, now) if x]
+    crew_nx = _weekly_next_crew(tacho, now)
+    nx = [x for x in crew_nx if x]
     if nx:
         out["dl"] = int(min(x["dl"] for x in nx))
         if now > out["dl"] and all(x["rest_since"] and x["rest_since"] <= out["dl"] for x in nx):
@@ -162,6 +163,10 @@ def weekly_rest_info(tacho, now_ts=None):
         red = next((x["reduced_at"] for x in nx if x["reduced_at"]), None)
         if red:
             out.update(rule45=True, need_mapon=out["need"], need=int(WEEKLY_FULL_SEC), reduced_at=red)
+    elif crew_nx and all(x and not x["reduced_at"] for x in crew_nx):
+        # Обратное расхождение (решение Владимира 27.12, ON-3917): по Truck Info прошлый недельный полный — сейчас хватит 24ки,
+        # даже если Mapon требует 45 (у него все отдыхи 24ки). Только когда история есть по каждому водителю
+        out.update(rule24=True, need_mapon=out["need"], need=int(WEEKLY_MIN_SEC))
     return out
 
 
@@ -864,8 +869,8 @@ def tacho_panel(tacho, sim=None, weekly=None, now_ts=None):
     rule45, need_mapon = False, None
     try:                                                  # v3.234: правило 45ка (как у значка у ETA) — и в плитке
         wr = weekly_rest_info(tacho, t)
-        if wr and wr.get("rule45"):
-            rule45, need_mapon, need = True, wr.get("need_mapon"), wr["need"]
+        if wr and (wr.get("rule45") or wr.get("rule24")):
+            rule45, need_mapon, need = bool(wr.get("rule45")), wr.get("need_mapon"), wr["need"]
     except Exception:
         pass
     rest_done = any(x.startswith("суточный отдых выполнен") for x in p["day"])

@@ -104,6 +104,17 @@ class V3233Rule45(unittest.TestCase):
         self.assertNotIn("rule45", r)
 
 
+class TruckInfoBeatsMapon(V3233Rule45):
+    def test_full_last_means_24_even_if_mapon_says_45(self):   # ON-3917
+        r = self._info([(3600, 46)], 3600, need=162000)
+        self.assertEqual((r["rule24"], r["need"], r["need_mapon"]), (True, 86400, 162000))
+
+    def test_reduced_last_keeps_45(self):
+        r = self._info([(3600, 30)], 3600, need=162000)
+        self.assertNotIn("rule24", r)
+        self.assertEqual(r["need"], 162000)
+
+
 class V3234Panel(unittest.TestCase):
     def test_panel_applies_rule45(self):
         t = crew([86400], [1_800_000_000])

@@ -1988,6 +1988,9 @@ body.tm .main-tabs:has(.in-notes.active) .main-tab-btn[data-tab="notes"] { backg
 .sl:has(.wk-over) .wk-rest { display: none; }   /* метка ⚠ дублирует плашку и не влезает в узкую колонку ETA */
 .sl:has(.wk-over) { color: #c0392b; }
 .sl:has(.wk-over) .eta-x-t { font-weight: 600; }
+/* отдых помещается до окна выгрузки — зелёная метка без мигания, строка не красная */
+.wk-via { display: inline-block; font-size: 9px; font-weight: 600; color: #fff; background: #1e8e5a; border: 1px solid #1e8e5a; border-radius: 3px; padding: 0 2px; line-height: 11px; margin-left: 3px; flex: none; white-space: nowrap; }
+.sl:has(.wk-via) .wk-rest { display: none; }
 @keyframes wk-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .wk-over { animation: none; } }
 
@@ -2119,6 +2122,8 @@ body.list-on .own-flt, body.list-on button[data-flt] { opacity: .45; }   /* v3.4
 /* v3.427: слот плашки закреплён у правого края .sl (absolute) — не зависит от длины текста ETA; справа под него зарезервировано место */
 .eta-cell .sl { padding-right: 0; }   /* v3.431: плашка снова в потоке (margin-left: auto), текст сжимается и не лезет под неё */
 .eta-cell .sl > .wk-rest, .eta-cell .sl > .wk-over { position: static; transform: none; margin: 0 2px 0 auto; flex: none; width: 42px; height: 15px; padding: 0; box-sizing: border-box; text-align: center; line-height: 13px; white-space: nowrap; }   /* одна высота у серой и красной */
+
+.eta-cell .sl > .wk-via { position: static; transform: none; margin: 0 2px 0 auto; flex: none; height: 15px; line-height: 13px; box-sizing: border-box; }
 
 /* v3.429: кнопка ⊘/🚫/NB в строке ETA не сжимается (после резерва 58 px под плашку flex ужимал её до полоски) */
 .eta-cell .sl > .eta-nb { flex: none; }
