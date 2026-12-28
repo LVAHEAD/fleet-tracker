@@ -21,7 +21,7 @@
 .td-dlg .td-main:hover:not(:disabled) { background: #2459b0; }
 .td-p { display: inline-block; border-radius: 3px; padding: 0 5px; font-size: 11px; font-weight: 600; background: #e2f4ea; color: #1c7c4d; }
 .td-p.no { background: #fff4c2; border: 1px solid #ebd37a; color: #7a5c00; }
-.ar-docs { border-top: 1px solid #e6e8ec; margin-top: 8px; padding-top: 7px; }
+.ar-dh { margin-left: auto; display: flex; gap: 10px; align-items: center; align-self: center; font-weight: 400; }
 .td-h { display: flex; gap: 10px; align-items: center; margin-bottom: 5px; min-height: 27px; } .td-h b { font-weight: 600; }
 a.ar-btn { text-decoration: none; }
 .td-d { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; padding: 6px 0; border-top: 1px solid #e6e8ec; }
@@ -53,3 +53,4 @@ a.ar-btn { text-decoration: none; }
 .com-pop-docs button.td-d:hover { background: #eef4fd; }
 .com-pop-docs .td-n { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .com-pop-docs .td-n small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #777; font-size: 11px; }
+.ar-card summary small:empty { display: none; }

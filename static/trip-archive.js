@@ -263,7 +263,7 @@
   function card(t, d, msg) {
     const h = d && d.hist, W = [];
     curHist = h || null;
-    const pre = !!(d && d.prelim);
+    const pre = !!(d && d.prelim), own = t;      // own — сама запись списка (значок документов пишем в неё)
     if (pre) {
       t = Object.assign({}, t, { tot: h.tot, from: h.from, to: h.to });
       W.push("Предварительная хронология: по данным Mapon на сейчас. Окончательная соберётся примерно через 6 часов после завершения.");
@@ -288,7 +288,7 @@
       s += `<div class="ar-tot"><div><b>${km(x.km)}</b>км</div><div><b>${hm(x.D)}</b>езда</div><div><b>${hm(x.R)}</b>отдых</div><div><b>${hm(x.S)}</b>на точках</div><div><b>${hm(x.B)}</b>перерывы</div></div>` +
         `<div class="ar-bar">${["D", "R", "S", "B"].map((k) => `<i class="ar-k${k}" style="width:${x[k] / w * 100}%"></i>`).join("")}</div>`;
     }
-    s += '<div class="ar-docs" id="ar-docs"></div>';
+    s += blk("docs", `<span>Документы (<span id="ar-dn">${t.docs || 0}</span>)</span><span class="ar-dh"></span>`, "", '<div class="ar-docs" id="ar-docs"></div>');
     const markAt = (n) => { const m = h && h.marks.find((y) => y.n === n); return m ? ft(m.ts) : '<span class="ar-mut">без времени</span>'; };
     s += blk("pts", `Точки (${t.pts.length})`, t.pts.length ? E(t.pts[0].t) + (t.pts.length > 1 ? " → " + E(t.pts[t.pts.length - 1].t) : "") : "", t.pts.map((p) => {
       const sv = stay(p), clk = p.click && !p.swap;
@@ -310,7 +310,7 @@
     if (t.can) s += '<div class="ar-foot"><button type="button" class="ar-btn" data-back title="Трип вернётся во Флот, хронология запишется заново после нового завершения">↩ вернуть во Флот</button> <span class="ar-sm" id="ar-err"></span></div>';
     mapOff();
     $("ar-card").innerHTML = s;
-    window.tripDocs.mount($("ar-docs"), t, (n) => { t.docs = n; table(); });
+    window.tripDocs.mount($("ar-docs"), own, (n) => { own.docs = n; if ($("ar-dn")) $("ar-dn").textContent = n; table(); });
     if (h) mapOn(t, d);
   }
   function dayHtml(d, h, t) {

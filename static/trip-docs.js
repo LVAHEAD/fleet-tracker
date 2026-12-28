@@ -268,8 +268,11 @@
   function paint() {
     if (!box || !box.el.isConnected) return;
     const { el, t } = box, m = mem.get(t.id) || {}, l = live(m), name = (n) => (t.pts.find((p) => p.n === n) || { t: "" }).t;
-    el.innerHTML = `<div class="td-h"><b>Документы${m.docs ? ` (${l.length})` : ""}</b><i></i>${m.folder ? `<a class="td-lnk" href="${E(m.folder)}" target="_blank" rel="noopener">Папка на Диске</a>` : ""}` +
-      (l.length > 1 ? `<a class="ar-btn" href="/api/fleet/docs-zip?id=${encodeURIComponent(t.id)}">Скачать всё</a>` : "") + "</div>" +
+    const links = (m.folder ? `<a class="td-lnk" href="${E(m.folder)}" target="_blank" rel="noopener">Папка на Диске</a>` : "") +
+      (l.length > 1 ? `<a class="ar-btn" href="/api/fleet/docs-zip?id=${encodeURIComponent(t.id)}">Скачать всё</a>` : "");
+    const head = el.closest("details") && el.closest("details").querySelector("summary .ar-dh");   // карточка архива: ссылки — в строке заголовка, видны и в свёрнутом блоке
+    if (head) head.innerHTML = links;
+    el.innerHTML = (head ? "" : `<div class="td-h"><b>Документы${m.docs ? ` (${l.length})` : ""}</b><i></i>${links}</div>`) +
       (m.err ? `<p class="ar-warn">${E(m.err)}</p>` : !m.docs ? '<p class="ar-sm">Загружаю список…</p>' : "") +
       (m.docs || []).map((x) => (x.gone ? `<div class="td-g">${E(x.type)} — удалён ${x.can ? `<button type="button" class="td-lnk" data-undo="${x.id}">вернуть</button>` : ""}</div>`
         : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n">${x.can ? `<select class="td-ty" data-tydoc="${x.id}" aria-label="Тип документа" title="Изменить тип">${TYPES.map((y) => `<option${y === x.type ? " selected" : ""}>${y}</option>`).join("")}</select>` : `<b>${E(x.type)}</b>`}<small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
