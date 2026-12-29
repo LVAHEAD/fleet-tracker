@@ -988,10 +988,7 @@ button.hitch-ic:hover { background: #e6dfcc; }
 
 /* ---------- v1.75: колонка KM уже, кнопка режима таргетов на карте ---------- */
 #fleet-table .col-dist { width: 50px; }
-.tgt-mode-btn { margin: 10px 0 0 10px; height: 40px; padding: 0 12px; border: 0; border-radius: 2px; background: #fff;
-  box-shadow: rgba(0,0,0,.3) 0 1px 4px -1px; font: 500 14px Roboto, Arial, sans-serif; color: #222; cursor: pointer; }
-.tgt-mode-btn:hover { background: #ebebeb; }
-.tgt-mode-btn.tgt-mode-dim { color: #a12622; }
+.tgt-mode-btn { margin: 10px 0 0 10px; height: 30px; padding: 0 10px; background: #fff; color: #2f6fd6; border: 1px solid #2f6fd6; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
 
 /* ---------- v1.76: From → To — "Похожие рейсы" в раскрывашке; бледные номера точек в таблице ---------- */
 .frt-toggle { cursor: pointer; user-select: none; }
@@ -2177,3 +2174,14 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 .tt-info .bad { color: #d32f2f; }
 .tt-info .warn { color: #c46a00; }
 @media (max-width: 767px) { .tt-box { display: none; } }
+
+/* кнопки карты — один стиль «Синий Кальк»: белая, синий текст и контур, 30 px; наведение и включённое — синяя */
+.mc-zb, .mc-rf, .mc-tr, .mc-fs, .mc-mt, .ob-btn, .mc-zoomnum, .tgt-mode-btn, .mdf .mdf-btn, .mdf .mdf-pop { border: 1px solid #2f6fd6; box-shadow: none; }
+.mc-zb:hover, .mc-rf:hover, .mc-tr:hover, .mc-fs:hover, .mc-mt:hover, .ob-btn:hover, .tgt-mode-btn:hover, .mdf .mdf-btn:hover, .mdf .mdf-pop:hover { background: #2f6fd6; color: #fff; }
+.mc-fs { margin: 10px 10px 0 0; width: 30px; height: 30px; padding: 0; background: #fff; border-radius: 6px; font-size: 16px; line-height: 28px; color: #2f6fd6; cursor: pointer; }
+.mc-row { display: flex; gap: 6px; margin: 0 0 0 10px; }
+.mc-row .mc-mt { margin: 0; }
+.mc-zoomnum { height: 30px; box-sizing: border-box; padding: 0 9px; background: #fff; border-radius: 6px; font: 500 13px/28px system-ui, sans-serif; color: #2f6fd6; white-space: nowrap; }
+.mc-rf { margin: 0 10px 17px 0; }                          /* ↻ — внизу, на одной линии с «зум» и «Сат» */
+.ul-ctl button { height: 30px; }
+.mdf.mdf-narrow { margin-top: 48px; }

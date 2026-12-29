@@ -27,15 +27,21 @@ onClick может вернуть Promise — пока он идёт, кнопк
       zoomControl: false,     // v3.93: свои кнопки + / − (zoomBtns), одного размера с ↻ и 🏭
       mapTypeControl: false,  // v3.353: вместо родного «Map ▾» (v3.92) — своя кнопка «Сат» / «Карта» (mapTypeBtn)
       cameraControl: false,   // родная «крестовина» Google занимала угол у ↻ — не нужна ни на одной карте
+      fullscreenControl: false,   // своя ⛶ в общем стиле (fullBtn)
     }, opts || {}));
+    // все карты одинаково: ⛶ над + / − (на мини-картах без кнопок Google — не нужна), «зум» и «Сат» — одной строкой слева внизу
+    const row = document.createElement("div");
+    row.className = "mc-row";
+    if (!(opts && opts.disableDefaultUI)) fullBtn(map);
+    map.controls[google.maps.ControlPosition.LEFT_BOTTOM].push(row);
     zoomBtns(map);
-    mapTypeBtn(map);
     if (!(opts && opts.noTraffic)) trafficBtn(map);   // v3.95: «Пр» — слой пробок (вкл / выкл); v3.176: opts.noTraffic — без неё (карта в «Адресах»)
-    if (window.ZoomBadge) window.ZoomBadge.attach(map);
+    if (window.ZoomBadge) window.ZoomBadge.attach(map, row);
+    mapTypeBtn(map, row);
     return map;
   }
   // v3.353: «Сат» / «Карта» слева сверху одной кнопкой: на карте — «Сат» (клик → спутник), на спутнике — «Карта»; стиль «Синий Кальк»
-  function mapTypeBtn(map) {
+  function mapTypeBtn(map, row) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "mc-mt";
@@ -51,8 +57,24 @@ onClick может вернуть Promise — пока он идёт, кнопк
     });
     map.addListener("maptypeid_changed", sync);
     sync();
-    map.controls[google.maps.ControlPosition.LEFT_TOP].push(b);
+    row.appendChild(b);
     return b;
+  }
+  // ⛶ в том же стиле вместо родной кнопки Google; где полноэкранный режим недоступен (iPhone) — не показываем
+  function fullBtn(map) {
+    if (!document.fullscreenEnabled) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mc-fs";
+    b.title = "Карта на весь экран";
+    b.setAttribute("aria-label", b.title);
+    b.textContent = "⛶";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else map.getDiv().requestFullscreen();
+    });
+    map.controls[google.maps.ControlPosition.RIGHT_TOP].push(b);
   }
   // v3.93: + / − справа сверху, 30 px, стиль калькулятора (белая кнопка, тонкая рамка, синий значок)
   function zoomBtns(map) {

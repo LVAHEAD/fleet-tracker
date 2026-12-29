@@ -12,7 +12,8 @@ ZoomBadge.attach(map) — для карт Флота, From → To, Локато�
     if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return false;   // iPad в режиме «настольного сайта»
     return true;
   }
-  function attach(map) {
+  // row — общая нижняя строка кнопок: цифра встаёт в неё в стиле кнопок
+  function attach(map, row) {
     if (!map || map.__zoomBadge) return;
     map.__zoomBadge = true;
     // колесо мыши зумит карту без Ctrl; на сенсорных экранах (телефон) — как было
@@ -22,7 +23,8 @@ ZoomBadge.attach(map) — для карт Флота, From → To, Локато�
       "font:600 12px/16px system-ui,sans-serif;color:#444;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none";
     el.title = "Зум карты (0 — весь мир, 21 — здание)";
     const upd = () => { el.textContent = "зум " + (Math.round(map.getZoom() * 10) / 10); };
-    map.controls[google.maps.ControlPosition.LEFT_BOTTOM].push(el);
+    if (row) { el.style.cssText = ""; el.className = "mc-zoomnum"; row.appendChild(el); }
+    else map.controls[google.maps.ControlPosition.LEFT_BOTTOM].push(el);
     map.addListener("zoom_changed", upd);
     upd();
   }
