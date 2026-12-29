@@ -40,6 +40,8 @@ button:disabled{opacity:.35;cursor:default}
 .day b{font:600 19px/1.15 var(--head)}
 .day small{font-size:11px;color:var(--mute)}
 .day.chg{background:var(--soft)}
+.day.adj:not(:hover){opacity:.45}
+.day.adj:disabled{opacity:.25}
 .day.none small{color:var(--warn);font-weight:600}
 .day[aria-pressed="true"] b{color:#fff}
 .day b{color:var(--blue)}
@@ -189,21 +191,23 @@ function show(iso){
 function month(m,pick){
  sel.value=m;
  const i=months.indexOf(m); $("prev").disabled=i===0; $("next").disabled=i===months.length-1;
- cal.innerHTML=["пн","вт","ср","чт","пт","сб","вс"].map(w=>`<div class="wd">${w}</div>`).join("")+"<span></span>".repeat((wd(m+"-01")+6)%7);
- const [y,mo]=m.split("-").map(Number), len=new Date(Date.UTC(y,mo,0)).getUTCDate();
+ cal.innerHTML=["пн","вт","ср","чт","пт","сб","вс"].map(w=>`<div class="wd">${w}</div>`).join("");
+ const [y,mo]=m.split("-").map(Number), len=new Date(Date.UTC(y,mo,0)).getUTCDate(), lead=(wd(m+"-01")+6)%7;
  let first;
- for(let d=1;d<=len;d++){
-  const iso=m+"-"+String(d).padStart(2,"0"), out=iso<FIRST||iso>LAST, b=document.createElement("button");
-  b.type="button";b.id="d"+iso;b.className="day";
-  if(out){b.disabled=true;b.innerHTML=`<b>${d}</b>`}
+ /* сетка целыми неделями: по краям — числа соседних месяцев, клик по ним переключает месяц */
+ for(let d=1-lead;d<=Math.ceil((lead+len)/7)*7-lead;d++){
+  const iso=new Date(Date.UTC(y,mo-1,d)).toISOString().slice(0,10), num=Number(iso.slice(8)), adj=!iso.startsWith(m);
+  const out=iso<FIRST||iso>LAST, b=document.createElement("button");
+  b.type="button";b.id="d"+iso;b.className=adj?"day adj":"day";
+  if(out){b.disabled=true;b.innerHTML=`<b>${num}</b>`}
   else{
-   first=first||iso;
+   if(!adj)first=first||iso;
    const n=DIRS.map(x=>eck(x[0],iso)+tal(x[0],iso)+viking(x[0],iso).length), none=!n[0]&&!n[1];
    if(((op==="all"||op==="eck")&&(iso in EX.T||iso in EX.H))||((op==="all"||op==="vk")&&iso in XEX))b.classList.add("chg");
    if(none)b.classList.add("none");
-   b.innerHTML=`<b>${d}</b><small>${none?"нет":n[0]+" / "+n[1]}</small>`;
+   b.innerHTML=`<b>${num}</b><small>${none?"нет":n[0]+" / "+n[1]}</small>`;
    b.setAttribute("aria-label",`${fmt(iso,{day:"numeric",month:"long"})}: из Таллина ${n[0]}, из Хельсинки ${n[1]}`);
-   b.onclick=()=>show(iso);
+   b.onclick=adj?()=>month(iso.slice(0,7),iso):()=>show(iso);
   }
   cal.appendChild(b);
  }
