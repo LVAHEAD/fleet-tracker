@@ -21,7 +21,7 @@ map-disp-filter.js — свой фильтр диспетчеров у Карт�
 
   let box = null;
   let isOpen = false;
-  const MDF_NARROW_PX = 640;   // уже — «Дисп.» на второй строке (иначе налезает на кнопки слева)
+  const MDF_NARROW_PX = 470;   // уже — «Дисп.» на второй строке (иначе налезает на кнопку точек слева)
 
   // строка проходит фильтр диспетчера карты (для rowPassesFilterWith)
   function pass(row) {
