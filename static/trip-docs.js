@@ -145,6 +145,8 @@
     draw();
   }
   const tile = (e, url) => `<span class="td-t ${e === "pdf" ? "pdf" : ""}"${url ? ` style="background-image:url(${url})"` : ""}>${url ? "" : E(e.toUpperCase().slice(0, 4))}</span>`;
+  // у загруженных картинок вместо «PNG» / «JPG» — миниатюра самого файла
+  const thumb = (x) => tile(x.ext, VIEW.includes(x.ext) && x.ext !== "pdf" ? "/api/fleet/doc/" + encodeURIComponent(x.id) : "");
   function draw() {
     if (!D || !dim) return;
     const d = D, old = d.complete ? live(mem.get(d.rid) || {}) : [], had = old.length || d.old || 0, many = outs(d.pts).length > 1, off = drv && !drv.on, left = d.files.filter((f) => f.st !== "ok"), err = left.some((f) => f.st === "err");
@@ -158,7 +160,7 @@
     box.innerHTML = `<div class="ar-ch"><h2>${E(d.title)}</h2><button type="button" class="ar-x" data-no title="Закрыть">×</button></div><div class="td-sub">${E(d.sub)}</div>` +
       (d.warn && !d.done ? `<p class="ar-warn">${E(d.warn)}</p>` : "") +
       // уже приложенные к трипу (до завершения) — видно в окне «Завершить»; клик — посмотреть
-      (had ? `<div class="td-h"><b>Уже приложено (${had})</b></div>` + (old.length ? old.map((x) => `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)} · ${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div></div>`).join("") : '<p class="ar-sm">Загружаю список…</p>') : "") +
+      (had ? `<div class="td-h"><b>Уже приложено (${had})</b></div>` + (old.length ? old.map((x) => `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${thumb(x)}</button><div class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)} · ${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div></div>`).join("") : '<p class="ar-sm">Загружаю список…</p>') : "") +
       (off ? `<p class="ar-warn">${drv.broken ? "Доступ к Google Диску пропал" : "Google Диск ещё не подключён"}: файлы сейчас не загрузить.${d.complete && !d.done ? " Трип можно завершить, документы добавить потом — в «Архиве трипов»." : ""}${drv.admin ? ' <button type="button" class="ar-btn" data-conn>Подключить Диск</button>' : ""}</p>`
         : d.busy || (d.done && err) ? "" : `<div class="td-drop"><span>${d.files.length || had ? "Ещё файлы: перетащите" : "Перетащите сюда CMR и другие документы"}, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-pick>выберите</button></span><small>PDF, фото, Word, Excel — до 20 МБ; ZIP раскроется сам. Большие фото сжимаются</small></div>`) +
       (d.bad ? `<p class="ar-warn">${E(d.bad)}</p>` : "") +
@@ -275,7 +277,7 @@
     el.innerHTML = (head ? "" : `<div class="td-h"><b>Документы${m.docs ? ` (${l.length})` : ""}</b><i></i>${links}</div>`) +
       (m.err ? `<p class="ar-warn">${E(m.err)}</p>` : !m.docs ? '<p class="ar-sm">Загружаю список…</p>' : "") +
       (m.docs || []).map((x) => (x.gone ? `<div class="td-g">${E(x.type)} — удалён ${x.can ? `<button type="button" class="td-lnk" data-undo="${x.id}">вернуть</button>` : ""}</div>`
-        : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${tile(x.ext, "")}</button><div class="td-n">${x.can ? `<select class="td-ty" data-tydoc="${x.id}" aria-label="Тип документа" title="Изменить тип">${TYPES.map((y) => `<option${y === x.type ? " selected" : ""}>${y}</option>`).join("")}</select>` : `<b>${E(x.type)}</b>`}<small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
+        : `<div class="td-d"><button type="button" class="td-see" data-see="${x.id}" title="${VIEW.includes(x.ext) ? "Посмотреть" : "Скачать"}">${thumb(x)}</button><div class="td-n">${x.can ? `<select class="td-ty" data-tydoc="${x.id}" aria-label="Тип документа" title="Изменить тип">${TYPES.map((y) => `<option${y === x.type ? " selected" : ""}>${y}</option>`).join("")}</select>` : `<b>${E(x.type)}</b>`}<small title="${E(x.orig)}">${x.pt ? (N[x.pt] || x.pt) + " " + E(name(x.pt)) + " · " : ""}${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></div>` +
           `<a class="ar-btn" href="/api/fleet/doc/${x.id}?dl=1" title="Скачать ${E(x.name)}">↓</a>${x.can ? `<button type="button" class="ar-btn" data-del="${x.id}" title="Удалить (7 дней можно вернуть)">×</button>` : ""}</div>`)).join("") +
       '<div class="td-drop sm"><span>Перетащите файлы сюда, вставьте (Ctrl+V) или <button type="button" class="td-lnk" data-add>выберите</button></span></div>';
     // у точек карточки — типы приложенных к ним документов
@@ -290,7 +292,7 @@
     const draw = () => {
       const m = mem.get(id) || {}, l = live(m);
       el.innerHTML = `<div class="com-hd">Документы${m.docs ? ` (${l.length})` : ""}</div>` + (m.err ? `<p class="ar-warn">${E(m.err)}</p>` : !m.docs ? '<p class="ar-sm">Загружаю список…</p>' : "") +
-        l.map((x) => `<button type="button" class="td-d" data-id="${x.id}" title="${E(x.orig)}">${tile(x.ext, "")}<span class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)}</small><small>${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></span></button>`).join("");
+        l.map((x) => `<button type="button" class="td-d" data-id="${x.id}" title="${E(x.orig)}">${thumb(x)}<span class="td-n"><b>${E(x.type)}</b><small>${E(x.orig)}</small><small>${mb(x.size)} · ${E(who(x.by))}, ${ft(x.at)}</small></span></button>`).join("");
     };
     el.addEventListener("click", (e) => {
       // клик по файлу — просмотр; мимо файлов — дальше, в попап: откроется редактор
