@@ -323,6 +323,9 @@ DONE_RADIUS_KM = 0.5        # стоял ближе 500 м от точки
 
 
 DONE_MIN_STOP_SEC = 15 * 60 # не меньше 15 мин
+DONE_GLUE_GAP_SEC = 5 * 60   # куски стоянки с перерывом не дольше 5 мин…
+DONE_GLUE_KM = 0.3           # …и не дальше 300 м друг от друга — одна стоянка
+DONE_GLUE_PIECE_SEC = 60     # кусок короче минуты не берём
 
 
 DONE_LEFT_KM = 1.0          # и уже уехал дальше 1 км (иначе ещё грузится/ждёт)
@@ -331,9 +334,31 @@ DONE_LEFT_KM = 1.0          # и уже уехал дальше 1 км (инач
 DONE_HISTORY_DAYS = 4       # v3.17: смотрим последние 96 ч (дальше — запомненные ✓ строки)
 
 
+def glue_stops(stops):
+    """Соседние короткие стоянки на одном месте — одна (передвинулся к рампе): перерыв ≤ DONE_GLUE_GAP_SEC и
+    не дальше DONE_GLUE_KM. NV-8372, CATERGRONT: 9 + 14 мин по отдельности не проходили порог 15 мин.
+    Координаты — от более долгого куска. Исходный список (общий кеш) не меняется."""
+    out, longest = [], 0
+    for st in stops or []:
+        p = out[-1] if out else None
+        dur = (st.get("end") or 0) - (st.get("start") or 0)
+        if (p and st.get("start") and p.get("end") and st["start"] - p["end"] <= DONE_GLUE_GAP_SEC
+                and st.get("lat") is not None and p.get("lat") is not None
+                and haversine_km(p["lat"], p["lng"], st["lat"], st["lng"]) <= DONE_GLUE_KM):
+            p["end"], p["now"] = st.get("end"), st.get("now")
+            if dur > longest:
+                longest = dur
+                p.update(lat=st["lat"], lng=st["lng"], address=st.get("address"))
+        else:
+            out.append(dict(st))
+            longest = dur
+    return out
+
+
 def recent_stops(unit_id):
     """v3.242: кеш — общий в unit_routes (fetat/clients/mapon.py): хвост раз в 10 мин, 4 суток раз в 6 ч."""
-    return unit_stops(unit_id, days=DONE_HISTORY_DAYS, min_sec=DONE_MIN_STOP_SEC)
+    raw = unit_stops(unit_id, days=DONE_HISTORY_DAYS, min_sec=DONE_GLUE_PIECE_SEC)
+    return [x for x in glue_stops(raw) if x.get("now") or x["end"] - x["start"] >= DONE_MIN_STOP_SEC]
 
 
 # v3.49: проездные точки (границы) — машина проходит без остановки ≥ 15 мин, ✓ ставим по факту проезда
