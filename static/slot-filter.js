@@ -36,16 +36,19 @@ function slotWindowDays(txt) {
   return out;
 }
 
-// множество дней по всем непройденным точкам строки; null — все пройдены или даты нет ни у одной
+// множество дней по непройденным точкам строки; null — все пройдены или даты нет ни у одной.
+// v3.533: при кнопке L / O берём только точки с этой меткой; если таких у строки нет (новая строка без меток) — все, как при «все»
 function rowSlotDays(row) {
   const k = firstOpenIdx(row);
   if (k < 0) return null;
   const n = 1 + (row.extra ? row.extra.length : 0);
   const set = new Set();
-  for (let j = k; j < n; j++) {
-    const p = pointOf(row, j);
-    if (p) slotWindowDays(p.delivery).forEach((x) => set.add(x));
-  }
+  let pts = [];
+  for (let j = k; j < n; j++) pts.push(pointOf(row, j));
+  pts = pts.filter(Boolean);
+  const lo = typeof loFilter === "string" ? loFilter : "all";
+  if (lo !== "all" && pts.some((p) => p.lo === lo)) pts = pts.filter((p) => p.lo === lo);
+  pts.forEach((p) => slotWindowDays(p.delivery).forEach((x) => set.add(x)));
   return set.size ? set : null;
 }
 
