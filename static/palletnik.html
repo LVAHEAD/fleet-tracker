@@ -250,13 +250,12 @@ function deg(tr,i){const v=String(tr.temp?.[i]||'').trim();if(!v)return'';
 /* ---------- рисунок ---------- */
 const lum=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
 let K=.55;
-function svg(tr,i){let g='';
+function svg(tr,i){let g=AXLES.flatMap(y=>[-36,W+4].map(x=>`<rect class="wheel" x="${x}" y="${y-WHEEL/2}" width="32" height="${WHEEL}" rx="9" fill="#6b7380" pointer-events="none"/>`)).join('');   // колёса — под кузовом, наружу торчит половина
   for(let y=0;y<=13;y++)g+=`<text x="-54" y="${y*100}" font-size="19" fill="var(--dim)" text-anchor="end" dominant-baseline="central">${y}</text>`;
   g+=`<rect x="-20" y="-20" width="${W+40}" height="${L+20}" fill="var(--rail)"/><rect width="${W}" height="${L}" fill="var(--floor)"/>`;
   for(let y=120;y<L;y+=120)g+=`<rect x="-20" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
   for(let y=80;y<L;y+=80)g+=`<rect x="${W}" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
   if(tr.wall)g+=`<rect x="-20" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/><rect x="${W}" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/>`;
-  g+=AXLES.flatMap(y=>[-36,W+4].map(x=>`<rect class="wheel" x="${x}" y="${y-WHEEL/2}" width="32" height="${WHEEL}" rx="9" fill="#6b7380" stroke="#fff" stroke-width="3" pointer-events="none"/>`)).join('');   // колёса — поверх борта, наполовину за ним
   g+=`${i===S.act?`<text x="${W/2}" y="-34" font-size="21" fill="var(--dim)" text-anchor="middle">${I('cab')}</text><text x="${W/2}" y="${L+26}" font-size="21" fill="var(--dim)" text-anchor="middle">${I('doors')}</text>`:""}`;
   for(const p of tr.ps){const[w,l]=dim(p),s=p.label||p.t,on=i===S.act&&sel.has(p.id);
     g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${p.t}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
