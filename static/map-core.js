@@ -66,11 +66,13 @@ setInterval(() => {
 
 // ---------- v1.75: режим таргетов на карте — Все / Выбранная / Выкл ----------
 // v3.341: два режима — «Активный трип» (по умолчанию) и «Все»; режим «Выкл» убран (сохранённый «off» → «Активный трип»)
-const TARGET_MODES = { all: "🚩 Все", sel: "🚩 Активный трип" };
-const TARGET_MODE_NEXT = { all: "sel", sel: "all" };
+// третий режим «Таблица» — точки строк, видимых сейчас в таблице слева (все её фильтры); фильтр «Дисп.» карты на точки тут не действует
+const TARGET_MODES = { all: "🚩 Все", sel: "🚩 Активный трип", table: "🚩 Таблица" };
+const TARGET_MODE_NEXT = { sel: "table", table: "all", all: "sel" };
 const TARGET_MODE_TIP = {
   all: "Таргеты всех машин. Клик — только активного трипа",
-  sel: "Таргеты только активного трипа (выбранная строка в таблице). Клик — показать таргеты всех машин",
+  sel: "Таргеты только активного трипа (выбранная строка в таблице). Клик — таргеты строк таблицы",
+  table: "Таргеты строк, видимых в таблице (с её фильтрами). Клик — таргеты всех машин",
 };
 // v3.26 «Карта 2.0»: по умолчанию — «Выбранная»; у кого сохранено «Все» — один раз переключаем
 let targetMode = "sel";
@@ -85,6 +87,10 @@ if (!TARGET_MODES[targetMode]) targetMode = "sel";
 let selectedRowId = null;
 function targetVisible(key) {
   const rid = String(key).split("_")[0];
+  if (targetMode === "table") {
+    const row = rows.find((r) => String(r.id) === rid);
+    return !!row && rowPassesFilter(row);
+  }
   if (rowFilteredOut(rid)) return false;      // v3.26: строка спрятана фильтром — и её цели не рисуем
   if (targetMode === "all") return true;
   if (targetMode === "off") return false;
