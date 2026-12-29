@@ -16,7 +16,7 @@ with sync_playwright() as p:
         for k in [None] + list(range(n + 1)):
             pg.evaluate(f"ecFromRow({rid}, true, {'null' if k is None else k})"); pg.wait_for_timeout(350)
     for t in ("true", "false"):
-        pg.evaluate(f"window.__etvDemo({t})"); pg.wait_for_timeout(400)
+        pg.evaluate(f"window.__etvDemo && window.__etvDemo({t})"); pg.wait_for_timeout(400)
     bodies = pg.evaluate("window.__ep")
     json.dump(bodies, open(out, "w"), ensure_ascii=False)
     print("rows", len(ids), "bodies", len(bodies), "errors", errs[:3])

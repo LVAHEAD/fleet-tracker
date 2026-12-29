@@ -16,11 +16,10 @@ html = re.sub(r'/static/([A-Za-z0-9_\-./]+?)(\?v=[0-9A-Za-z.]+)?(?=["\'])', r"\1
 body = re.search(r"<body[^>]*>(.*)</body>", html, re.S).group(1)
 links = "\n".join(re.findall(r'<link rel="stylesheet"[^>]*>', html))
 shutil.copy(SCR + "/variants.css", D); shutil.copy(SCR + "/variants.js", D)
-shutil.copy(SCR + "/menu-variants.css", D); shutil.copy(SCR + "/menu-variants.js", D)   # 26.12: верхнее меню
 shutil.copy(SCR + "/density.css", D); shutil.copy(SCR + "/density.js", D)
 html = ('<title>Песочница Флота</title>\n<script src="stub.js"></script>\n'
-        '<style>body{background:#fff}</style>\n' + links + '\n<link rel="stylesheet" href="variants.css">\n<link rel="stylesheet" href="density.css">\n<link rel="stylesheet" href="menu-variants.css">\n' + body +
-        '\n<script src="variants.js"></script>\n<script src="density.js"></script>\n<script src="menu-variants.js"></script>')   # оболочку (doctype/head/body) дописывает публикация
+        '<style>body{background:#fff}</style>\n' + links + '\n<link rel="stylesheet" href="variants.css">\n<link rel="stylesheet" href="density.css">\n' + body +
+        '\n<script src="variants.js"></script>\n<script src="density.js"></script>')   # оболочку (doctype/head/body) дописывает публикация
 assert "maps/api/js" not in html and "key=" not in html, "ключ Google в HTML"
 if os.environ.get("INLINE"):   # 26.12: все js / css — внутрь index.html: в тот же артефакт уходит один файл, данные в нём остаются
     js = lambda m: "<script>" + open(D + "/" + m.group(1), encoding="utf-8").read().replace("</script", "<\\/script") + "</script>"
