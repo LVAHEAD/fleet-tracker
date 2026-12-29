@@ -92,7 +92,7 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 <div class="seg" id="lang"><button data-l="ru">РУ</button><button data-l="en">EN</button><button data-l="es">ES</button></div></header>
 <main>
 <aside>
-<section id="s-sum"><div id="sum"></div><div class="cnt" id="temps" hidden><label><i style="background:#0277bd"></i><span data-i18n="t1"></span><input id="t1" maxlength="8" data-i18n-ph="tPh"></label><label><i style="background:#ef6c00"></i><span data-i18n="t2"></span><input id="t2" maxlength="8" data-i18n-ph="tPh"></label></div>
+<section id="s-sum"><div id="sum"></div><div class="cnt" id="temps" hidden><label><i id="ti1"></i><span data-i18n="t1"></span><input id="t1" maxlength="8" data-i18n-ph="tPh"></label><label><i id="ti2"></i><span data-i18n="t2"></span><input id="t2" maxlength="8" data-i18n-ph="tPh"></label></div>
 <p id="msg" role="status"></p></section>
 <section id="s-add"><h2 data-i18n="add"></h2><div class="tpl" id="tpl"></div>
 <div class="row"><input id="n" type="number" min="1" max="40" value="6" inputmode="numeric" data-i18n-aria="howMany" style="width:72px"><button id="add" style="flex:1" data-i18n="put"></button></div>
@@ -240,7 +240,10 @@ function removePole(){const tr=cur();tr.st=poles(tr).filter(s=>s.id!==selSt);sel
 const poleSide=x=>x<W/3?0:x>W*2/3?2:1;
 const poleList=tr=>[...(tr.st||[])].sort((a,b)=>a.y-b.y||a.x-b.x).map(s=>m(s.y)+' '+[['слева','left','izquierda'],['по центру','centre','centro'],['справа','right','derecha']][poleSide(s.x)][LANGS.indexOf(LANG)]).join(', ');
 /* ---------- температура камер: tr.temp = ['+2', '-20'] ---------- */
-const CAM=['#0277bd','#ef6c00'];
+const COLD='#0277bd',WARM='#ef6c00',NOT='#6b7380';
+/* из двух камер холодная — синяя, тёплая — оранжевая; сравнить не с чем — по знаку; без числа — серая */
+function camCol(tr,k){const[a,b]=[k,1-k].map(i=>parseFloat(String(tr.temp?.[i]||'').replace('−','-').replace(',','.')));
+  return isNaN(a)?NOT:(!isNaN(b)&&a!==b?a<b:a<=0)?COLD:WARM}
 function deg(tr,i){const v=String(tr.temp?.[i]||'').trim();if(!v)return'';
   const s=v.replace(/-/g,'−').replace(/^(?=[1-9]|0[.,]\d*[1-9])/,'+');return/[°CС]$/i.test(s)?s:s+'°C'}
 /* ---------- рисунок ---------- */
@@ -262,7 +265,7 @@ function svg(tr,i){let g='';
   if(i===S.act&&sel.size){const b=box(tr.ps.filter(p=>sel.has(p.id))),q=Math.min(10/K,27),z=(c,x,y,t,d)=>`<g class="h ${c}" data-h="${c}" transform="translate(${x},${y})"><title>${t}</title><circle r="${q*1.5}" style="opacity:0"/><circle r="${q}" stroke-width="${q*.18}"/><path stroke-width="${.2*10}" transform="scale(${q/10})" d="${d}"/></g>`;
     if(b)g+=z('rot',b.x+b.w,b.y,I('rot'),'M4.6 -2.6A5.2 5.2 0 1 0 5.2 1M5 -6V-2.4H1.4')+z('dup',b.x+b.w,b.y+b.l,I('mult'),'M0 -5V5M-5 0H5')}
   if(tr.wall)[[0,tr.wall],[tr.wall,L]].forEach(([a,b],k)=>{const t=deg(tr,k),s=(k+1)+(t?' · '+t:''),x=W+44,y=(a+b)/2,fs=Math.min(26,(b-a-12)/Math.max(1,s.length)*1.8);
-    g+=`<g pointer-events="none"><rect x="${x-18}" y="${a+3}" width="36" height="${b-a-6}" rx="5" fill="${CAM[k]}"/><text x="${x}" y="${y}" transform="rotate(-90 ${x} ${y})" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(s)}</text></g>`});
+    g+=`<g pointer-events="none"><rect x="${x-18}" y="${a+3}" width="36" height="${b-a-6}" rx="5" fill="${camCol(tr,k)}"/><text x="${x}" y="${y}" transform="rotate(-90 ${x} ${y})" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(s)}</text></g>`});
   const vw=W+124,vh=L+92;
   return`<svg data-i="${i}" viewBox="-56 -56 ${vw} ${vh}" width="${vw*K}" height="${vh*K}">${g}</svg>`}
 function draw(){
@@ -280,7 +283,7 @@ function panel(){const tr=cur(),two=!!tr.wall,ps=parts(tr),end=Math.max(0,...tr.
     (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' fin':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'')+
     (tr.st?.length?`<p class="q">${I('poles')}: ${poleList(tr)}</p>`:'');
   $('k1').setAttribute('aria-pressed',!two);$('k2').setAttribute('aria-pressed',two);
-  $('c2').hidden=!two;$('temps').hidden=!two;for(const k of[0,1]){const f=$('t'+(k+1));if(document.activeElement!==f)f.value=tr.temp?.[k]||''}$('c1-t').textContent=I(two?'cam1':'whole');
+  $('c2').hidden=!two;$('temps').hidden=!two;for(const k of[0,1]){const f=$('t'+(k+1));if(document.activeElement!==f)f.value=tr.temp?.[k]||'';$('ti'+(k+1)).style.background=camCol(tr,k)}$('c1-t').textContent=I(two?'cam1':'whole');
   $('undo').disabled=!past.length;$('redo').disabled=!next.length;$('rm').disabled=S.trs.length<2;
   $('press').disabled=$('re').disabled=!tr.ps.length;$('clr').disabled=!tr.ps.length&&!tr.st?.length;
   const sk=S.act+'/'+two+'/'+S.trs.length;if(sk!==shown){shown=sk;if(tr.ps.length)ps.forEach((q,i)=>{$('e'+(i+1)).value=num(q,'eur');$('f'+(i+1)).value=num(q,'fin')})}
