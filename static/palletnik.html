@@ -53,7 +53,7 @@ aside section{padding:16px 20px;border-bottom:1px solid var(--line)}
 .p{cursor:grab;touch-action:none}.p rect{stroke:#111;stroke-width:3}.p.sel rect{stroke:#2f6fd6;stroke-width:8}.p.no rect{stroke:#d32f2f;stroke-width:8}
 .p text{font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .h{touch-action:none;cursor:crosshair}.h.rot{cursor:grab}.h circle{fill:#2f6fd6;stroke:#fff}.h path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}.pv{pointer-events:none}.pv rect{stroke:#2f6fd6;stroke-width:6;stroke-dasharray:14 9;opacity:.75}.pv .n{fill:#2f6fd6;opacity:1;stroke:none}.pv text{fill:#fff;font-weight:700;text-anchor:middle;dominant-baseline:central}
-.wall{cursor:ns-resize;touch-action:none}
+.wall{cursor:ns-resize;touch-action:none}.pole{cursor:move;touch-action:none}#pole{width:100%;margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;touch-action:none;user-select:none}#pole i{width:12px;height:12px;background:#d32f2f;border:1px solid #fff;outline:1px solid #d32f2f}
 .tpl i{flex:none}.tpl span{font-weight:500;letter-spacing:-.2px}
 header{padding:8px 16px;align-items:center;gap:8px 18px}header h1{font-size:22px}.g{display:flex;gap:6px}.end{margin-left:auto}
 header button,summary{font-size:14px;min-height:36px;padding:5px 12px}#undo,#redo{width:38px;padding:0;display:grid;place-items:center}#undo svg,#redo svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -94,7 +94,8 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 <aside>
 <section id="s-sum"><div id="sum"></div><p id="msg" role="status"></p></section>
 <section id="s-add"><h2 data-i18n="add"></h2><div class="tpl" id="tpl"></div>
-<div class="row"><input id="n" type="number" min="1" max="40" value="6" inputmode="numeric" data-i18n-aria="howMany" style="width:72px"><button id="add" style="flex:1" data-i18n="put"></button></div></section>
+<div class="row"><input id="n" type="number" min="1" max="40" value="6" inputmode="numeric" data-i18n-aria="howMany" style="width:72px"><button id="add" style="flex:1" data-i18n="put"></button></div>
+<button id="pole" data-i18n-title="poleT"><i></i><span data-i18n="pole"></span></button></section>
 <section id="s-sel" hidden><h2 id="sel-t"></h2>
 <input id="sel-lab" maxlength="14" data-i18n-ph="label" data-i18n-aria="label"><div class="sw" id="sw-sel" data-i18n-aria="swAria"></div>
 <div class="row"><button id="same" style="flex:1" data-i18n="same"></button><button id="del" style="flex:1" data-i18n="del"></button></div></section>
@@ -118,7 +119,7 @@ k1:['1 камера','1 chamber','1 cámara'],k2:['2 камеры','2 chambers',
 new:['Новый прицеп','New trailer','Nuevo remolque'],clr:['Очистить','Clear','Vaciar'],clrT:['Убрать все паллеты из выбранного прицепа','Remove all pallets from the selected trailer','Quitar todos los palets del remolque seleccionado'],
 dup:['Копия','Copy','Copiar'],rm:['Убрать','Remove','Quitar'],tm:['Шаблоны','Templates','Plantillas'],tmName:['Название шаблона','Template name','Nombre de la plantilla'],name:['Название','Name','Nombre'],
 save:['Сохранить','Save','Guardar'],replace:['Заменить','Replace','Reemplazar'],
-tmHint:['Сохранит раскладку выбранного прицепа: места, цвета и стенку, без подписей.','Saves the selected trailer layout: positions, colours and the wall, without labels.','Guarda la distribución del remolque seleccionado: posiciones, colores y tabique, sin etiquetas.'],
+tmHint:['Сохранит раскладку выбранного прицепа: места, цвета, стенку и стойки, без подписей.','Saves the selected trailer layout: positions, colours, the wall and load bars, without labels.','Guarda la distribución del remolque seleccionado: posiciones, colores, tabique y barras, sin etiquetas.'],
 tmLocal:['Шаблоны хранятся только в этом браузере.','Templates are kept in this browser only.','Las plantillas se guardan solo en este navegador.'],
 undo:['Отменить','Undo','Deshacer'],undoT:['Отменить (Ctrl + Z)','Undo (Ctrl + Z)','Deshacer (Ctrl + Z)'],redo:['Вернуть','Redo','Rehacer'],redoT:['Вернуть (Ctrl + Y)','Redo (Ctrl + Y)','Rehacer (Ctrl + Y)'],
 press:['Прижать','Push forward','Juntar'],pressT:['Сдвинуть паллеты к кабине, порядок не меняется','Slide pallets towards the cab, keeping the order','Desplazar los palets hacia la cabina sin cambiar el orden'],
@@ -128,10 +129,11 @@ auto:['Разложить','Arrange','Distribuir'],autoHint:['Заменит п�
 txt:['Скопировать текст','Copy as text','Copiar texto'],txtT:['Скопировать раскладку выбранного прицепа текстом','Copy the selected trailer layout as text','Copiar la distribución del remolque seleccionado como texto'],
 add:['Добавить','Add','Añadir'],howMany:['Сколько штук','How many','Cuántos'],put:['Поставить','Place','Colocar'],selOne:['Выбрана {0}','Selected: {0}','Seleccionado: {0}'],selMany:['Выбрано: {0}','Selected: {0}','Seleccionados: {0}'],
 label:['Подпись','Label','Etiqueta'],swAria:['Цвет выбранных паллет','Colour of selected pallets','Color de los palets seleccionados'],color:['Цвет {0}','Colour {0}','Color {0}'],same:['Такие же','Same ones','Iguales'],del:['Удалить','Delete','Eliminar'],
-help:['<ul><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть: размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Delete</b> — удалить</li></ul><p>Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p>',
-'<ul><li><b>Top corner handle</b> — rotate (or R)</li><li><b>“+” corner</b> — drag to multiply</li><li><b>Ctrl + drag</b> — copy a pallet</li><li><b>Ctrl + click</b> — select one more</li><li><b>Shift + click</b> — select a range</li><li><b>Ctrl + A</b> — select all</li><li><b>Delete</b> — remove</li></ul><p>Reefer 13.31 × 2.46 m (Krone; Schmitz is 9 cm longer). Wall no further than 10.8 m: chamber 2 holds at least 2 rows of 3 eur.</p>',
-'<ul><li><b>Esquina superior</b> — girar (o R)</li><li><b>Esquina «+»</b> — arrastrar para multiplicar</li><li><b>Ctrl + arrastrar</b> — copiar un palet</li><li><b>Ctrl + clic</b> — seleccionar otro</li><li><b>Mayús + clic</b> — seleccionar un rango</li><li><b>Ctrl + A</b> — seleccionar todo</li><li><b>Supr</b> — eliminar</li></ul><p>Frigorífico 13,31 × 2,46 m (Krone; Schmitz mide 9 cm más). Tabique como máximo a 10,8 m: la cámara 2 admite al menos 2 filas de 3 eur.</p>'],
-m:['м','m','m'],no1:['Не влезает: 1-й камере нужно {0}, а стенка — не дальше {1}.','Does not fit: chamber 1 needs {0}, but the wall can be at most at {1}.','No cabe: la cámara 1 necesita {0} y el tabique puede estar como máximo a {1}.'],
+help:['<ul><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть: размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Стойка</b> — тянуть; за борт или × — убрать</li><li><b>Delete</b> — удалить</li></ul><p>Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p>',
+'<ul><li><b>Top corner handle</b> — rotate (or R)</li><li><b>“+” corner</b> — drag to multiply</li><li><b>Ctrl + drag</b> — copy a pallet</li><li><b>Ctrl + click</b> — select one more</li><li><b>Shift + click</b> — select a range</li><li><b>Ctrl + A</b> — select all</li><li><b>Load bar</b> — drag; off the side or × removes</li><li><b>Delete</b> — remove</li></ul><p>Reefer 13.31 × 2.46 m (Krone; Schmitz is 9 cm longer). Wall no further than 10.8 m: chamber 2 holds at least 2 rows of 3 eur.</p>',
+'<ul><li><b>Esquina superior</b> — girar (o R)</li><li><b>Esquina «+»</b> — arrastrar para multiplicar</li><li><b>Ctrl + arrastrar</b> — copiar un palet</li><li><b>Ctrl + clic</b> — seleccionar otro</li><li><b>Mayús + clic</b> — seleccionar un rango</li><li><b>Ctrl + A</b> — seleccionar todo</li><li><b>Barra</b> — arrastrar; fuera o × para quitar</li><li><b>Supr</b> — eliminar</li></ul><p>Frigorífico 13,31 × 2,46 m (Krone; Schmitz mide 9 cm más). Tabique como máximo a 10,8 m: la cámara 2 admite al menos 2 filas de 3 eur.</p>'],
+m:['м','m','m'],
+pole:['Стойка','Load bar','Barra'],poleT:['Вертикальная стойка: нажать — поставить за выбранными паллетами, или перетащить на прицеп','Vertical load bar: click to place behind the selected pallets, or drag onto the trailer','Barra vertical: clic para colocarla detrás de los palets seleccionados, o arrástrela al remolque'],poles:['Стойки','Load bars','Barras'],poleDel:['Убрать стойку','Remove load bar','Quitar la barra'],no1:['Не влезает: 1-й камере нужно {0}, а стенка — не дальше {1}.','Does not fit: chamber 1 needs {0}, but the wall can be at most at {1}.','No cabe: la cámara 1 necesita {0} y el tabique puede estar como máximo a {1}.'],
 no2:['Не влезает: нужно {0}, не хватает {1}.','Does not fit: needs {0}, {1} short.','No cabe: se necesitan {0}, faltan {1}.'],
 cab:['кабина','cab','cabina'],unit:['холодилка','cooling unit','evaporador'],doors:['двери','doors','puertas'],rot:['Повернуть: нажать или потянуть','Rotate: click or drag','Girar: clic o arrastrar'],mult:['Размножить: потянуть вниз или вбок','Multiply: drag down or sideways','Multiplicar: arrastrar hacia abajo o al lado'],
 empty:['Пусто','Empty','Vacío'],tight:['Впритык, плотно','Very tight','Muy justo'],fits:['Влезает','Fits','Cabe'],pcs:['{0} шт.','{0} pcs','{0} uds.'],free:['Свободно','Free','Libre'],more:['войдёт ещё {0}','room for {0} more','caben {0} más'],or:[' или ',' or ',' o '],camN:['{0}-я камера {1}: {2} шт.','Chamber {0}, {1}: {2} pcs','Cámara {0}, {1}: {2} uds.'],
@@ -153,7 +155,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const m=v=>(v/100).toFixed(2).replace('.',LANG==='en'?'.':',')+' '+I('m');
 const dim=p=>p.o==='L'?[T[p.t],120]:[120,T[p.t]];          // [ширина, длина], см
 const bot=p=>p.y+dim(p)[1];
-let anc=0,S,uid=1,sel=new Set(),drag=null,past=[],next=[],tplSel=['eur','L'],colAdd=null;
+const PH=8;                                   // половина метки стойки, см
+let selSt=0,anc=0,S,uid=1,sel=new Set(),drag=null,past=[],next=[],tplSel=['eur','L'],colAdd=null;
 const cur=()=>S.trs[S.act];
 
 /* ---------- геометрия ---------- */
@@ -221,6 +224,19 @@ function copies(tr,i,j){const a=tr.ps.filter(p=>sel.has(p.id)),b=box(a),q={wall:
   const seq=n=>Array.from({length:Math.abs(n)+1},(_,k)=>Math.sign(n)*k);
   for(const v of seq(j))for(const h of seq(i))if(v||h)for(const p of a){const c={...p,id:-1-out.length,x:p.x+h*b.w,y:p.y+v*b.l};const z=ok(q,c)?c:snap(q,c,14,h&&!v?79:14);if(z){Object.assign(c,{x:z.x,y:z.y});q.ps.push(c);out.push(c)}}
   return out}
+/* ---------- вертикальные стойки: tr.st = [{id, x, y}], центр метки в см ---------- */
+const poles=tr=>tr.st||(tr.st=[]);
+const inside=(x,y)=>({x:Math.round(Math.max(PH,Math.min(W-PH,x))),y:Math.round(Math.max(PH,Math.min(L-PH,y)))});
+function poleAt(tr,x,y){let bd=14;for(const q of tr.ps){if(x<q.x||x>q.x+dim(q)[0])continue;      // у торца паллеты прилипает вплотную
+    for(const v of[bot(q)+PH,q.y-PH]){const d=Math.abs(v-y);if(d<bd){bd=d;y=v}}}
+  return inside(x,y)}
+function addPole(x,y){const p={id:uid++,...poleAt(cur(),x,y)};poles(cur()).push(p);sel.clear();selSt=p.id;say('');commit()}
+function newPole(){const tr=cur(),b=box(tr.ps.filter(p=>sel.has(p.id))),y=(b?b.y+b.l:Math.max(0,...tr.ps.map(bot)))+PH;
+  const busy=x=>poles(tr).some(s=>Math.hypot(s.x-x,s.y-inside(x,y).y)<20);
+  addPole((b?[b.x+b.w/2,b.x+PH,b.x+b.w-PH]:[60,180,PH,W-PH]).find(x=>!busy(x))??W/2,y)}
+function removePole(){const tr=cur();tr.st=poles(tr).filter(s=>s.id!==selSt);selSt=0;say('');commit()}
+const poleSide=x=>x<W/3?0:x>W*2/3?2:1;
+const poleList=tr=>[...(tr.st||[])].sort((a,b)=>a.y-b.y||a.x-b.x).map(s=>m(s.y)+' '+[['слева','left','izquierda'],['по центру','centre','centro'],['справа','right','derecha']][poleSide(s.x)][LANGS.indexOf(LANG)]).join(', ');
 /* ---------- рисунок ---------- */
 const lum=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
 let K=.55;
@@ -235,6 +251,8 @@ function svg(tr,i){let g='';
     g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${p.t}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
   if(tr.wall)g+=`<g pointer-events="none"><rect x="1.5" y="${L-UNIT[1]}" width="82" height="${UNIT[1]-UNIT[0]}" rx="4" fill="#2f6fd6" fill-opacity=".08" stroke="#2f6fd6" stroke-width="3" stroke-dasharray="12 8"/><text x="42.5" y="${L-(UNIT[0]+UNIT[1])/2}" font-size="14" fill="#2f6fd6" text-anchor="middle" dominant-baseline="central">${I('unit')}</text></g>`;   // холодилка 85×85 у левого борта, под потолком: паллетам не мешает
   if(tr.wall)g+=`<g class="wall" data-wall="1" transform="translate(0,${tr.wall})"><rect x="-32" y="-22" width="${W+64}" height="44" fill="transparent"/><rect x="-32" y="-5" width="${W+64}" height="10" fill="#d32f2f"/><rect x="${W/2-24}" y="-11" width="48" height="22" rx="8" fill="#d32f2f" stroke="#fff" stroke-width="3"/></g>`;
+  for(const s of tr.st||[]){const on=i===S.act&&s.id===selSt,left=s.x>W-60;
+    g+=`<g class="pole" data-st="${s.id}" transform="translate(${s.x},${s.y})" aria-label="${I('pole')} ${m(s.y)}"><title>${I('pole')} ${m(s.y)}</title><rect x="-22" y="-22" width="44" height="44" fill="transparent"/>${on?`<rect x="-14" y="-14" width="28" height="28" fill="none" stroke="#2f6fd6" stroke-width="5"/>`:''}<rect x="${-PH}" y="${-PH}" width="${2*PH}" height="${2*PH}" fill="#d32f2f" stroke="#fff" stroke-width="2.5"/>${on?`<g data-stx="1" style="cursor:pointer" transform="translate(${left?-40:40},0)"><title>${I('poleDel')}</title><circle r="18" fill="#d32f2f" stroke="#fff" stroke-width="3"/><path d="M-6-6 6 6M6-6-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:''}</g>`}
   if(i===S.act&&sel.size){const b=box(tr.ps.filter(p=>sel.has(p.id))),q=Math.min(10/K,27),z=(c,x,y,t,d)=>`<g class="h ${c}" data-h="${c}" transform="translate(${x},${y})"><title>${t}</title><circle r="${q*1.5}" style="opacity:0"/><circle r="${q}" stroke-width="${q*.18}"/><path stroke-width="${.2*10}" transform="scale(${q/10})" d="${d}"/></g>`;
     if(b)g+=z('rot',b.x+b.w,b.y,I('rot'),'M4.6 -2.6A5.2 5.2 0 1 0 5.2 1M5 -6V-2.4H1.4')+z('dup',b.x+b.w,b.y+b.l,I('mult'),'M0 -5V5M-5 0H5')}
   const vw=W+100,vh=L+92;
@@ -251,11 +269,12 @@ function panel(){const tr=cur(),two=!!tr.wall,ps=parts(tr),end=Math.max(0,...tr.
   const a=room(tr,'eur',0),f=room(tr,'fin',0),e=num(tr.ps,'eur'),n=num(tr.ps,'fin');
   $('sum').innerHTML=`<div class="big"><b>${I('pcs',tr.ps.length)}</b><span class="st ${st[0]}">${st[1]}</span></div><p>${I('free')} <b>${m(free)}</b>${a||f?', '+I('more',[a?a+' eur':'',f?f+' fin':''].filter(Boolean).join(I('or'))):''}</p>`+
     (two&&tr.ps.length?ps.map((q,i)=>`<p class="q">${I('camN',i+1,m(i?L-tr.wall:tr.wall),q.length)}</p>`).join(''):'')+
-    (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' fin':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'');
+    (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' fin':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'')+
+    (tr.st?.length?`<p class="q">${I('poles')}: ${poleList(tr)}</p>`:'');
   $('k1').setAttribute('aria-pressed',!two);$('k2').setAttribute('aria-pressed',two);
   $('c2').hidden=!two;$('c1-t').textContent=I(two?'cam1':'whole');
   $('undo').disabled=!past.length;$('redo').disabled=!next.length;$('rm').disabled=S.trs.length<2;
-  $('press').disabled=$('re').disabled=$('clr').disabled=!tr.ps.length;
+  $('press').disabled=$('re').disabled=!tr.ps.length;$('clr').disabled=!tr.ps.length&&!tr.st?.length;
   const sk=S.act+'/'+two+'/'+S.trs.length;if(sk!==shown){shown=sk;if(tr.ps.length)ps.forEach((q,i)=>{$('e'+(i+1)).value=num(q,'eur');$('f'+(i+1)).value=num(q,'fin')})}
   const ss=tr.ps.filter(p=>sel.has(p.id));$('s-sel').hidden=!ss.length;
   if(ss.length){$('sel-t').textContent=ss.length>1?I('selMany',ss.length):I('selOne',ss[0].t);
@@ -268,18 +287,24 @@ function swatch(id,c){$(id).innerHTML=COL.map((v,i)=>`<button data-c="${v}" aria
 /* ---------- история, хранение ---------- */
 const pack=()=>JSON.stringify(S);
 function save(){try{localStorage.setItem(KEY,pack())}catch(e){}}
-function load(s){S=typeof s==='string'?JSON.parse(s):s;uid=1+Math.max(0,...S.trs.flatMap(t=>t.ps.map(p=>p.id)));
+function load(s){S=typeof s==='string'?JSON.parse(s):s;uid=1+Math.max(0,...S.trs.flatMap(t=>[...t.ps,...t.st||[]].map(p=>p.id)));
   for(const t of S.trs){for(const p of t.ps)p.x=Math.max(0,Math.min(p.x,W-dim(p)[0]));for(const p of t.ps)if(!ok(t,p)){const q=near(t,p,null,60);if(q)Object.assign(p,q)}
     for(const p of t.ps){const q=snap(t,p,8,8);if(q)Object.assign(p,q)}}}
 let base='';
 function commit(){const n=pack();if(n!==base){past.push(base);if(past.length>80)past.shift();next=[];base=n;save()}draw()}
-function go(a,b){if(!a.length)return;b.push(base);base=a.pop();load(base);sel.clear();save();say('');draw()}
+function go(a,b){if(!a.length)return;b.push(base);base=a.pop();load(base);sel.clear();selSt=0;save();say('');draw()}
 function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
 const blank=()=>({act:0,trs:[1,2,3].map(()=>({wall:0,ps:[]}))});
 
 /* ---------- мышь и палец ---------- */
 const stage=$('trs'),pt=(e,s)=>{const r=s.getBoundingClientRect();return[(e.clientX-r.left)/K-56,(e.clientY-r.top)/K-56]};
 stage.addEventListener('pointerdown',e=>{if(e.button)return;const card=e.target.closest('.tr');if(!card)return;
+  const sg=e.target.closest('.pole');
+  if(sg){e.preventDefault();const i=+card.dataset.t;if(i!==S.act){S.act=i;say('')}sel.clear();selSt=+sg.dataset.st;
+    if(e.target.closest('[data-stx]')){removePole();return}
+    draw();const s=stage.querySelector(`svg[data-i="${i}"]`),[x,y]=pt(e,s),p=poles(cur()).find(q=>q.id===selSt);
+    drag={st:p,x,y,x0:p.x,y0:p.y,moved:false,out:false};try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
+  selSt=0;
   const hd=e.target.closest('.h');
   if(hd){const s=hd.closest('svg'),[x,y]=pt(e,s),a=chosen();e.preventDefault();
     drag={h:hd.dataset.h,x,y,b:box(a),moved:false,flip:false,add:[],pos:new Map(a.map(p=>[p.id,{x:p.x,y:p.y,o:p.o}]))};
@@ -300,6 +325,8 @@ stage.addEventListener('pointerdown',e=>{if(e.button)return;const card=e.target.
 stage.addEventListener('pointermove',e=>{if(!drag)return;const tr=cur(),sv=stage.querySelector(`svg[data-i="${S.act}"]`),[x,y]=pt(e,sv);
   if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<8)return;drag.moved=true;
   if(drag.h){handle(tr,sv,x,y);return}
+  if(drag.st){const nx=drag.x0+x-drag.x,ny=drag.y0+y-drag.y,n=sv.querySelector(`[data-st="${drag.st.id}"]`);
+    drag.out=nx<-30||nx>W+30;Object.assign(drag.st,poleAt(tr,nx,ny));n.setAttribute('transform',`translate(${drag.st.x},${drag.st.y})`);n.style.opacity=drag.out?.3:1;return}
   if(drag.copy){drag.copy=false;drag.made=true;const m=new Map(),was=drag.pos;drag.pos=new Map();
     for(const p of chosen()){const c={...p,id:uid++};tr.ps.push(c);m.set(p.id,c.id);drag.pos.set(c.id,was.get(p.id))}
     sel=new Set(m.values());drag.id=m.get(drag.id);draw();drag.s=stage.querySelector(`svg[data-i="${S.act}"]`)}
@@ -333,6 +360,7 @@ function dupOne(){const tr=cur();let a=[];for(const[i,j]of[[1,0],[0,1],[-1,0],[0
   if(!a.length){say(I('noCopy'),1);return}
   sel.clear();a.forEach(p=>{p.id=uid++;tr.ps.push(p);sel.add(p.id)});say('');commit()}
 function drop(){if(!drag)return;const d=drag,tr=cur();drag=null;
+  if(d.st){if(d.out)removePole();else if(d.moved)commit();return}
   if(d.h==='rot'){d.moved?commit():rotate();return}
   if(d.h){if(!d.moved){dupOne();return}
     d.add.forEach(p=>{p.id=uid++;tr.ps.push(p);sel.add(p.id)});say(d.add.length?I('added',d.add.length):'');commit();return}
@@ -360,12 +388,23 @@ addEventListener('pointerup',e=>{if(!tp)return;const d=tp;tp=null;$('ghost').sty
   if(!s){say(I('noPlace'),1);draw();return}
   p.x=s.x;p.y=s.y;tr.ps.push(p);sel.add(p.id);say('');commit()});
 
+/* стойка: клик — за выбранными паллетами (или за грузом), перетащить — в нужное место */
+let sp=null,spDrag=false;
+$('pole').addEventListener('pointerdown',e=>{if(e.button)return;sp={x:e.clientX,y:e.clientY};spDrag=false});
+$('pole').addEventListener('click',()=>{if(!spDrag)newPole();spDrag=false});
+addEventListener('pointermove',e=>{if(!sp||!spDrag&&Math.hypot(e.clientX-sp.x,e.clientY-sp.y)<7)return;spDrag=true;
+  const g=$('ghost').style,d=Math.max(10,2*PH*K);g.display='block';g.width=g.height=d+'px';g.left=e.clientX-d/2+'px';g.top=e.clientY-d/2+'px';g.background='#d32f2f'});
+addEventListener('pointercancel',()=>{sp=null;$('ghost').style.display='none'});
+addEventListener('pointerup',e=>{if(!sp)return;sp=null;if(!spDrag)return;$('ghost').style.display='none';
+  const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tr');if(!c)return;
+  S.act=+c.dataset.t;const[x,y]=pt(e,c.querySelector('svg'));addPole(x,y)});
+
 /* ---------- кнопки ---------- */
 const on=(id,f)=>$(id).addEventListener('click',f),int=id=>Math.max(0,Math.min(40,parseInt($(id).value)||0));
 on('add',()=>{const tr=cur(),n=int('n'),[t,o]=tplSel;if(!n)return;const u=uid,k=fill(tr,t,o,n,0,'',addCol());sel=new Set(tr.ps.filter(p=>p.id>=u).map(p=>p.id));
   if(k<n){const r=tr.wall?0:roomRe(tr,t,0);say(I('some',k,n,n-k)+(r>0?I('ifRe',r):''),1)}else say('');commit()});
-on('auto',()=>{const tr=cur(),g=[[[],int('e1'),int('f1')]];if(tr.wall)g.push([[],int('e2'),int('f2')]);const r=layout(tr,g);sel.clear();if(r)say(r,1);else{say('');document.querySelectorAll('.pop').forEach(d=>d.open=false);commit()}});
-on('re',()=>{const tr=cur(),r=layout(tr,parts(tr).map(p=>[p,num(p,'eur'),num(p,'fin')]));if(r)say(r,1);else{say('');commit()}});
+on('auto',()=>{const tr=cur(),g=[[[],int('e1'),int('f1')]];if(tr.wall)g.push([[],int('e2'),int('f2')]);const r=layout(tr,g);sel.clear();if(r)say(r,1);else{tr.st=[];say('');document.querySelectorAll('.pop').forEach(d=>d.open=false);commit()}});
+on('re',()=>{const tr=cur(),r=layout(tr,parts(tr).map(p=>[p,num(p,'eur'),num(p,'fin')]));if(r)say(r,1);else{tr.st=[];say('');commit()}});
 on('press',()=>{const tr=cur();for(let k=0;k<2;k++)for(const p of[...tr.ps].sort((a,b)=>a.y-b.y)){const lo=tr.wall&&p.y>=tr.wall-.5?tr.wall:0;
     const ys=[lo,...tr.ps.filter(q=>q!==p).map(bot)].filter(y=>y>=lo&&y<p.y).sort((a,b)=>b-a);let b=p.y;
     for(const y of ys){if(tr.ps.some(q=>q!==p&&q.x<p.x+dim(p)[0]-.5&&p.x<q.x+dim(q)[0]-.5&&bot(q)>y+.5&&q.y<b-.5))break;b=y}p.y=b}
@@ -388,15 +427,17 @@ on('del',remove);
 on('same',()=>{const c=chosen();cur().ps.forEach(p=>{if(c.some(q=>q.t===p.t&&q.label===p.label&&q.c===p.c))sel.add(p.id)});draw()});
 on('undo',()=>go(past,next));on('redo',()=>go(next,past));
 on('new',()=>{S.trs.unshift({wall:0,ps:[]});S.act=0;sel.clear();say('');commit();$('trs').scrollLeft=0});
-on('dup',()=>{const c=JSON.parse(JSON.stringify(cur()));c.ps.forEach(p=>p.id=uid++);S.trs.splice(++S.act,0,c);sel.clear();say(I('dupDone'));commit()});
-on('clr',()=>{cur().ps=[];sel.clear();say('');commit()});
+on('dup',()=>{const c=JSON.parse(JSON.stringify(cur()));c.ps.forEach(p=>p.id=uid++);c.st?.forEach(s=>s.id=uid++);S.trs.splice(++S.act,0,c);sel.clear();say(I('dupDone'));commit()});
+on('clr',()=>{cur().ps=[];cur().st=[];selSt=0;sel.clear();say('');commit()});
 on('rm',()=>{S.trs.splice(S.act,1);S.act=Math.max(0,S.act-1);sel.clear();say('');commit()});
 on('txt',()=>{const tr=cur(),q=(ps)=>{const g={};ps.forEach(p=>{const k=`${p.t} ${p.t==='eur'?'120×80':'120×100'}${p.label?' '+p.label:''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,v])=>`${v} × ${k}`).join(', ')||I('tEmpty')},end=Math.max(0,...tr.ps.map(bot));
-  const t=I('tPal',tr.ps.length)+(tr.wall?parts(tr).map((p,i)=>`${I('tCam',i+1)}${I(i?'tDoor':'tCab')}: ${q(p)}`).join('. ')+I('tWall',m(tr.wall)):q(tr.ps))+I('tEnd',m(end),m(L-end));
+  const t=I('tPal',tr.ps.length)+(tr.wall?parts(tr).map((p,i)=>`${I('tCam',i+1)}${I(i?'tDoor':'tCab')}: ${q(p)}`).join('. ')+I('tWall',m(tr.wall)):q(tr.ps))+I('tEnd',m(end),m(L-end))+(tr.st?.length?` ${I('poles')}: ${poleList(tr)}.`:'');
   navigator.clipboard.writeText(t).then(()=>say(I('copied'))).catch(()=>say(t))});
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();cur().ps.forEach(p=>sel.add(p.id));draw();return}
   if((e.ctrlKey||e.metaKey)&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();e.code==='KeyY'||e.shiftKey?go(next,past):go(past,next);return}
+  if(selSt&&(k==='delete'||k==='backspace')){e.preventDefault();removePole();return}
+  if(selSt&&k==='escape'){selSt=0;draw();return}
   if(e.ctrlKey||e.metaKey||!sel.size)return;
   if(k==='delete'||k==='backspace'){e.preventDefault();remove()}else if(e.code==='KeyR')rotate();else if(k==='escape'){sel.clear();draw()}});
 document.addEventListener('pointerdown',e=>document.querySelectorAll('.pop[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
@@ -408,8 +449,9 @@ let TM=[],canDel=false,ready=false;
 const tmsg=(t,bad)=>{$('tm-msg').textContent=t;$('tm-msg').style.color=bad?'var(--bad)':'';$('tm-msg').hidden=!t};
 const defC=t=>t==='eur'?COL[0]:COL[1];
 /* паллета в шаблоне — строка «eL80,120#rrggbb»: тип, L вдоль / C поперёк, x, y в см, цвет (если не обычный) */
-const clean=d=>({name:String(d.name||I('noName')),wall:+d.wall||0,ps:(Array.isArray(d.ps)?d.ps:[]).slice(0,60).map(v=>/^([ef])([LC])([\d.]+),([\d.]+)(#[0-9a-f]{6})?$/i.exec(v)).filter(Boolean).map(q=>{const t=q[1]==='e'?'eur':'fin';return{t,o:q[2],x:+q[3],y:+q[4],c:q[5]||defC(t)}})});
-function tmDraw(){$('tm-list').innerHTML=TM.map((t,i)=>`<div class="tc"><button data-i="${i}" title="${I('load')}${t.by?I('by',esc(t.by)):''}"><svg viewBox="0 0 ${W} ${L}">${t.ps.map(p=>{const[w,l]=dim(p);return`<rect x="${p.x+3}" y="${p.y+3}" width="${w-6}" height="${l-6}" fill="${p.c}" stroke="#111" stroke-width="7"/>`}).join('')}${t.wall?`<rect y="${t.wall-9}" width="${W}" height="18" fill="#d32f2f"/>`:''}</svg><span>${esc(t.name)}</span></button>${canDel?`<button class="x" data-x="${i}" aria-label="${I('delTm',esc(t.name))}">×</button>`:''}</div>`).join('')}
+const clean=d=>({name:String(d.name||I('noName')),wall:+d.wall||0,ps:(Array.isArray(d.ps)?d.ps:[]).slice(0,60).map(v=>/^([ef])([LC])([\d.]+),([\d.]+)(#[0-9a-f]{6})?$/i.exec(v)).filter(Boolean).map(q=>{const t=q[1]==='e'?'eur':'fin';return{t,o:q[2],x:+q[3],y:+q[4],c:q[5]||defC(t)}}),
+  st:(Array.isArray(d.st)?d.st:[]).slice(0,30).map(v=>/^(\d+),(\d+)$/.exec(v)).filter(Boolean).map(q=>inside(+q[1],+q[2]))});
+function tmDraw(){$('tm-list').innerHTML=TM.map((t,i)=>`<div class="tc"><button data-i="${i}" title="${I('load')}${t.by?I('by',esc(t.by)):''}"><svg viewBox="0 0 ${W} ${L}">${t.ps.map(p=>{const[w,l]=dim(p);return`<rect x="${p.x+3}" y="${p.y+3}" width="${w-6}" height="${l-6}" fill="${p.c}" stroke="#111" stroke-width="7"/>`}).join('')}${t.wall?`<rect y="${t.wall-9}" width="${W}" height="18" fill="#d32f2f"/>`:''}${t.st.map(s=>`<rect x="${s.x-12}" y="${s.y-12}" width="24" height="24" fill="#d32f2f"/>`).join('')}</svg><span>${esc(t.name)}</span></button>${canDel?`<button class="x" data-x="${i}" aria-label="${I('delTm',esc(t.name))}">×</button>`:''}</div>`).join('')}
 const tmSame=()=>TM.find(t=>t.name.toLowerCase()===$('tm-name').value.trim().toLowerCase());
 const tmBtn=()=>{const x=tmSame(),busy=x&&!x.own;$('tm-add').textContent=I(x&&x.own?'replace':'save');$('tm-add').disabled=!ready||busy||!cur().ps.length;
   if(ready)tmsg(busy?I('nameBusy'):PUB?I('tmLocal'):'',busy)};
@@ -435,10 +477,10 @@ $('tm-name').addEventListener('input',tmBtn);
 $('tm-list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x!=null){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=I('sure');return}
     b.disabled=true;try{await tmApi('DELETE','/'+encodeURIComponent(TM[+b.dataset.x].id));tmBtn()}catch(e){tmDraw();tmsg(e.message,1)}return}
-  const t=TM[+b.dataset.i],tr=cur();tr.ps=t.ps.map(p=>({...p,id:uid++,label:''}));tr.wall=t.wall;sel.clear();say('');$('tm').open=false;commit()});
+  const t=TM[+b.dataset.i],tr=cur();tr.ps=t.ps.map(p=>({...p,id:uid++,label:''}));tr.wall=t.wall;tr.st=t.st.map(s=>({...s,id:uid++}));selSt=0;sel.clear();say('');$('tm').open=false;commit()});
 on('tm-add',async()=>{const name=$('tm-name').value.trim(),tr=cur();if(!name){tmsg(I('needName'),1);return}
   $('tm-add').disabled=true;
-  try{await tmApi('POST','',{name,wall:tr.wall||0,ps:tr.ps.map(p=>p.t[0]+p.o+Math.round(p.x*10)/10+','+Math.round(p.y*10)/10+(p.c===defC(p.t)?'':p.c))});tmBtn();tmsg(I('saved',name))}
+  try{await tmApi('POST','',{name,wall:tr.wall||0,ps:tr.ps.map(p=>p.t[0]+p.o+Math.round(p.x*10)/10+','+Math.round(p.y*10)/10+(p.c===defC(p.t)?'':p.c)),st:(tr.st||[]).map(s=>s.x+','+s.y)});tmBtn();tmsg(I('saved',name))}
   catch(e){tmBtn();tmsg(e.message,1)}});
 
 function lang(l){if(l){LANG=l;try{localStorage.setItem(LKEY,l)}catch(e){}}

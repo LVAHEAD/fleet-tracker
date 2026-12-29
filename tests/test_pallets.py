@@ -72,6 +72,14 @@ class PalletTemplatesTest(unittest.TestCase):
         t = next(t for t in self.c.get(URL, headers=hdr(ANN)).get_json()["templates"] if t["id"] == first)
         self.assertEqual((t["ps"], t["by"]), (["fC0,0"], ANN))      # автор остаётся прежним
 
+    def test_poles_saved_with_template(self):
+        body = {"name": "Со стойкой", "ps": ["eL0,0"], "st": ["60,128"]}
+        tid = self.c.post(URL, json=body, headers=hdr(ANN)).get_json()["saved"]
+        t = next(t for t in self.c.get(URL, headers=hdr(BOB)).get_json()["templates"] if t["id"] == tid)
+        self.assertEqual(t["st"], ["60,128"])
+        for st in (["x"], [1], "60,128", ["1,1"] * 31):
+            self.assertEqual(self.c.post(URL, json={**body, "st": st}, headers=hdr(ANN)).status_code, 400, st)
+
     def test_bad_layout_rejected(self):
         for ps in ([], ["x"], ["eL0,0<b>"], [1], ["eL0,0"] * 61):
             self.assertEqual(self.save(ANN, "Плохая", ps).status_code, 400, ps)

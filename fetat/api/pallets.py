@@ -1,6 +1,6 @@
 """v3.510: «Паллетник» — общие шаблоны раскладок паллет (вкладка static/palletnik.html).
 
-Документ Firestore `fetat_pallet_tmpl/<id>` = один шаблон {name, wall, ps, by, at}. Стандартные раскладки — в коде (STD);
+Документ Firestore `fetat_pallet_tmpl/<id>` = один шаблон {name, wall, ps, st, by, at}. Стандартные раскладки — в коде (STD);
 удалили или заменили стандартную — документ с тем же id её перекрывает (удаление — {gone: true}).
 Паллета — строка «eL80,120#rrggbb»: e / f — eur / fin, L — вдоль, C — поперёк, x и y в см от левого переднего угла, цвет — если не обычный.
 Сохраняют все, удаляет только FLEET_ADMINS, шаблон с тем же названием заменяет его автор или FLEET_ADMINS.
@@ -21,8 +21,10 @@ bp = Blueprint("pallets", __name__)
 COLLECTION = "fetat_pallet_tmpl"
 MAX_NAME = 44
 MAX_PALLETS = 60
+MAX_POLES = 30
 MAX_TEMPLATES = 200
 WALL_MIN, WALL_MAX = 80, 1080          # стенка: не дальше 10,8 м — 2-я камера не меньше 2 рядов по 3 eur
+POLE_RE = re.compile(r"\d{1,4},\d{1,4}")     # вертикальная стойка: «x,y» центра в см
 PALLET_RE = re.compile(r"[ef][LC]\d{1,4}(\.\d)?,\d{1,4}(\.\d)?(#[0-9a-fA-F]{6})?")
 _MEM = {}   # FLEET_STORE=memory — локальная проверка без Firestore
 
@@ -71,7 +73,7 @@ def _is_admin(user):
 
 def _reply(items, user, **more):
     boss = _is_admin(user)
-    rows = [{"id": k, "name": v.get("name"), "wall": v.get("wall") or 0, "ps": v.get("ps") or [], "by": v.get("by"),
+    rows = [{"id": k, "name": v.get("name"), "wall": v.get("wall") or 0, "ps": v.get("ps") or [], "st": v.get("st") or [], "by": v.get("by"),
              "own": boss or bool(user and v.get("by") == user)} for k, v in items.items()]
     rows.sort(key=lambda t: (-len(t["ps"]), str(t["name"]).lower()))
     return jsonify({"templates": rows, "can_del": boss, **more})
@@ -87,12 +89,15 @@ def _clean(body):
         return None
     if isinstance(wall, bool) or not isinstance(wall, (int, float)) or (wall and not WALL_MIN <= wall <= WALL_MAX):
         return None
-    return {"name": name, "wall": wall, "ps": ps}
+    st = body.get("st") or []
+    if not isinstance(st, list) or len(st) > MAX_POLES or not all(isinstance(s, str) and POLE_RE.fullmatch(s) for s in st):
+        return None
+    return {"name": name, "wall": wall, "ps": ps, "st": st}
 
 
 @bp.route("/api/pallet-templates", methods=["GET", "POST"])
 def pallet_templates():
-    """Шаблоны раскладок паллет: GET — список, POST {name, wall, ps} — сохранить (то же название — заменить свой)."""
+    """Шаблоны раскладок паллет: GET — список, POST {name, wall, ps, st} — сохранить (то же название — заменить свой)."""
     user = current_user_email()
     try:
         items = _load()
