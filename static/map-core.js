@@ -44,7 +44,6 @@ setInterval(() => {
   refreshFleetPositions().catch(() => {});
 }, 30 * 1000);
 // v3.58: машины в одной точке — счётчик и веер
-  if (window.MapDispFilter) MapDispFilter.attach(map);   // после v3.132: свои кнопки диспетчеров на карте
   // v3.180: фильтр карты «Дисп.: Все» — показываем все машины Mapon (слой как в Локаторе), кроме тех, что уже стоят плашками трипов
   if (window.UnitsLayer) window.fleetMapUnits = UnitsLayer.attach(map, { follow: () => !!window.MapDispFilter && MapDispFilter.get() === "mapon", skip: fleetUnitInRows });
 
@@ -125,8 +124,12 @@ function addTargetModeControl() {
     paint();
     applyTargetVisibility();
   });
-  btn.index = 1;
-  map.controls[google.maps.ControlPosition.TOP_LEFT].push(btn);
+  // один элемент управления на оба: Google не переставляет соседние кнопки, когда у одной меняется ширина
+  const row = document.createElement("div");
+  row.className = "mc-tl";
+  row.appendChild(btn);
+  if (window.MapDispFilter) MapDispFilter.attach(map, row);
+  map.controls[google.maps.ControlPosition.TOP_LEFT].push(row);
 }
 
 // --- v1.30: плашки на карте (как в Mapon) — HTML-слой поверх карты ---

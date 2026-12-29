@@ -99,15 +99,14 @@ map-disp-filter.js — свой фильтр диспетчеров у Карт�
   }
 
   // кнопка — элемент управления карты (вверху слева), чтобы работала и в ⛶
-  function attach(map) {
-    if (!map || !window.google) return;
+  function attach(map, row) {
+    if (!map || !row) return;
     box = document.createElement("div");
     box.className = "mdf";
     box.addEventListener("click", onClick);
     box.addEventListener("mousedown", (e) => e.stopPropagation());
     render();
-    box.index = 2;   // в одном ряду, сразу за кнопкой точек (она index 1)
-    map.controls[google.maps.ControlPosition.TOP_LEFT].push(box);
+    row.appendChild(box);   // общий flex-ряд с кнопкой точек: соседи сдвигаются, когда подпись меняет ширину
     map.addListener("click", () => { if (isOpen) setOpen(false); });
     document.addEventListener("click", (e) => { if (isOpen && box && !box.contains(e.target)) setOpen(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen) setOpen(false); });

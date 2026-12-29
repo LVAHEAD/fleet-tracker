@@ -1582,7 +1582,9 @@ body.tm .main-tabs:has(.in-notes.active) .main-tab-btn[data-tab="notes"] { backg
 .ep-row { padding: 2px 0; font-size: 10px; } .ep-row code { color: #2f6fd6; }   /* v3.126: список эндпоинтов в Справке */
 
 /* v3.134: Карта Флота — одна кнопка «Дисп.: … ▾» со списком (элемент управления карты, вверху по центру) */
-.mdf { position: relative; margin: 10px 0 0 8px; }
+.mdf { position: relative; }
+.mc-tl { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0 10px; }
+.mc-tl .tgt-mode-btn { margin: 0; white-space: nowrap; }
 .mdf .mdf-btn { height: 30px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #2f6fd6; background: #fff; border: 1px solid #c9d6ee; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; white-space: nowrap; }
 .mdf .mdf-btn:hover { background: #f0f4fb; }
 .mdf .mdf-menu { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); min-width: 130px; padding: 4px; background: #fff; border: 1px solid #d5dae3; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.22); }
@@ -2166,7 +2168,7 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 .ferry-ee-frame { display: block; width: 100%; height: calc(100vh - 70px); min-height: 480px; border: 0; background: #f3f6f8; }
 
 /* «Пройденный путь» на карте Флота (static/trip-track.js) */
-.tt-box { margin-bottom: 50px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 290px; }
+.tt-box { margin-bottom: 60px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 290px; }
 .tt-box[hidden] { display: none; }
 .tt-info { padding: 6px 10px; border: 1px solid #d0d0d0; border-radius: 7px; background: #fff; font-size: 12.5px; line-height: 1.45; text-align: center; }
 .tt-info .bad { color: #d32f2f; }
