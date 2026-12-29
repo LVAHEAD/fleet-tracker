@@ -85,8 +85,8 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 <div class="g"><button id="undo" data-i18n-title="undoT" data-i18n-aria="undo"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4.5 4.5 0 0 1 0 9H8"/></svg></button><button id="redo" data-i18n-title="redoT" data-i18n-aria="redo"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
 <div class="g end"><button id="press" data-i18n="press" data-i18n-title="pressT"></button><button id="re" data-i18n="re" data-i18n-title="reT"></button>
 <details class="pop"><summary data-i18n="qty"></summary><div>
-<div class="cnt"><b id="c1-t"></b><label>eur 120×80<input id="e1" type="number" min="0" max="40" value="13" inputmode="numeric"></label><label>fin 120×100<input id="f1" type="number" min="0" max="40" value="15" inputmode="numeric"></label></div>
-<div class="cnt" id="c2" hidden><b data-i18n="cam2"></b><label>eur 120×80<input id="e2" type="number" min="0" max="40" value="6" inputmode="numeric"></label><label>fin 120×100<input id="f2" type="number" min="0" max="40" value="0" inputmode="numeric"></label></div>
+<div class="cnt"><b id="c1-t"></b><label>eur 120×80<input id="e1" type="number" min="0" max="40" value="13" inputmode="numeric"></label><label>big 120×100<input id="f1" type="number" min="0" max="40" value="15" inputmode="numeric"></label></div>
+<div class="cnt" id="c2" hidden><b data-i18n="cam2"></b><label>eur 120×80<input id="e2" type="number" min="0" max="40" value="6" inputmode="numeric"></label><label>big 120×100<input id="f2" type="number" min="0" max="40" value="0" inputmode="numeric"></label></div>
 <button id="auto" style="width:100%" data-i18n="auto"></button><p class="hint" data-i18n="autoHint"></p></div></details>
 <button id="txt" data-i18n="txt" data-i18n-title="txtT"></button></div>
 <div class="seg" id="lang"><button data-l="ru">РУ</button><button data-l="en">EN</button><button data-l="es">ES</button></div></header>
@@ -109,6 +109,7 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 {
 const AXLES=[200,777,908,1039],PIN=150,WHEEL=107,       // см от передней стенки: ведущая тягача, три оси прицепа (чертёж Schmitz), шкворень
       VX=-86,W=240,L=1334,WMAX=1080,WMIN=80,TIGHT=15,UNIT=[148,233],KEY='fetat-load-v1';
+const NM=t=>t==='fin'?'big':t;                  // тип 120×100 хранится как fin, на экране — big
 const T={eur:80,fin:100},COL=['#ffe699','#00a3e0','#fff2cc','#ffee00','#dcebf7','#f8cbad','#b7dfa5','#d9c7ee'];
 /* ---------- языки: РУ / EN / ES; в аппе по умолчанию русский, по общей ссылке — язык браузера ---------- */
 const PUB=!/(\.run\.app|^localhost|^127\.0\.0\.1)$/.test(location.hostname);     // открыт не из аппы: шаблоны только в этом браузере
@@ -257,8 +258,8 @@ function svg(tr,i){let g=AXLES.flatMap(y=>[-36,W+4].map(x=>`<rect class="wheel" 
   for(let y=80;y<L;y+=80)g+=`<rect x="${W}" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
   if(tr.wall)g+=`<rect x="-20" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/><rect x="${W}" y="${WMAX}" width="20" height="${L-WMAX}" fill="#d32f2f"/>`;
   g+=`${i===S.act?`<text x="${W/2}" y="-34" font-size="21" fill="var(--dim)" text-anchor="middle">${I('cab')}</text><text x="${W/2}" y="${L+26}" font-size="21" fill="var(--dim)" text-anchor="middle">${I('doors')}</text>`:""}`;
-  for(const p of tr.ps){const[w,l]=dim(p),s=p.label||p.t,on=i===S.act&&sel.has(p.id);
-    g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${p.t}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
+  for(const p of tr.ps){const[w,l]=dim(p),s=p.label||NM(p.t),on=i===S.act&&sel.has(p.id);
+    g+=`<g class="p${on?' sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(s)}, ${NM(p.t)}" transform="translate(${p.x},${p.y})"><rect x="1.5" y="1.5" width="${w-3}" height="${l-3}" fill="${p.c}"/><text x="${w/2}" y="${l/2}" font-size="${Math.min(27,(w-10)/Math.max(3,s.length)*1.65).toFixed(1)}" fill="${lum(p.c)<135?'#fff':'#1b1f26'}">${esc(s)}</text></g>`}
   if(tr.wall)g+=`<g pointer-events="none"><rect x="1.5" y="${L-UNIT[1]}" width="82" height="${UNIT[1]-UNIT[0]}" rx="4" fill="#2f6fd6" fill-opacity=".08" stroke="#2f6fd6" stroke-width="3" stroke-dasharray="12 8"/><text x="42.5" y="${L-(UNIT[0]+UNIT[1])/2}" font-size="14" fill="#2f6fd6" text-anchor="middle" dominant-baseline="central">${I('unit')}</text></g>`;   // холодилка 85×85 у левого борта, под потолком: паллетам не мешает
   if(tr.wall)g+=`<g class="wall" data-wall="1" transform="translate(0,${tr.wall})"><rect x="-32" y="-22" width="${W+64}" height="44" fill="transparent"/><rect x="-32" y="-5" width="${W+64}" height="10" fill="#d32f2f"/><rect x="${W/2-24}" y="-11" width="48" height="22" rx="8" fill="#d32f2f" stroke="#fff" stroke-width="3"/></g>`;
   for(const s of tr.st||[]){const on=i===S.act&&s.id===selSt,left=s.x>W-60;
@@ -280,9 +281,9 @@ function panel(){const tr=cur(),two=!!tr.wall,ps=parts(tr),end=Math.max(0,...tr.
   const st=!tr.ps.length?['',I('empty')]:free<TIGHT?['warn',I('tight')]:['good',I('fits')];
   const lab={};tr.ps.forEach(p=>{if(p.label)lab[p.label]=(lab[p.label]||0)+1});
   const a=room(tr,'eur',0),f=room(tr,'fin',0),e=num(tr.ps,'eur'),n=num(tr.ps,'fin');
-  $('sum').innerHTML=`<div class="big"><b>${I('pcs',tr.ps.length)}</b><span class="st ${st[0]}">${st[1]}</span></div><p>${I('free')} <b>${m(free)}</b>${a||f?', '+I('more',[a?a+' eur':'',f?f+' fin':''].filter(Boolean).join(I('or'))):''}</p>`+
+  $('sum').innerHTML=`<div class="big"><b>${I('pcs',tr.ps.length)}</b><span class="st ${st[0]}">${st[1]}</span></div><p>${I('free')} <b>${m(free)}</b>${a||f?', '+I('more',[a?a+' eur':'',f?f+' big':''].filter(Boolean).join(I('or'))):''}</p>`+
     (two&&tr.ps.length?ps.map((q,i)=>`<p class="q">${I('camN',i+1,m(i?L-tr.wall:tr.wall),q.length)}${deg(tr,i)?', '+esc(deg(tr,i)):''}</p>`).join(''):'')+
-    (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' fin':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'')+
+    (tr.ps.length?`<p class="q">${[e?e+' eur':'',n?n+' big':''].filter(Boolean).join(', ')}${Object.keys(lab).length?'. '+Object.entries(lab).map(([k,v])=>esc(k)+' '+v).join(', '):''}</p>`:'')+
     (tr.st?.length?`<p class="q">${I('poles')}: ${poleList(tr)}</p>`:'');
   $('k1').setAttribute('aria-pressed',!two);$('k2').setAttribute('aria-pressed',two);
   $('c2').hidden=!two;$('temps').hidden=!two;for(const k of[0,1]){const f=$('t'+(k+1));if(document.activeElement!==f)f.value=tr.temp?.[k]||'';$('ti'+(k+1)).style.background=camCol(tr,k)}$('c1-t').textContent=I(two?'cam1':'whole');
@@ -290,10 +291,10 @@ function panel(){const tr=cur(),two=!!tr.wall,ps=parts(tr),end=Math.max(0,...tr.
   $('press').disabled=$('re').disabled=!tr.ps.length;$('clr').disabled=!tr.ps.length&&!tr.st?.length;
   const sk=S.act+'/'+two+'/'+S.trs.length;if(sk!==shown){shown=sk;if(tr.ps.length)ps.forEach((q,i)=>{$('e'+(i+1)).value=num(q,'eur');$('f'+(i+1)).value=num(q,'fin')})}
   const ss=tr.ps.filter(p=>sel.has(p.id));$('s-sel').hidden=!ss.length;
-  if(ss.length){$('sel-t').textContent=ss.length>1?I('selMany',ss.length):I('selOne',ss[0].t);
+  if(ss.length){$('sel-t').textContent=ss.length>1?I('selMany',ss.length):I('selOne',NM(ss[0].t));
     if(document.activeElement!==$('sel-lab'))$('sel-lab').value=ss.every(p=>p.label===ss[0].label)?ss[0].label:'';swatch('sw-sel',ss[0].c)}
   $('tpl').innerHTML=[['eur','L'],['eur','C'],['fin','C'],['fin','L']].map(([t,o])=>{const[w,l]=dim({t,o});
-    return`<button data-t="${t}" data-o="${o}" aria-pressed="${tplSel[0]===t&&tplSel[1]===o}"><i style="width:${w*.3}px;height:${l*.3}px;background:${t==='eur'?COL[0]:COL[1]}"></i><span>${t}<br>${I(o==='L'?'along':'across')}</span></button>`}).join('')}
+    return`<button data-t="${t}" data-o="${o}" aria-pressed="${tplSel[0]===t&&tplSel[1]===o}"><i style="width:${w*.3}px;height:${l*.3}px;background:${t==='eur'?COL[0]:COL[1]}"></i><span>${NM(t)}<br>${I(o==='L'?'along':'across')}</span></button>`}).join('')}
 const addCol=()=>colAdd||(tplSel[0]==='eur'?COL[0]:COL[1]);
 function swatch(id,c){$(id).innerHTML=COL.map((v,i)=>`<button data-c="${v}" aria-label="${I('color',i+1)}" aria-pressed="${v===c}" style="background:${v}"></button>`).join('')}
 
@@ -481,7 +482,7 @@ on('new',()=>{S.trs.unshift({wall:0,ps:[]});S.act=0;sel.clear();say('');commit()
 on('dup',()=>{const c=JSON.parse(JSON.stringify(cur()));c.ps.forEach(p=>p.id=uid++);c.st?.forEach(s=>s.id=uid++);S.trs.splice(++S.act,0,c);sel.clear();say(I('dupDone'));commit()});
 on('clr',()=>{cur().ps=[];cur().st=[];delete cur().temp;selSt=0;sel.clear();say('');commit()});
 on('rm',()=>{S.trs.splice(S.act,1);S.act=Math.max(0,S.act-1);sel.clear();say('');commit()});
-on('txt',()=>{const tr=cur(),q=(ps)=>{const g={};ps.forEach(p=>{const k=`${p.t} ${p.t==='eur'?'120×80':'120×100'}${p.label?' '+p.label:''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,v])=>`${v} × ${k}`).join(', ')||I('tEmpty')},end=Math.max(0,...tr.ps.map(bot));
+on('txt',()=>{const tr=cur(),q=(ps)=>{const g={};ps.forEach(p=>{const k=`${NM(p.t)} ${p.t==='eur'?'120×80':'120×100'}${p.label?' '+p.label:''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,v])=>`${v} × ${k}`).join(', ')||I('tEmpty')},end=Math.max(0,...tr.ps.map(bot));
   const t=I('tPal',tr.ps.length)+(tr.wall?parts(tr).map((p,i)=>`${I('tCam',i+1)}${I(i?'tDoor':'tCab')}${deg(tr,i)?' '+deg(tr,i):''}: ${q(p)}`).join('. ')+I('tWall',m(tr.wall)):q(tr.ps))+I('tEnd',m(end),m(L-end))+(tr.st?.length?` ${I('poles')}: ${poleList(tr)}.`:'');
   navigator.clipboard.writeText(t).then(()=>say(I('copied'))).catch(()=>say(t))});
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
@@ -520,7 +521,7 @@ async function tmApi(method,path,body){                         // список 
     canDel=!!d.can_del;TM=d.templates.map(x=>({...clean(x),id:String(x.id),own:!!x.own,by:x.by||''}));ready=true;tmDraw()}
   catch(e){throw new Error(e.name==='AbortError'||e instanceof SyntaxError||e instanceof TypeError?I('noSrv'):e.message)}
   finally{clearTimeout(t)}}
-const tmName=()=>{const q=cur().ps,e=num(q,'eur'),f=num(q,'fin');let nm=q.length?(e&&f?`${q.length}: ${e} eur + ${f} fin`:`${q.length} ${e?'eur':'fin'}`)+(cur().wall?I('camsIn',parts(cur()).map(p=>p.length).join(' + ')):''):'';
+const tmName=()=>{const q=cur().ps,e=num(q,'eur'),f=num(q,'fin');let nm=q.length?(e&&f?`${q.length}: ${e} eur + ${f} big`:`${q.length} ${e?'eur':'big'}`)+(cur().wall?I('camsIn',parts(cur()).map(p=>p.length).join(' + ')):''):'';
   $('tm-name').value=nm;for(let k=2;nm&&tmSame();k++)$('tm-name').value=`${nm} (${k})`;tmBtn()};
 $('tm').addEventListener('toggle',async()=>{if(!$('tm').open)return;tmName();const was=$('tm-name').value;
   if(!ready)tmsg(I('loading'));try{await tmApi('GET');if($('tm-name').value===was)tmName();else tmBtn()}catch(e){tmsg(e.message,1)}});

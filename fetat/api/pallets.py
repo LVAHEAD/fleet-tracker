@@ -44,7 +44,7 @@ STD = {
     "std-eur32": {"name": "32 eur", "ps": ["eL40,0", "eL120,0"] + _rows(10, 120)},
     "std-eur31": {"name": "31 eur, свечка", "ps": _candle(0) + _rows(9, 240)},
     "std-eur29": {"name": "29 eur, две свечки", "ps": _candle(0) + _candle(240) + _rows(7, 480)},
-    "std-fin26": {"name": "26 fin", "ps": [f"fC{120 * j},{100 * i}" for i in range(13) for j in range(2)]},
+    "std-fin26": {"name": "26 big", "ps": [f"fC{120 * j},{100 * i}" for i in range(13) for j in range(2)]},
 }
 
 
