@@ -17,12 +17,12 @@ from fetat.domain.points import (
 from fetat.domain.regions import nearest_region_code
 from fetat.services.corridors import fleet_waypoints_resolved as fleet_waypoints   # v3.26: + выбор коридора
 from fetat.services.corridors import clean_corridor, corridor_info, fleet_corridor_cands   # v3.32: выбор диспетчера
-from fetat.domain.ferries import LINES, PORT_RADIUS_KM, PORTS, clean_line_id, ferry_options, ferry_sec, find_ferry
+from fetat.domain.ferries import LINES, PORT_RADIUS_KM, PORTS, clean_line_id, ferry_options, ferry_sec, find_ferry, sailed_ts
 from fetat.domain.tacho import (FRESH_SOLO_TACHO, TZ_DEFAULT, plan as tacho_plan, TACHO_SPEED_KMH, calc_eta, calc_seed, country_tz, crew_mode, gps_shift,
                                tacho_eta, tacho_no_subscription,
                                tacho_panel, tacho_summary, week_left_info, weekly_rest_info)
 from fetat.domain.trailers import find_hitch, is_trailer, reefer_summary, TRAILER_FAR_KM, truck_fuel, truck_info, truck_weight
-from fetat.domain.trailer_done import build_cmp, compare_done, gps_state, merge_trailer_done
+from fetat.domain.trailer_done import _parse_ts, build_cmp, compare_done, gps_state, merge_trailer_done
 from fetat.utils.geo import haversine_km
 from fetat.utils.timefmt import ceil_15min, format_duration
 from fetat.utils.log import warn
@@ -94,12 +94,23 @@ def calc_extra_stops(extras, units, unit, first, tacho, sim, corridor=None, deps
         n_stops += 1
         dwell = n_stops * UNLOAD_STOP_SEC
         fsec = fr["sec"] if fr else 0.0
+        sail = None
         if fr:
             dep_ts = deps.get(prev_str)
+            # паром без GPS: машина замолчала в этом порту — отплыла тогда, а не «отплывёт сейчас»
+            if not ship_ts and None not in (unit.get("lat"), unit.get("lng")) \
+                    and haversine_km(unit["lat"], unit["lng"], fr["from"][0], fr["from"][1]) <= PORT_RADIUS_KM:
+                sail = sailed_ts(_parse_ts(unit.get("last_update")), fr["hours"], now, dep_ts)
             prev_simple = now + (cum_km - leg_km) / 70 * 3600 + (n_stops - 1) * UNLOAD_STOP_SEC + ferry_extra + wait_acc
             fsec_s, _l = ferry_sec(fr, prev_simple, dep_ts)
             ferry_extra += fsec_s - UNLOAD_STOP_SEC
             fsec, ferry_late = ferry_sec(fr, prev_arr, dep_ts)
+            if sail:
+                off_ts = sail + fr["hours"] * 3600.0
+                ferry_extra += max(0.0, off_ts - prev_simple) - fsec_s      # вместо «порт → отход → рейс»
+                fsec, ferry_late = max(0.0, off_ts - prev_arr), False
+                first["ship"] = _ship_note(next(ln for ln in LINES if ln["id"] == fr["id"]), fr["to_name"],
+                                           off_ts, max(0.0, off_ts - now), sail)
         simple_ts = now + cum_km / 70 * 3600 + dwell + ferry_extra + wait_acc
         item = dict(t)
         item.update({
@@ -113,8 +124,8 @@ def calc_extra_stops(extras, units, unit, first, tacho, sim, corridor=None, deps
             item["ferry"] = {"label": fr["label"], "hours": fr["hours"], "gate_in_h": fr["gate_in_h"],
                              "from": fr["from_name"], "to": fr["to_name"],
                              "arrive": ceil_15min(loc(prev_arr + fsec)).strftime("%d/%m %H:%M"),
-                             "port_arr": ceil_15min(loc(prev_arr)).strftime("%d/%m %H:%M"), "late": ferry_late,
-                             "dep": ceil_15min(loc(deps[prev_str])).strftime("%d/%m %H:%M") if deps.get(prev_str) else None,
+                             "port_arr": ceil_15min(loc(sail or prev_arr)).strftime("%d/%m %H:%M"), "late": ferry_late,
+                             "dep": ceil_15min(loc(sail or deps[prev_str])).strftime("%d/%m %H:%M") if sail or deps.get(prev_str) else None,
                              "from_ll": list(fr["from"]), "to_ll": list(fr["to"]),
                              "id": fr["id"], "manual": fr["manual"], "options": ferry_options(prev_lat, prev_lng, lat, lng)}
         arr = simple_ts
@@ -857,13 +868,35 @@ def _ship_state(lat, lng, tgt_lat, tgt_lng):
     return best
 
 
-def _add_route_by_ship(result, unit, target_lat, target_lng, payload):
+def _sailed_state(unit, tgt_lat, tgt_lng, ferry_id=None):
+    """Паром без GPS: машина замолчала в паромном порту, а таргет за морем — то же, что _ship_state, плюс время отхода."""
+    import time
+    now = time.time()
+    fr = find_ferry(unit.get("lat"), unit.get("lng"), tgt_lat, tgt_lng, ferry_id)
+    dep = sailed_ts(_parse_ts(unit.get("last_update")), fr["hours"], now) if fr else None
+    if not dep:
+        return None
+    return {"line": next(ln for ln in LINES if ln["id"] == fr["id"]), "to": PORTS[fr["to_name"]], "to_name": fr["to_name"],
+            "left_sec": max(0.0, dep + fr["hours"] * 3600.0 - now), "arr_ts": dep + fr["hours"] * 3600.0, "sailed": dep}
+
+
+def _ship_note(line, port_name, arr_ts, left_sec, sailed=None):
+    """Пометка «⛴ сход ~…» для строки; sailed — отход, когда машина замолчала в порту."""
+    note = {"label": f"{line['operator']} {PORTS[line['de']][3]} — {PORTS[line['fi']][3]}",
+            "left_h": round(left_sec / 3600.0, 1), "port": PORTS[port_name][3],
+            "arr": ceil_15min(ts_west(arr_ts)).strftime("%d/%m %H:%M")}
+    if sailed:
+        note["sailed"] = ts_west(sailed).strftime("%d/%m %H:%M")
+    return note
+
+
+def _add_route_by_ship(result, unit, target_lat, target_lng, payload, st=None):
     """v3.319: маршрут не построился (Google не строит маршрут от точки в море) — если машина на линии парома,
     считаем «порт прибытия → таргет» и прибавляем остаток рейса; тахо-ETA стартует со схода (`_ship_arr_ts`).
     Не на пароме — False (ошибка остаётся прежней)."""
     import time
     from datetime import timedelta
-    st = _ship_state(unit.get("lat"), unit.get("lng"), target_lat, target_lng)
+    st = st or _ship_state(unit.get("lat"), unit.get("lng"), target_lat, target_lng)
     if not st or not GOOGLE_API_KEY:
         return False
     plat, plng = st["to"][0], st["to"][1]
@@ -880,9 +913,7 @@ def _add_route_by_ship(result, unit, target_lat, target_lng, payload):
     if wps:
         result["waypoints_applied"] = True
     result["_ship_arr_ts"] = arr_ts
-    result["ship"] = {"label": f"{st['line']['operator']} {PORTS[st['line']['de']][3]} — {PORTS[st['line']['fi']][3]}",
-                      "left_h": round(st["left_sec"] / 3600.0, 1), "port": PORTS[st["to_name"]][3],
-                      "arr": ceil_15min(ts_west(arr_ts)).strftime("%d/%m %H:%M")}
+    result["ship"] = _ship_note(st["line"], st["to_name"], st.get("arr_ts") or arr_ts, st["left_sec"], st.get("sailed"))
     return True
 
 
@@ -1000,7 +1031,9 @@ def _calc_row(payload, tm):
 
         if target_lat is not None:
             try:
-                _add_route_to_target(result, unit, target_lat, target_lng, payload, tm)
+                st = _sailed_state(unit, target_lat, target_lng, clean_line_id(payload.get("ferry")))
+                if not (st and _add_route_by_ship(result, unit, target_lat, target_lng, payload, st)):
+                    _add_route_to_target(result, unit, target_lat, target_lng, payload, tm)
             except Exception as _e:
                 if not _add_route_by_ship(result, unit, target_lat, target_lng, payload):   # v3.319: машина на пароме
                     raise

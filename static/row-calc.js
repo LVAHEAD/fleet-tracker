@@ -88,7 +88,7 @@ async function calcRow(id, why, pre) {
     const icon = data.status === "driving"
       ? '<span class="st-ic st-go">▶</span>' : '<span class="st-ic st-stop">■</span>';
     let statusLine1 = ccBadge + icon + escapeHtml(data.duration_str);
-    if (data.ship) statusLine1 += ` <span class="ship-note" title="${escapeHtml(data.ship.label + ": осталось ~" + data.ship.left_h + " ч, порт прибытия — " + data.ship.port)}">⛴ сход ~${escapeHtml(data.ship.arr)}</span>`;   // v3.319: машина на пароме   // v3.37: 👤 / 👥 — после страны (ниже)
+    if (data.ship) statusLine1 += ` <span class="ship-note" title="${escapeHtml(data.ship.label + (data.ship.sailed ? ": нет GPS, отход по последнему сигналу " + data.ship.sailed : "") + ": осталось ~" + data.ship.left_h + " ч, порт прибытия — " + data.ship.port)}">⛴ сход ~${escapeHtml(data.ship.arr)}</span>`;   // v3.319: машина на пароме   // v3.37: 👤 / 👥 — после страны (ниже)
     // v3.216: значок ⏸ (v1.33) убран — смысл был неясен; отдых по плану остаётся в подсказке статуса
     const tachoTip = (data.tacho_summary || []).join("\n");
     const speedTxt = data.status === "driving" && data.speed != null

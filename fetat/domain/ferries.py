@@ -10,6 +10,8 @@ from fetat.utils.geo import haversine_km
 
 PORT_RADIUS_KM = 3.0      # предыдущая точка ближе этого к порту — «мы в порту»
 GATE_IN_H = 2.0           # тягач с водителем: заезд на терминал за 1,5–2 ч до отхода (берём 2)
+SAILED_STALE_H = 3.0      # нет GPS в паромном порту дольше — считаем, что машина на пароме
+SAILED_MAX_EXTRA_H = 12.0 # молчит дольше «рейс + столько» — это уже не паром, считаем как обычно
 
 # Точные Name из листа «Адреса» (Type = port): (широта, долгота, страна, подпись по-русски)
 PORTS = {
@@ -101,6 +103,16 @@ def ferry_sec(fr, arr_ts, dep_ts=None):
     if arr_ts + fr["gate_in_h"] * 3600 <= dep_ts:
         return dep_ts + fr["hours"] * 3600.0 - arr_ts, False
     return base, True
+
+
+def sailed_ts(last_ts, hours, now, dep_ts=None):
+    """Паром без GPS: когда машина, замолчавшая в порту, отплыла, или None. Отход — последний сигнал GPS;
+    отход из «Даты» точки-порта позже сигнала — берём его, а если он ещё впереди — машина не отплыла."""
+    if not last_ts or not SAILED_STALE_H * 3600 <= now - last_ts <= (hours + SAILED_MAX_EXTRA_H) * 3600:
+        return None
+    if dep_ts and dep_ts > last_ts:
+        return dep_ts if dep_ts <= now else None
+    return last_ts
 
 
 def ferry_options(prev_lat, prev_lng, lat, lng):
