@@ -26,6 +26,7 @@ onClick может вернуть Promise — пока он идёт, кнопк
       styles: STYLES,
       zoomControl: false,     // v3.93: свои кнопки + / − (zoomBtns), одного размера с ↻ и 🏭
       mapTypeControl: false,  // v3.353: вместо родного «Map ▾» (v3.92) — своя кнопка «Сат» / «Карта» (mapTypeBtn)
+      cameraControl: false,   // родная «крестовина» Google занимала угол у ↻ — не нужна ни на одной карте
     }, opts || {}));
     zoomBtns(map);
     mapTypeBtn(map);
