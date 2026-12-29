@@ -65,6 +65,22 @@ def api_stops_collect():
     return jsonify(dict(status(), started=True))
 
 
+# ---------- визиты у точки адресной базы ----------
+@bp.route("/api/point-visits")
+def api_point_visits():
+    """/api/point-visits?lat=&lng=&cc=ES -> {visits, total, hours[24], median_min}."""
+    from fetat.domain.point_visits import for_point
+    try:
+        lat, lng = float(request.args["lat"]), float(request.args["lng"])
+    except (KeyError, ValueError):
+        return jsonify({"error": "нужны lat и lng"}), 400
+    try:
+        names = {str(u["unit_id"]): (u.get("number") or u.get("label")) for u in fetch_units(MAPON_API_KEY)}
+    except Exception:
+        names = {}
+    return jsonify(for_point(lat, lng, request.args.get("cc") or "", names))
+
+
 # ---------- v3.381: заметки о паркингах ----------
 @bp.route("/api/parking-note", methods=["POST"])
 def api_parking_note():

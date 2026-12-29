@@ -23,7 +23,7 @@ class AddrTab(unittest.TestCase):
         js = read("static", "addr-tab.js")
         # v3.171: правка существующего адреса («Редактировать»); v3.458: новый адрес — POST /api/addresses/add
         # v3.231 / v3.272: два fetch — только чтение (GET объекта Mapon у адреса)
-        self.assertEqual(js.count("fetch("), 4)
+        self.assertEqual(js.count("fetch("), 5)   # пятый — GET визитов у точки
         self.assertIn('fetch("/api/addresses/update"', js)
         self.assertIn('fetch("/api/addresses/add"', js)
         self.assertIn('fetch("/api/mapon-object-at?', js)

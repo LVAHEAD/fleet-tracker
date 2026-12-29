@@ -4,6 +4,7 @@
 import time
 
 from fetat.utils.geo import haversine_km
+from fetat.utils.log import warn
 
 from fetat.domain.parking_notes import NEAR_KM
 from fetat.domain.regions import nearest_region_code
@@ -15,7 +16,7 @@ FIRST_DAYS = 28           # первый сбор — на глубину окн
 GRID = 0.003              # ~300 м
 
 
-def parse_stops(routes, now):
+def parse_stops(routes, now, min_sec=MIN_SEC):
     """Отрезки route/list -> завершённые стоянки от MIN_SEC (куски, разрезанные полуночью, склеены):
     [{s, e, lat, lng, a}]. Идущая сейчас стоянка не берётся — допишется, когда закончится."""
     from fetat.clients.mapon import _rts
@@ -35,7 +36,7 @@ def parse_stops(routes, now):
             out[-1]["e"] = int(e)
         else:
             out.append({"s": int(s), "e": int(e), "lat": float(lat), "lng": float(lng), "a": a})
-    return [x for x in out if x["e"] - x["s"] >= MIN_SEC]
+    return [x for x in out if x["e"] - x["s"] >= min_sec]
 
 
 def merge_stops(old, fresh, now, keep_days=KEEP_DAYS):
@@ -60,7 +61,12 @@ def collect_unit(unit_id, now=None, route_list=None):
     old = rec.get("stops") or []
     since = (max(x["e"] for x in old) - 6 * 3600) if old else now - FIRST_DAYS * 86400
     since = max(since, now - FIRST_DAYS * 86400)
-    routes = route_list(unit_id, since, now, polyline=False)
+    from fetat.domain import point_visits as V
+    routes = route_list(unit_id, min(since, V.since(unit_id, now, FIRST_DAYS)), now, polyline=False)
+    try:
+        V.save(unit_id, parse_stops(routes, now, V.GLUE_MIN_SEC), now, KEEP_DAYS)
+    except Exception as e:   # визиты не должны ронять сбор стоянок
+        warn("visits:save", e)
     merged = merge_stops(old, parse_stops(routes, now), now)
     if merged != old:
         STOPS_STORE.put(unit_id, {"stops": merged, "saved_at": int(now)})

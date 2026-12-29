@@ -66,6 +66,7 @@
 /api/pallet-templates/<tid> DELETE
 /api/parking-map GET
 /api/parking-note POST
+/api/point-visits GET
 /api/positions GET
 /api/presence GET
 /api/reefer-log GET

@@ -9,15 +9,21 @@ from fetat.clients.firestore import fs_get, fs_query, fs_set
 STOPS_COLL = "unit_stops"
 
 
+VISITS_COLL = "point_visits"   # визиты у точек адресной базы: {visits: [{s, e, lat, lng}], till}
+
+
 class StopsFS:
+    def __init__(self, coll=STOPS_COLL):
+        self.coll = coll
+
     def get(self, unit_id):
-        return fs_get(STOPS_COLL, str(unit_id))
+        return fs_get(self.coll, str(unit_id))
 
     def put(self, unit_id, rec):
-        fs_set(STOPS_COLL, str(unit_id), rec)
+        fs_set(self.coll, str(unit_id), rec)
 
     def all(self):
-        return {str(d.get("_id") or d.get("id")): d for d in fs_query(STOPS_COLL)}
+        return {str(d.get("_id") or d.get("id")): d for d in fs_query(self.coll)}
 
 
 class StopsMem:
@@ -36,3 +42,4 @@ class StopsMem:
 
 
 STOPS_STORE = StopsMem() if os.environ.get("FLEET_STORE") == "memory" else StopsFS()
+VISITS_STORE = StopsMem() if os.environ.get("FLEET_STORE") == "memory" else StopsFS(VISITS_COLL)

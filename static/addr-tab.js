@@ -169,6 +169,52 @@
     setTimeout(fit, 350);   // панель могла только выехать — карта пересчитывает размер
   }
 
+  // ---------- визиты траков у точки (load / unload) ----------
+  function visitsBlock(a, g, tok) {
+    const box = el("div", "addr-visits");
+    const btn = el("button", "addr-btn", "Визиты (…)");
+    btn.type = "button";
+    btn.setAttribute("aria-expanded", "false");
+    const body = el("div", "addr-visits-body");
+    body.hidden = true;
+    btn.addEventListener("click", () => {
+      body.hidden = !body.hidden;
+      btn.setAttribute("aria-expanded", String(!body.hidden));
+    });
+    box.appendChild(btn);
+    box.appendChild(body);
+    fetch("/api/point-visits?lat=" + g.lat + "&lng=" + g.lng + "&cc=" + encodeURIComponent(a.country || ""))
+      .then((r) => r.json())
+      .then((d) => {
+        if (tok !== mapTok) return;
+        btn.textContent = "Визиты (" + d.total + ")";
+        if (!d.total) { body.textContent = "Визитов пока нет"; return; }
+        const max = Math.max(1, ...d.hours);
+        const bars = el("div", "addr-visits-hours");
+        d.hours.forEach((n, h) => {
+          const bar = el("span", n ? "on" : "");
+          bar.style.height = n ? Math.max(20, Math.round(n / max * 100)) + "%" : "2px";
+          bar.title = h + ":00 — приездов: " + n;
+          bars.appendChild(bar);
+        });
+        body.appendChild(el("div", "addr-visits-head", "Часы приезда (местное время)"));
+        body.appendChild(bars);
+        const axis = el("div", "addr-visits-axis");
+        ["00", "06", "12", "18", "24"].forEach((t) => axis.appendChild(el("span", "", t)));
+        body.appendChild(axis);
+        if (d.median_min != null) body.appendChild(el("div", "addr-visits-head", "Обычно стоят: около " + d.median_min + " мин"));
+        d.visits.forEach((v) => {
+          const row = el("div", "addr-visits-row" + (v.long ? " long" : ""));
+          const dur = v.min >= 60 ? Math.floor(v.min / 60) + " ч " + (v.min % 60) + " мин" : v.min + " мин";
+          [v.day, v.unit, v.from + "–" + v.to, dur].forEach((t) => row.appendChild(el("span", "", t)));
+          if (v.long) row.title = "Долгая стоянка — в часы и среднее время не входит";
+          body.appendChild(row);
+        });
+      })
+      .catch(() => { if (tok === mapTok) btn.textContent = "Визиты: нет данных"; });
+    return box;
+  }
+
   // ---------- карточка найденного адреса ----------
   function showCard(a) {
     const card = $("addrCard");
@@ -220,6 +266,7 @@
     mrow.appendChild(mval);
     card.appendChild(mrow);
     const tok = ++mapTok;
+    const g0 = addrGps(a);
     if (a.lat != null && a.lng != null) {
       fetch("/api/mapon-object-at?lat=" + encodeURIComponent(a.lat) + "&lng=" + encodeURIComponent(a.lng))
         .then((r) => r.json())
@@ -231,6 +278,7 @@
         })
         .catch(() => { if (tok === mapTok) mval.textContent = "нет данных"; });
     } else mval.textContent = "—";
+    if (g0 && (a.type === "load" || a.type === "unload")) card.appendChild(visitsBlock(a, g0, tok));
     placeCardMap(card, a, 0);
     // v3.171: одна кнопка «Редактировать» — только у тех, кто правит сразу (data-can-edit); у остальных кнопок нет,
     // пока не подключено хранилище предложений. «Предложить правку» и «Это другая площадка» убраны.
