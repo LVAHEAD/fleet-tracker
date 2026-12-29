@@ -35,11 +35,13 @@ function keepDoneSeen(row, data) {
   (data.points_done || []).forEach((x, i) => {
     const t = pts[i];
     if (!t) return;
-    if (x && x.done && x.by_trailer) nextT[t] = x.by_trailer;
+    if (x && x.gated && oldT[t]) nextT[t] = oldT[t];
+    else if (x && x.done && x.by_trailer) nextT[t] = x.by_trailer;
     else if (x && x.done && x.kept && oldT[t]) { x.by_trailer = oldT[t]; nextT[t] = oldT[t]; }
     if (x && x.done && x.auto && x.at) next[t] = x.at;
-    else if (old[t] && !(x && (x.manual === false || x.gated || x.seen_bad))) next[t] = old[t];   // v3.210: gated — точка идёт после непройденной, старую ✓ не храним
+    else if (old[t] && !(x && (x.manual === false || x.seen_bad))) next[t] = old[t];   // gated (после непройденной) — не показываем (сервер), но помним: история стоянок уходит, назад не восстановить
     if (x && x.done && x.auto && x.arr) nextA[t] = x.arr;
+    else if (next[t] && oldA[t] && !(x && x.done)) nextA[t] = oldA[t];
     if (next[t] && x && !x.kept && x.done && x.auto && x.pt) nextG[t] = x.pt;
     else if (next[t] && oldG[t]) nextG[t] = oldG[t];
   });
