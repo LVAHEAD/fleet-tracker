@@ -107,7 +107,8 @@ aside{overflow-y:auto;display:flex;flex-direction:column}aside section{flex:none
 <div id="ghost"></div>
 <script>
 {
-const W=240,L=1331,WMAX=1080,WMIN=80,TIGHT=15,UNIT=[148,233],KEY='fetat-load-v1';
+const AXLES=[200,777,908,1039],PIN=150,WHEEL=107,       // см от передней стенки: ведущая тягача, три оси прицепа (чертёж Schmitz), шкворень
+      VX=-86,W=240,L=1331,WMAX=1080,WMIN=80,TIGHT=15,UNIT=[148,233],KEY='fetat-load-v1';
 const T={eur:80,fin:100},COL=['#ffe699','#00a3e0','#fff2cc','#ffee00','#dcebf7','#f8cbad','#b7dfa5','#d9c7ee'];
 /* ---------- языки: РУ / EN / ES; в аппе по умолчанию русский, по общей ссылке — язык браузера ---------- */
 const PUB=!/(\.run\.app|^localhost|^127\.0\.0\.1)$/.test(location.hostname);     // открыт не из аппы: шаблоны только в этом браузере
@@ -249,8 +250,8 @@ function deg(tr,i){const v=String(tr.temp?.[i]||'').trim();if(!v)return'';
 /* ---------- рисунок ---------- */
 const lum=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
 let K=.55;
-function svg(tr,i){let g='';
-  for(let y=0;y<=13;y++)g+=`<text x="-26" y="${y*100}" font-size="19" fill="var(--dim)" text-anchor="end" dominant-baseline="central">${y}</text>`;
+function svg(tr,i){let g=AXLES.flatMap(y=>[-46,W+6].map(x=>`<rect class="wheel" x="${x}" y="${y-WHEEL/2}" width="40" height="${WHEEL}" rx="9" fill="#6b7380" pointer-events="none"/>`)).join('');   // колёса — под кузовом
+  for(let y=0;y<=13;y++)g+=`<text x="-54" y="${y*100}" font-size="19" fill="var(--dim)" text-anchor="end" dominant-baseline="central">${y}</text>`;
   g+=`<rect x="-20" y="-20" width="${W+40}" height="${L+20}" fill="var(--rail)"/><rect width="${W}" height="${L}" fill="var(--floor)"/>`;
   for(let y=120;y<L;y+=120)g+=`<rect x="-20" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
   for(let y=80;y<L;y+=80)g+=`<rect x="${W}" y="${y-14}" width="20" height="14" fill="#9aa1ac"/>`;
@@ -264,12 +265,13 @@ function svg(tr,i){let g='';
     g+=`<g class="pole" data-st="${s.id}" transform="translate(${s.x},${s.y})" aria-label="${I('pole')} ${m(s.y)}"><title>${I('pole')} ${m(s.y)}</title><rect x="-22" y="-22" width="44" height="44" fill="transparent"/>${on?`<rect x="-14" y="-14" width="28" height="28" fill="none" stroke="#2f6fd6" stroke-width="5"/>`:''}<rect x="${-PH}" y="${-PH}" width="${2*PH}" height="${2*PH}" fill="#d32f2f" stroke="#fff" stroke-width="2.5"/>${on?`<g data-stx="1" style="cursor:pointer" transform="translate(${left?-40:40},0)"><title>${I('poleDel')}</title><circle r="18" fill="#d32f2f" stroke="#fff" stroke-width="3"/><path d="M-6-6 6 6M6-6-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:''}</g>`}
   if(i===S.act&&sel.size){const b=box(tr.ps.filter(p=>sel.has(p.id))),q=Math.min(10/K,27),z=(c,x,y,t,d)=>`<g class="h ${c}" data-h="${c}" transform="translate(${x},${y})"><title>${t}</title><circle r="${q*1.5}" style="opacity:0"/><circle r="${q}" stroke-width="${q*.18}"/><path stroke-width="${.2*10}" transform="scale(${q/10})" d="${d}"/></g>`;
     if(b)g+=z('rot',b.x+b.w,b.y,I('rot'),'M4.6 -2.6A5.2 5.2 0 1 0 5.2 1M5 -6V-2.4H1.4')+z('dup',b.x+b.w,b.y+b.l,I('mult'),'M0 -5V5M-5 0H5')}
-  if(tr.wall)[[0,tr.wall],[tr.wall,L]].forEach(([a,b],k)=>{const t=deg(tr,k),s=(k+1)+(t?' · '+t:''),x=W+44,y=(a+b)/2,fs=Math.min(26,(b-a-12)/Math.max(1,s.length)*1.8);
+  if(tr.wall)[[0,tr.wall],[tr.wall,L]].forEach(([a,b],k)=>{const t=deg(tr,k),s=(k+1)+(t?' · '+t:''),x=W+72,y=(a+b)/2,fs=Math.min(26,(b-a-12)/Math.max(1,s.length)*1.8);
     g+=`<g pointer-events="none"><rect x="${x-18}" y="${a+3}" width="36" height="${b-a-6}" rx="5" fill="${camCol(tr,k)}"/><text x="${x}" y="${y}" transform="rotate(-90 ${x} ${y})" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(s)}</text></g>`});
-  const vw=W+124,vh=L+92;
-  return`<svg data-i="${i}" viewBox="-56 -56 ${vw} ${vh}" width="${vw*K}" height="${vh*K}">${g}</svg>`}
+  g+=`<circle cx="-10" cy="${PIN}" r="11" fill="#fff" stroke="#111" stroke-width="5" pointer-events="none"/>`;   // шкворень
+  const vw=W+184,vh=L+92;
+  return`<svg data-i="${i}" viewBox="${VX} -56 ${vw} ${vh}" width="${vw*K}" height="${vh*K}">${g}</svg>`}
 function draw(){
-  panel();const st=$('trs');K=innerWidth<641?Math.max(.46,Math.min(.72,(innerHeight-120)/1423)):Math.max(.24,Math.min(.95,(st.clientHeight-38)/1423,((st.clientWidth-10*(S.trs.length-1))/S.trs.length-13)/370));
+  panel();const st=$('trs');K=innerWidth<641?Math.max(.46,Math.min(.72,(innerHeight-120)/1423)):Math.max(.24,Math.min(.95,(st.clientHeight-38)/1423,((st.clientWidth-10*(S.trs.length-1))/S.trs.length-13)/430));
   const sc=$('trs').scrollLeft,f=document.activeElement?.dataset?.id;
   $('trs').innerHTML=S.trs.map((t,i)=>`<div class="tr${i===S.act?' on':''}" data-t="${i}">${svg(t,i)}<strong>${t.ps.length}</strong><span>${t.wall&&t.ps.length?parts(t).map(p=>p.length).join(' + '):''}</span></div>`).join('');
   $('trs').scrollLeft=sc;if(f)$('trs').querySelector(`[data-id="${f}"]`)?.focus({preventScroll:true})}
@@ -308,7 +310,7 @@ function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
 const blank=()=>({act:0,trs:[1,2,3].map(()=>({wall:0,ps:[]}))});
 
 /* ---------- мышь и палец ---------- */
-const stage=$('trs'),pt=(e,s)=>{const r=s.getBoundingClientRect();return[(e.clientX-r.left)/K-56,(e.clientY-r.top)/K-56]};
+const stage=$('trs'),pt=(e,s)=>{const r=s.getBoundingClientRect();return[(e.clientX-r.left)/K+VX,(e.clientY-r.top)/K-56]};
 stage.addEventListener('pointerdown',e=>{if(e.button)return;const card=e.target.closest('.tr');if(!card)return;
   const sg=e.target.closest('.pole');
   if(sg){e.preventDefault();const i=+card.dataset.t;if(i!==S.act){S.act=i;say('')}sel.clear();selSt=+sg.dataset.st;
