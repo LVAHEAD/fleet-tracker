@@ -29,7 +29,7 @@
     box.className = "tt-box";
     box.innerHTML = '<div class="tt-info" hidden></div>';
     info = box.firstChild;
-    map.controls[google.maps.ControlPosition.BOTTOM_CENTER].push(box);   // снизу: вверху ряд занят «Дисп.»
+    map.getDiv().appendChild(box);   // своё место над нижним рядом кнопок: элементы управления Google сдвигают друг друга
   }
   function clear() { shapes.forEach((s) => s.setMap(null)); shapes = []; }
   function say(html) { info.innerHTML = html; info.hidden = !html; }
