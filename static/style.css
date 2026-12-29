@@ -2185,3 +2185,4 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 .mc-zoomnum { height: 30px; box-sizing: border-box; padding: 0 9px; background: #fff; border-radius: 6px; font: 500 13px/28px system-ui, sans-serif; color: #2f6fd6; white-space: nowrap; }
 .mc-rf { margin: 0 10px 12px 0; }                          /* ↻ — внизу, на одной линии с «зум» и «Сат» */
 .ul-ctl button { height: 30px; }
+.mk-tbadge .mk-disp { position: absolute; right: -9px; top: -12px; padding: 1px 6px; border-radius: 8px; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.3; }

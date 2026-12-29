@@ -490,20 +490,33 @@ function recluster() {
   });
 }
 // v3.144: плашки выбранного трипа (машина и точки ①②③…; ключ точки — «id» или «id_k») — всегда выше остальных
-// плашки точек активной строки — фон цвета диспетчера и кольцо того же цвета потемнее
-function paintActiveBadge(b, rid) {
-  const c = isSelected(rid) ? dispColorOf(rid) : "";
+// плашки точек: полоска и ярлычок диспетчера строки; у активной строки ещё заливка и тёмное кольцо
+function paintDispBadge(b, rid) {
+  const row = rows.find((r) => String(r.id) === String(rid));
+  const e = row ? dispEntry(rowDisp(row)) : null;
+  const c = e && e.color ? e.color : "";
+  const on = isSelected(rid);
   const apply = () => {
-    if (!b.div) return;
-    b.div.style.background = c;
-    b.div.style.boxShadow = c ? "0 0 0 3px " + (shadeHex(c, 0.25) || "#bbb") : "";
+    const d = b.div;
+    if (!d) return;
+    d.style.background = c && on ? shadeHex(c, 0.07) || c : "";
+    d.style.paddingLeft = c ? "14px" : "";
+    d.style.boxShadow = c ? "inset 7px 0 0 " + (shadeHex(c, 0.42) || "#999") + (on ? ", 0 0 0 4px " + (shadeHex(c, 0.65) || "#555") : "") : "";
+    const old = d.querySelector(".mk-disp");
+    if (old) old.remove();
+    if (!e || !e.tag) return;
+    const t = document.createElement("i");
+    t.className = "mk-disp";
+    t.textContent = e.tag;
+    t.style.background = shadeHex(c, 0.48) || "#777";
+    d.appendChild(t);
   };
   apply();
   setTimeout(apply, 0);   // div создаётся в onAdd — после setMap
 }
 function applyBadgeTop() {
   const top = (b, rid) => { if (b && typeof b.setTop === "function") b.setTop(isSelected(rid)); };
-  Object.keys(targetBadges).forEach((k) => { const rid = String(k).split("_")[0]; top(targetBadges[k], rid); paintActiveBadge(targetBadges[k], rid); });
+  Object.keys(targetBadges).forEach((k) => { const rid = String(k).split("_")[0]; top(targetBadges[k], rid); paintDispBadge(targetBadges[k], rid); });
   Object.keys(truckBadges).forEach((k) => top(truckBadges[k], k));
 }
 function syncMapVisibility() {
@@ -714,7 +727,7 @@ function setTargetBadge(rowId, lat, lng, label, lo, n, km, tgt, late) {
   else targetBadges[rowId] = makeBadge(lat, lng, t.html, t.cls, 34, null);
   const b = targetBadges[rowId];
   b.setTop(isSelected(String(rowId).split("_")[0]));   // v3.144
-  paintActiveBadge(b, String(rowId).split("_")[0]);
+  paintDispBadge(b, String(rowId).split("_")[0]);
   b.border = t.border;
   const applyBorder = () => { if (b.div) b.div.style.borderColor = t.border; };
   applyBorder();
