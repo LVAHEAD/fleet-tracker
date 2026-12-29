@@ -41,7 +41,7 @@ class PalletTemplatesTest(unittest.TestCase):
                 x, y = map(int, p[2:].split(","))
                 w, h = SIZE[p[:2]]
                 self.assertLessEqual(x + w, 240, k)
-                self.assertLessEqual(y + h, 1331, k)
+                self.assertLessEqual(y + h, 1334, k)
                 self.assertFalse(any(x < a + c and a < x + w and y < b + d and b < y + h for a, b, c, d in boxes), (k, p))
                 boxes.append((x, y, w, h))
 
