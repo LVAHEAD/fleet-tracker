@@ -17,6 +17,11 @@ function doneArrArray(row) {
   const m = row.doneArr || {};
   return [row.target || ""].concat((row.extra || []).map((x) => x.target || "")).map((t) => (t && m[t]) || null);
 }
+// v3.527: координаты точки, на которой поставлена запомненная ✓ (doneGeo, по тексту точки) — сервер сверяет с нынешними
+function doneGeoArray(row) {
+  const m = row.doneGeo || {};
+  return [row.target || ""].concat((row.extra || []).map((x) => x.target || "")).map((t) => (t && m[t]) || null);
+}
 function keepDoneSeen(row, data) {
   const pts = [row.target || ""].concat((row.extra || []).map((x) => x.target || ""));
   const old = row.doneSeen || {};
@@ -25,15 +30,23 @@ function keepDoneSeen(row, data) {
   const nextA = {};
   const oldT = row.doneTrl || {};      // v3.399: какой прицеп закрыл точку — запомненная ✓ приходит с сервера уже без этого признака
   const nextT = {};
+  const oldG = row.doneGeo || {};
+  const nextG = {};
   (data.points_done || []).forEach((x, i) => {
     const t = pts[i];
     if (!t) return;
     if (x && x.done && x.by_trailer) nextT[t] = x.by_trailer;
     else if (x && x.done && x.kept && oldT[t]) { x.by_trailer = oldT[t]; nextT[t] = oldT[t]; }
     if (x && x.done && x.auto && x.at) next[t] = x.at;
-    else if (old[t] && !(x && (x.manual === false || x.gated))) next[t] = old[t];   // v3.210: gated — точка идёт после непройденной, старую ✓ не храним
+    else if (old[t] && !(x && (x.manual === false || x.gated || x.seen_bad))) next[t] = old[t];   // v3.210: gated — точка идёт после непройденной, старую ✓ не храним
     if (x && x.done && x.auto && x.arr) nextA[t] = x.arr;
+    if (next[t] && x && !x.kept && x.done && x.auto && x.pt) nextG[t] = x.pt;
+    else if (next[t] && oldG[t]) nextG[t] = oldG[t];
   });
+  if (JSON.stringify(nextG) !== JSON.stringify(oldG)) {
+    if (Object.keys(nextG).length) row.doneGeo = nextG; else delete row.doneGeo;
+    saveRows();
+  }
   if (JSON.stringify(nextT) !== JSON.stringify(oldT)) {
     if (Object.keys(nextT).length) row.doneTrl = nextT; else delete row.doneTrl;
     saveRows();

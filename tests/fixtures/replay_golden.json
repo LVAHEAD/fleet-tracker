@@ -144,7 +144,8 @@
      "cc": "IT",
      "chain_geo": false,
      "done": true,
-     "manual": true
+     "manual": true,
+     "pt": "42.88800,13.55510"
     }
    ],
    "speed": 80,
@@ -220,7 +221,8 @@
      "cc": "LV",
      "chain_geo": false,
      "done": false,
-     "manual": null
+     "manual": null,
+     "pt": "56.94560,24.10630"
     }
    ],
    "route_countries": [
@@ -342,7 +344,8 @@
      "cc": "IT",
      "chain_geo": false,
      "done": false,
-     "manual": null
+     "manual": null,
+     "pt": "45.78075,12.01714"
     },
     {
      "at": null,
@@ -353,7 +356,8 @@
      "chain_geo": false,
      "done": false,
      "gated": true,
-     "manual": null
+     "manual": null,
+     "pt": "57.00781,24.10356"
     },
     {
      "at": null,
@@ -364,7 +368,8 @@
      "chain_geo": false,
      "done": false,
      "gated": true,
-     "manual": null
+     "manual": null,
+     "pt": "56.04670,12.69440"
     }
    ],
    "route_countries": [
@@ -455,7 +460,8 @@
      "cc": "LV",
      "chain_geo": false,
      "done": false,
-     "manual": null
+     "manual": null,
+     "pt": "56.94560,24.10630"
     }
    ],
    "route_countries": [
@@ -563,7 +569,8 @@
      "cc": "IT",
      "chain_geo": false,
      "done": true,
-     "manual": true
+     "manual": true,
+     "pt": "42.88800,13.55510"
     },
     {
      "at": null,
@@ -573,7 +580,8 @@
      "cc": "DE",
      "chain_geo": false,
      "done": false,
-     "manual": null
+     "manual": null,
+     "pt": "53.55440,9.99460"
     },
     {
      "at": null,
@@ -584,7 +592,8 @@
      "chain_geo": false,
      "done": false,
      "gated": true,
-     "manual": false
+     "manual": false,
+     "pt": "56.94560,24.10630"
     }
    ],
    "route_countries": [
@@ -660,7 +669,8 @@
      "cc": "DE",
      "chain_geo": false,
      "done": false,
-     "manual": null
+     "manual": null,
+     "pt": "53.55440,9.99460"
     }
    ],
    "route_countries": [

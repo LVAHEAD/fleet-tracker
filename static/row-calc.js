@@ -13,7 +13,12 @@ function calcPayload(row, why) {
     row.crewSeen && row.crewSeen.u === row.unit ? { crew_seen: Math.floor(row.crewSeen.t / 1000) } : {},   // v3.105: память «экипаж»
     row.x10 ? { x10: true } : {},                                    // v3.39: 10-й час сегодня
     row.corridor ? { corridor: row.corridor } : {},                 // v3.32: коридор выбрал диспетчер
-    { done: doneManualArray(row), done_seen: doneSeenArray(row), done_arr: doneArrArray(row), done_click: doneClickArray(row), lo: [row.lo || ""].concat((row.extra || []).map((x) => x.lo || "")), why: why || "edit" });
+    { done: doneManualArray(row), done_seen: doneSeenArray(row), done_arr: doneArrArray(row), done_geo: doneGeoArray(row), done_click: doneClickArray(row), lo: [row.lo || ""].concat((row.extra || []).map((x) => x.lo || "")), why: why || "edit" });
+}
+
+// v3.527: то, от чего зависит разбор ответа по номерам точек (тягач, прицеп, тексты точек, ручные ✓)
+function calcSig(row) {
+  return JSON.stringify([row.unit || "", row.trailer || "", row.target || "", (row.extra || []).map((x) => x.target || ""), doneManualArray(row)]);
 }
 
 // v3.13: why — зачем считаем (edit / all / auto / sync), для разбивки запросов к Google
@@ -34,12 +39,17 @@ async function calcRow(id, why, pre) {
   if (statusCell.querySelector(".status-line")) tr.classList.add("calc-busy");
   else { statusCell.textContent = "…"; statusCell.className = "status-cell muted"; }
 
+  const sig = calcSig(row);
   try {
     const data = pre ? await pre : await (await fetch("/api/calc", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(calcPayload(row, why)),
     })).json();
+    // v3.527: пока считали, точки / тягач изменились (удалили точку, пришла правка с сервера) — ответ не прикладываем, считаем заново
+    const now = rows.find((r) => r.id === id);
+    if (!now) return;
+    if (now !== row || calcSig(now) !== sig || !tr.isConnected) return calcRow(id, why);
     if (!data.error) { keepDoneSeen(row, data); keepCrewSeen(row, data); remapDone(data); }
 
     if (data.error && lastGoodCalc[id]) {   // v3.298: нет свежего расчёта (паром, нет данных Mapon) — серый последний известный, ✓ не сбрасываем

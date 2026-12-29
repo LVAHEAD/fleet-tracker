@@ -395,6 +395,15 @@ def _auto_done(tstr, t, lat, lng, unit, stops_box, since=None):
     return auto_at, auto_arr, zone
 
 
+def _geo_far(geo, lat, lng):
+    """v3.527: запомненные координаты «lat,lng» дальше SEEN_GEO_KM от точки. Нет или не разобрать — False."""
+    try:
+        a, b = (float(v) for v in str(geo).split(","))
+    except ValueError:
+        return False
+    return haversine_km(a, b, lat, lng) > SEEN_GEO_KM
+
+
 def done_row_debug(row, unit, units):
     """v3.264: /api/done-debug?unit=… без target — то же, что считает расчёт строки Флота по её сохранённым отметкам:
     по каждой точке — ручная отметка, запомненная ✓, «закрыта порядком» (gated), нижняя граница по времени, итог.
@@ -409,7 +418,8 @@ def done_row_debug(row, unit, units):
     click = [((g(by, i) or {}).get("eu") if g(d, i) is True and isinstance(g(by, i), dict) else None) for i in range(len(pts))]
     trace = []
     lo = [row.get("lo")] + [(x or {}).get("lo") for x in (row.get("extra") or [])][:11]
-    out = points_done(pts, manual, unit, units, seen, seen_arr, click, trace, lo)
+    geo = [((row.get("doneGeo") or {}).get(t) if t else None) for t in pts]
+    out = points_done(pts, manual, unit, units, seen, seen_arr, click, trace, lo, geo)
     for tr, o in zip(trace, out):
         tr["result"] = {k: o.get(k) for k in ("done", "auto", "at", "arr", "by", "kept", "gated", "stood_later", "zone", "msrc") if k in o}
     return {"row_id": row.get("id"), "number": unit.get("number"), "points": trace,
@@ -550,7 +560,7 @@ NEAR_LOAD_KM = 100            # «соседние»: обе точки L и н�
 NEAR_LOAD_SEC = 48 * 3600     # насколько раньше отъезда с прошлой точки может быть визит на такую погрузку
 
 
-def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, trace=None, lo=None):
+def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, trace=None, lo=None, seen_geo=None):
     """pts — строки точек (① + следующие), manual — [True/False/None] ручные отметки,
     seen — [время|None] уже запомненные в строке авто-✓ (v3.17: не теряются, когда стоянка
     уходит из окна истории Mapon); seen_arr — [время приезда|None] к ним (v3.57).
@@ -601,6 +611,12 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
                 warn("points:resolve", e)   # v3.98: раньше молча — точка «не пройдена» без следа
                 t = None
         seen_at = seen[i] if i < len(seen) and isinstance(seen[i], str) and seen[i] else None
+        seen_bad = False
+        if lat is not None and not (t or {}).get("target_is_truck"):
+            info["pt"] = f"{lat:.5f},{lng:.5f}"    # v3.527: где точка — запоминается вместе с ✓
+            if seen_at and seen_geo and i < len(seen_geo) and _geo_far(seen_geo[i], lat, lng):
+                seen_at, seen_bad = None, True     # ✓ поставлена по другой точке — не переносим
+                info["seen_bad"] = True
         is_load = i < len(lo) and lo[i] == "L" and lat is not None and not (t or {}).get("target_is_truck")
         since = floor
         if floor and is_load and prev_load and haversine_km(prev_load[0], prev_load[1], lat, lng) <= NEAR_LOAD_KM:
@@ -610,7 +626,7 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
             if _sf and _sf < since:
                 seen_at = None
         seen_arr_at = None
-        if seen_arr and i < len(seen_arr) and isinstance(seen_arr[i], str) and seen_arr[i]:
+        if not seen_bad and seen_arr and i < len(seen_arr) and isinstance(seen_arr[i], str) and seen_arr[i]:
             seen_arr_at = seen_arr[i]
         auto_arr = None      # v3.57: приезд на точку — начало стоянки, которая дала ✓
         if t is not None and m is None and seen_at is None and not gated and unit.get("lat") is not None:
@@ -676,6 +692,7 @@ def points_done(pts, manual, unit, units, seen=None, seen_arr=None, click=None, 
     return out
 
 
+SEEN_GEO_KM = 1.0          # v3.527: запомненная ✓ держится, пока точка не уехала дальше
 ON_TARGET_OBJ_KM = 0.5      # объект Mapon относится к таргету, если таргет внутри или центр ближе 500 м
 
 

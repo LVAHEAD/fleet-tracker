@@ -286,7 +286,8 @@ def _apply_points_done(result, payload, target_str, unit, units, tm=None):
             seen = [(v if isinstance(v, str) else None) for v in (payload.get("done_seen") or [])]
             seen_arr = [(v if isinstance(v, str) else None) for v in (payload.get("done_arr") or [])]   # v3.57
             click = [(v if isinstance(v, str) else None) for v in (payload.get("done_click") or [])]   # v3.172: время нажатия ручной ✓
-            dn = points_done(pts_all, manual, unit, units, seen, seen_arr, click, lo=payload.get("lo"))
+            dn = points_done(pts_all, manual, unit, units, seen, seen_arr, click, lo=payload.get("lo"),
+                             seen_geo=payload.get("done_geo"))
             dn = _merge_trailer(result, payload, pts_all, manual, units, dn)       # v3.396: приоритет прицепа
         except Exception as e:
             warn("fleet:points_done", e)      # v3.98: раньше молча — вся строка без ✓
