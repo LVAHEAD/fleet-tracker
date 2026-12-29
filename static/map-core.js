@@ -490,9 +490,20 @@ function recluster() {
   });
 }
 // v3.144: плашки выбранного трипа (машина и точки ①②③…; ключ точки — «id» или «id_k») — всегда выше остальных
+// плашки точек активной строки — фон цвета диспетчера и кольцо того же цвета потемнее
+function paintActiveBadge(b, rid) {
+  const c = isSelected(rid) ? dispColorOf(rid) : "";
+  const apply = () => {
+    if (!b.div) return;
+    b.div.style.background = c;
+    b.div.style.boxShadow = c ? "0 0 0 3px " + (shadeHex(c, 0.25) || "#bbb") : "";
+  };
+  apply();
+  setTimeout(apply, 0);   // div создаётся в onAdd — после setMap
+}
 function applyBadgeTop() {
   const top = (b, rid) => { if (b && typeof b.setTop === "function") b.setTop(isSelected(rid)); };
-  Object.keys(targetBadges).forEach((k) => top(targetBadges[k], String(k).split("_")[0]));
+  Object.keys(targetBadges).forEach((k) => { const rid = String(k).split("_")[0]; top(targetBadges[k], rid); paintActiveBadge(targetBadges[k], rid); });
   Object.keys(truckBadges).forEach((k) => top(truckBadges[k], k));
 }
 function syncMapVisibility() {
@@ -703,6 +714,7 @@ function setTargetBadge(rowId, lat, lng, label, lo, n, km, tgt, late) {
   else targetBadges[rowId] = makeBadge(lat, lng, t.html, t.cls, 34, null);
   const b = targetBadges[rowId];
   b.setTop(isSelected(String(rowId).split("_")[0]));   // v3.144
+  paintActiveBadge(b, String(rowId).split("_")[0]);
   b.border = t.border;
   const applyBorder = () => { if (b.div) b.div.style.borderColor = t.border; };
   applyBorder();
