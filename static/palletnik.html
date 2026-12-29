@@ -47,7 +47,7 @@ aside section{padding:16px 20px;border-bottom:1px solid var(--line)}
 #msg{font-size:14px;font-weight:600}#msg.bad{color:var(--bad)}
 .trs{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 12px}
 .tr{flex:none;text-align:center;border-radius:9px;padding:6px 8px 8px;border:2px solid transparent;cursor:pointer}
-.tr.on{border-color:var(--blue)}
+.tr.on{border-color:var(--blue)}.tr.to{border-color:var(--blue);border-style:dashed}.pv rect.bad{stroke:#d32f2f}
 .tr svg{display:block;user-select:none}.tr strong{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
 .tr span{font-size:13px;color:var(--dim)}
 .p{cursor:grab;touch-action:none}.p rect{stroke:#111;stroke-width:3}.p.sel rect{stroke:#2f6fd6;stroke-width:8}.p.no rect{stroke:#d32f2f;stroke-width:8}
@@ -131,9 +131,9 @@ auto:['Разложить','Arrange','Distribuir'],autoHint:['Заменит п�
 txt:['Скопировать текст','Copy as text','Copiar texto'],txtT:['Скопировать раскладку выбранного прицепа текстом','Copy the selected trailer layout as text','Copiar la distribución del remolque seleccionado como texto'],
 add:['Добавить','Add','Añadir'],howMany:['Сколько штук','How many','Cuántos'],put:['Поставить','Place','Colocar'],selOne:['Выбрана {0}','Selected: {0}','Seleccionado: {0}'],selMany:['Выбрано: {0}','Selected: {0}','Seleccionados: {0}'],
 label:['Подпись','Label','Etiqueta'],swAria:['Цвет выбранных паллет','Colour of selected pallets','Color de los palets seleccionados'],color:['Цвет {0}','Colour {0}','Color {0}'],same:['Такие же','Same ones','Iguales'],del:['Удалить','Delete','Eliminar'],
-help:['<ul><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть: размножить</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Стойка</b> — тянуть; за борт или × — убрать</li><li><b>Delete</b> — удалить</li></ul><p>Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p>',
-'<ul><li><b>Top corner handle</b> — rotate (or R)</li><li><b>“+” corner</b> — drag to multiply</li><li><b>Ctrl + drag</b> — copy a pallet</li><li><b>Ctrl + click</b> — select one more</li><li><b>Shift + click</b> — select a range</li><li><b>Ctrl + A</b> — select all</li><li><b>Load bar</b> — drag; off the side or × removes</li><li><b>Delete</b> — remove</li></ul><p>Reefer 13.31 × 2.46 m (Krone; Schmitz is 9 cm longer). Wall no further than 10.8 m: chamber 2 holds at least 2 rows of 3 eur.</p>',
-'<ul><li><b>Esquina superior</b> — girar (o R)</li><li><b>Esquina «+»</b> — arrastrar para multiplicar</li><li><b>Ctrl + arrastrar</b> — copiar un palet</li><li><b>Ctrl + clic</b> — seleccionar otro</li><li><b>Mayús + clic</b> — seleccionar un rango</li><li><b>Ctrl + A</b> — seleccionar todo</li><li><b>Barra</b> — arrastrar; fuera o × para quitar</li><li><b>Supr</b> — eliminar</li></ul><p>Frigorífico 13,31 × 2,46 m (Krone; Schmitz mide 9 cm más). Tabique como máximo a 10,8 m: la cámara 2 admite al menos 2 filas de 3 eur.</p>'],
+help:['<ul><li><b>Верхний уголок</b> — повернуть (или R)</li><li><b>Уголок «+»</b> — тянуть: размножить</li><li><b>Тянуть на другой прицеп</b> — перенести выбранные</li><li><b>Ctrl + тянуть</b> — копия паллеты</li><li><b>Ctrl + клик</b> — выбрать ещё одну</li><li><b>Shift + клик</b> — выбрать диапазон</li><li><b>Ctrl + A</b> — выбрать все</li><li><b>Стойка</b> — тянуть; за борт или × — убрать</li><li><b>Delete</b> — удалить</li></ul><p>Реф 13,31 × 2,46 м (Krone; Schmitz на 9 см длиннее). Стенка — не дальше 10,8 м: 2-я камера не меньше 2 рядов по 3 eur.</p>',
+'<ul><li><b>Top corner handle</b> — rotate (or R)</li><li><b>“+” corner</b> — drag to multiply</li><li><b>Drag to another trailer</b> — move the selected</li><li><b>Ctrl + drag</b> — copy a pallet</li><li><b>Ctrl + click</b> — select one more</li><li><b>Shift + click</b> — select a range</li><li><b>Ctrl + A</b> — select all</li><li><b>Load bar</b> — drag; off the side or × removes</li><li><b>Delete</b> — remove</li></ul><p>Reefer 13.31 × 2.46 m (Krone; Schmitz is 9 cm longer). Wall no further than 10.8 m: chamber 2 holds at least 2 rows of 3 eur.</p>',
+'<ul><li><b>Esquina superior</b> — girar (o R)</li><li><b>Esquina «+»</b> — arrastrar para multiplicar</li><li><b>Arrastrar a otro remolque</b> — mover lo seleccionado</li><li><b>Ctrl + arrastrar</b> — copiar un palet</li><li><b>Ctrl + clic</b> — seleccionar otro</li><li><b>Mayús + clic</b> — seleccionar un rango</li><li><b>Ctrl + A</b> — seleccionar todo</li><li><b>Barra</b> — arrastrar; fuera o × para quitar</li><li><b>Supr</b> — eliminar</li></ul><p>Frigorífico 13,31 × 2,46 m (Krone; Schmitz mide 9 cm más). Tabique como máximo a 10,8 m: la cámara 2 admite al menos 2 filas de 3 eur.</p>'],
 m:['м','m','m'],
 t1:['1-я камера, °C','Chamber 1, °C','Cámara 1, °C'],t2:['2-я камера, °C','Chamber 2, °C','Cámara 2, °C'],tPh:['напр. +2','e.g. +2','p. ej. +2'],
 pole:['Стойка','Load bar','Barra'],poleT:['Вертикальная стойка: нажать — поставить за выбранными паллетами, или перетащить на прицеп','Vertical load bar: click to place behind the selected pallets, or drag onto the trailer','Barra vertical: clic para colocarla detrás de los palets seleccionados, o arrástrela al remolque'],poles:['Стойки','Load bars','Barras'],poleDel:['Убрать стойку','Remove load bar','Quitar la barra'],no1:['Не влезает: 1-й камере нужно {0}, а стенка — не дальше {1}.','Does not fit: chamber 1 needs {0}, but the wall can be at most at {1}.','No cabe: la cámara 1 necesita {0} y el tabique puede estar como máximo a {1}.'],
@@ -344,6 +344,7 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const tr=cur(),sv=stage
     for(const p of chosen()){const c={...p,id:uid++};tr.ps.push(c);m.set(p.id,c.id);drag.pos.set(c.id,was.get(p.id))}
     sel=new Set(m.values());drag.id=m.get(drag.id);draw();drag.s=stage.querySelector(`svg[data-i="${S.act}"]`)}
   drag.s.querySelectorAll('.h').forEach(n=>n.remove());
+  if(!drag.w&&carry(e,tr))return;
   if(drag.w){const v=wallNear(tr,Math.max(WMIN,Math.min(WMAX,Math.round(drag.wall+y-drag.y))));if(v!=null){tr.wall=v;drag.s.querySelector('.wall').setAttribute('transform',`translate(0,${v})`)}return}
   const G=chosen().map(q=>{const[w,l]=dim(q),[zx,zy]=drag.pos.get(q.id);return{q,w,l,zx,zy}}),mn=f=>Math.min(...G.map(f)),mx=f=>Math.max(...G.map(f));
   const lx=v=>Math.max(-mn(g=>g.zx),Math.min(W-mx(g=>g.zx+g.w),v)),ly=v=>Math.max(-mn(g=>g.zy),Math.min(L-mx(g=>g.zy+g.l),v));
@@ -358,6 +359,37 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const tr=cur(),sv=stage
   for(const g of G){g.q.x=g.zx+dx;g.q.y=g.zy+(w0&&g.zy>=w0-.5?d2:d1)}
   for(const q of tr.ps)if(sel.has(q.id)){const n=drag.s.querySelector(`[data-id="${q.id}"]`);n.setAttribute('transform',`translate(${q.x},${q.y})`);n.classList.toggle('no',!ok(tr,q,sel));if(n.nextSibling&&!drag.up)n.parentNode.insertBefore(n,drag.s.querySelector('.wall'))}
   drag.up=true});
+/* перенос на другой прицеп: группа сохраняет взаимное расположение; не помещается целиком — каждая паллета в ближайшее свободное место */
+function spot(tr,G,dx,dy){
+  const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const x0=-Math.min(...G.map(p=>p.x)),x1=W-Math.max(...G.map(p=>p.x+dim(p)[0])),y0=-Math.min(...G.map(p=>p.y)),y1=L-Math.max(...G.map(p=>bot(p)));
+  dx=cl(dx,x0,x1);dy=cl(dy,y0,y1);
+  const X=new Set([dx]),Y=new Set([dy]);let sx=dx,sy=dy,bx=20,by=20;            // прилипает к краям ближе 20 см
+  for(const p of G){const[xs,ys]=edges(tr,p,sel);
+    for(const v of xs){const d=v-p.x,a=Math.abs(d-dx);if(a<=130&&d>=x0&&d<=x1){X.add(d);if(a<bx){bx=a;sx=d}}}
+    for(const v of ys){const d=v-p.y,a=Math.abs(d-dy);if(a<=130&&d>=y0&&d<=y1){Y.add(d);if(a<by){by=a;sy=d}}}}
+  const C=[];for(const a of X)for(const b of Y){const d=Math.hypot(a-sx,b-sy);if(d<=130)C.push([d,a,b])}
+  C.sort((a,b)=>a[0]-b[0]);
+  for(const[,a,b]of C){const r=G.map(p=>({...p,x:p.x+a,y:p.y+b}));if(r.every(p=>ok(tr,p,sel)))return r}
+  const r=[];
+  for(const p of[...G].sort((a,b)=>a.y-b.y||a.x-b.x)){const q={...p,x:p.x+dx,y:p.y+dy},s=near({...tr,ps:[...tr.ps,...r]},q,null,130);
+    if(!s)return null;r.push({...q,x:s.x,y:s.y})}
+  return r}
+const uncarry=()=>{stage.querySelector('.carry')?.remove();stage.querySelectorAll('.tr.to').forEach(n=>n.classList.remove('to'))};
+function carry(e,tr){
+  const r=stage.getBoundingClientRect();                                    // на узком экране подкручиваем ряд прицепов у края
+  if(e.clientX>r.right-30)stage.scrollLeft+=14;else if(e.clientX<r.left+30)stage.scrollLeft-=14;
+  const card=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tr'),i=card?+card.dataset.t:S.act,out=i!==S.act;
+  uncarry();drag.to=null;
+  for(const q of tr.ps)if(sel.has(q.id)){const n=drag.s.querySelector(`[data-id="${q.id}"]`);n.style.opacity=out?.25:'';
+    if(out){[q.x,q.y]=drag.pos.get(q.id);n.setAttribute('transform',`translate(${q.x},${q.y})`);n.classList.remove('no')}}
+  if(!out)return false;
+  const sv=card.querySelector('svg'),[x,y]=pt(e,sv),G=chosen(),to=S.trs[i],fit=spot(to,G,x-drag.x,y-drag.y);
+  drag.to=i;drag.fit=fit;card.classList.add('to');
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pv carry');
+  g.innerHTML=(fit||G.map(p=>({...p,x:p.x+x-drag.x,y:p.y+y-drag.y}))).map(p=>{const[w,l]=dim(p);
+    return`<rect class="${fit?'':'bad'}" x="${p.x+3}" y="${p.y+3}" width="${w-6}" height="${l-6}" fill="${p.c}"/>`}).join('');
+  sv.append(g);return true}
 function handle(tr,sv,x,y){const b=drag.b;
   if(drag.h==='rot'){const cx=b.x+b.w/2,cy=b.y+b.l/2,a=Math.abs(Math.atan2(y-cy,x-cx)-Math.atan2(drag.y-cy,drag.x-cx))*180/Math.PI,d=Math.min(a,360-a),f=d>28&&d<152;
     if(f===drag.flip)return;drag.flip=f;for(const p of chosen())Object.assign(p,drag.pos.get(p.id));if(f)turn();else say('');draw();return}
@@ -379,12 +411,17 @@ function drop(){if(!drag)return;const d=drag,tr=cur();drag=null;
     d.add.forEach(p=>{p.id=uid++;tr.ps.push(p);sel.add(p.id)});say(d.add.length?I('added',d.add.length):'');commit();return}
 if(!d.moved){if(d.off){sel.delete(d.off);draw()}return}
   if(d.w){say('');commit();return}
+  if(d.to!=null){uncarry();
+    if(!d.fit){if(d.made){tr.ps=tr.ps.filter(p=>!sel.has(p.id));sel.clear()}say(I('noPlace'),1);draw();return}
+    const at=new Map(d.fit.map(p=>[p.id,p])),mv=chosen();tr.ps=tr.ps.filter(p=>!sel.has(p.id));
+    for(const p of mv){p.x=at.get(p.id).x;p.y=at.get(p.id).y}
+    S.trs[d.to].ps.push(...mv);S.act=d.to;say('');commit();return}
   const mv=tr.ps.filter(p=>sel.has(p.id));
   if(mv.some(p=>!ok(tr,p,sel))){const s=mv.length===1&&near(tr,mv[0],null,70);
     if(s)Object.assign(mv[0],s);else{if(d.made){tr.ps=tr.ps.filter(p=>!sel.has(p.id));sel.clear();say(I('copyNo'),1);draw();return}
     for(const p of mv)[p.x,p.y]=d.pos.get(p.id);say(I('back'),1);draw();return}}
   say('');commit()}
-stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',()=>{if(drag){load(base);drag=null;draw()}});
+stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',()=>{if(drag){uncarry();load(base);drag=null;draw()}});
 stage.addEventListener('keydown',e=>{const g=e.target.closest?.('.p');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+g.closest('.tr').dataset.t;if(i!==S.act){S.act=i;sel.clear()}const id=+g.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);draw()}});
 
 /* образцы: клик — выбрать, перетащить — поставить одну */
