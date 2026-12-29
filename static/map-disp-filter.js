@@ -21,7 +21,6 @@ map-disp-filter.js — свой фильтр диспетчеров у Карт�
 
   let box = null;
   let isOpen = false;
-  const MDF_NARROW_PX = 470;   // уже — «Дисп.» на второй строке (иначе налезает на кнопку точек слева)
 
   // строка проходит фильтр диспетчера карты (для rowPassesFilterWith)
   function pass(row) {
@@ -99,7 +98,7 @@ map-disp-filter.js — свой фильтр диспетчеров у Карт�
     apply();
   }
 
-  // кнопка — элемент управления карты (вверху по центру), чтобы работала и в ⛶
+  // кнопка — элемент управления карты (вверху слева), чтобы работала и в ⛶
   function attach(map) {
     if (!map || !window.google) return;
     box = document.createElement("div");
@@ -107,14 +106,8 @@ map-disp-filter.js — свой фильтр диспетчеров у Карт�
     box.addEventListener("click", onClick);
     box.addEventListener("mousedown", (e) => e.stopPropagation());
     render();
-    map.controls[google.maps.ControlPosition.TOP_CENTER].push(box);
-    // узкая карта (боковая панель ~500 px): слева «№ / Группировать / 🚩» занимают всю первую строку — кнопку «Дисп.» опускаем на вторую
-    try {
-      const div = map.getDiv();
-      const fit = () => box.classList.toggle("mdf-narrow", div.clientWidth > 0 && div.clientWidth < MDF_NARROW_PX);
-      new ResizeObserver(fit).observe(div);
-      fit();
-    } catch (e) { /* без ResizeObserver — кнопка остаётся вверху */ }
+    box.index = 2;   // в одном ряду, сразу за кнопкой точек (она index 1)
+    map.controls[google.maps.ControlPosition.TOP_LEFT].push(box);
     map.addListener("click", () => { if (isOpen) setOpen(false); });
     document.addEventListener("click", (e) => { if (isOpen && box && !box.contains(e.target)) setOpen(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen) setOpen(false); });

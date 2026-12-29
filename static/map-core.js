@@ -125,6 +125,7 @@ function addTargetModeControl() {
     paint();
     applyTargetVisibility();
   });
+  btn.index = 1;
   map.controls[google.maps.ControlPosition.TOP_LEFT].push(btn);
 }
 
