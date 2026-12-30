@@ -25,6 +25,8 @@ body.tm.tm-5 .main-tabs h1 { font-size: 0; margin-right: 2px; } body.tm.tm-5 .ma
 body.tm.tm-5 .update-pill { margin-left: 2px; padding: 1px 5px; }
 body.tm.tm-6 .online-tags { display: inline-block; max-width: 40px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } body.tm.tm-6 .main-tab-btn { padding: 3px 3px; }
 body.tm.tm-7 .main-tabs { flex-wrap: wrap; }
+/* то, что ушло под правую панель, не должно давать прокрутку вбок */
+body.tm:is(.map-open, .nb-open, .calc-open, .bell-open) .tm-meta { min-width: 0; overflow: hidden; }
 /* прилипающие справа блоки — под шапкой, а не за ней */
 body.tm .ar-lay:not(.narrow) .ar-card { top: calc(var(--tabs-h, 37px) + 8px); max-height: calc(100vh - var(--tabs-h, 37px) - 16px); }
 body.tm .rt-right { top: calc(var(--tabs-h, 37px) + 6px); }

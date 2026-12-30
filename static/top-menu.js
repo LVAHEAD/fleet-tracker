@@ -28,7 +28,13 @@
     if (body.classList.contains("tm")) {
       under();
       const end = nav.getBoundingClientRect().right - (parseFloat(nav.style.paddingRight) || 0) + 1;
-      for (const c of STEPS) { if (meta.getBoundingClientRect().right <= end) break; body.classList.add(c); }
+      // открыта правая панель — вторую строку (tm-7) из-за G и € не делаем: пусть уходят под панель, пока кнопки перед ними помещаются
+      const covered = ["calc-open", "nb-open", "bell-open", "map-open"].some((c) => body.classList.contains(c));
+      const chg = covered && document.getElementById("chgClearAllBtn");
+      for (const c of STEPS) {
+        if (meta.getBoundingClientRect().right <= end || (c === "tm-7" && chg && chg.getBoundingClientRect().right <= end)) break;
+        body.classList.add(c);
+      }
     }
     document.documentElement.style.setProperty("--tabs-h", nav.offsetHeight + "px");
   }
