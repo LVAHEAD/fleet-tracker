@@ -92,13 +92,28 @@
     const m = Math.max(1, Math.round(ms / 60000));
     return m >= 60 ? Math.floor(m / 60) + " ч" + (m % 60 && m < 600 ? " " + (m % 60) + " м" : "") : m + " м";
   }
+  // опоздание — «Late 1h40m» (от 10 часов без минут)
+  function lateDur(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    return m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 && m < 600 ? (m % 60) + "m" : "") : m + "m";
+  }
+  // сколько стоит на объекте: время приезда и «сейчас» — оба по западному времени (как в строке приезда)
+  function onSite(arr) {
+    const a = parseEta(arr);
+    if (!a) return "";
+    const n = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+      .formatToParts(new Date()).forEach((x) => { n[x.type] = +x.value; });
+    const ms = new Date(n.year, n.month - 1, n.day, n.hour, n.minute) - a;
+    return ms > 0 ? fmtDur(ms) : "";
+  }
   function verdict(p) {
     const s = p.arr || p.eta;
     if (!s || p.done || !p.w) return { k: "na", txt: "" };
     try {
       const w = parseDeliveryWindow(p.w), e = parseEta(s);
       if (!w || !e) return { k: "na", txt: "" };
-      if (deliveryCheck({ delivery: p.w }, s).late && w.end) return { k: "bad", txt: "+" + fmtDur(e - w.end) };
+      if (deliveryCheck({ delivery: p.w }, s).late && w.end) return { k: "bad", txt: "Late " + lateDur(e - w.end) };
       if (w.start && e < w.start - 3600000) return { k: "wt", txt: "ждёт " + fmtDur(w.start - e) };
       return { k: "ok", txt: "вовремя" };
     } catch (x) { return { k: "na", txt: "" }; }
@@ -130,7 +145,7 @@
     const tile = t.error ? '<div class="mc-tile v-na"><b>!</b><span>нет расчёта</span></div>'
       : t.wait && !src && !allDone ? '<div class="mc-tile v-na"><b>…</b><span>считаю</span></div>'
       : allDone ? '<div class="mc-tile v-na"><b>✓</b><span>все точки</span></div>'
-      : `<div class="mc-tile v-${v.k}"><b>${m ? esc(m[2]) : "—"}</b><span>${m ? esc(m[1]) : ""}${nx.arr ? "<br>на объекте" : ""}${v.k === "ok" ? "<br>вовремя" : v.k === "bad" ? `<br>${esc(v.txt)}` : v.k === "wt" ? `<br>ждёт<br>${esc(v.txt.replace(/^ждёт /, ""))}` : ""}</span></div>`;
+      : `<div class="mc-tile v-${v.k}"><b>${m ? esc(m[2]) : "—"}</b><span>${m ? esc(m[1]) : ""}${nx.arr ? "<br>на объекте" + (onSite(nx.arr) ? "<br>" + onSite(nx.arr) : "") : ""}${v.k === "ok" ? "<br>вовремя" : v.k === "bad" ? `<br>${esc(v.txt)}` : v.k === "wt" ? `<br>ждёт<br>${esc(v.txt.replace(/^ждёт /, ""))}` : ""}</span></div>`;
     // основной блок: ① точка — её окно; км до неё · 🕓 ETA; следующая точка мелко
     const win = (w) => (w ? esc(mFmtWin(w)) : "");
     let body;
@@ -144,7 +159,7 @@
     }
     // v3.456: раскрытие — таймлайн: пройденные серым (приехал–уехал), текущая «сейчас», у открытых ETA · км · оценка
     const rng = (p) => { const a = p.d_arr, b = p.d_at; if (a && b) return a.slice(0, 5) === b.slice(0, 5) ? a + "–" + b.slice(6) : a + " – " + b; return a || b || ""; };
-    const vt = (v) => (v.k === "bad" ? v.txt.replace("+", "позже на ") : v.k === "wt" ? v.txt : "");
+    const vt = (v) => (v.k === "bad" || v.k === "wt" ? v.txt : "");
     const rows = pts.map((p, i) => {
       const isCur = !allDone && i === k, v = p.done ? { k: "na", txt: "" } : verdict(p), e = p.arr ? "📍 " + p.arr : (p.eta || "");
       const right = p.done ? `<div class="pr dn"><span>${esc(rng(p))}</span></div>`
