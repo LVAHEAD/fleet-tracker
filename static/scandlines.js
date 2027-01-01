@@ -48,8 +48,8 @@
       }
       const sc = t.row.sc;
       b.classList.toggle("ok", !!sc);
-      b.textContent = sc ? "✓ " + dm(sc.date) : "⛴ " + dm(sailDate(t.row));
-      b.title = sc ? "Scandlines: паром отмечен заказанным" : "Scandlines: открыть заполненную форму заказа";
+      b.textContent = sc ? "✓ " + (sc.nr || dm(sc.date)) : "⛴ " + dm(sailDate(t.row));
+      b.title = sc ? "Scandlines: заказан" + (sc.nr ? ", бронь " + sc.nr : "") + ", дата " + dm(sc.date) : "Scandlines: открыть заполненную форму заказа";
     }
     obs.observe(document.getElementById("fleet-tbody"), { childList: true, subtree: true });
   }
@@ -71,23 +71,28 @@
     return list.map(([v, label]) => `<button type="button" data-g="${name}" data-v="${v}" class="${v === cur ? "on" : ""}">${label}</button>`).join(" ");
   }
 
+  const nrInput = (v) => `<input type="text" class="sc-nr" maxlength="20" placeholder="Booking nr. (S27…)" value="${escapeHtml(v || "")}">`;
+
   function card(tr, btn) {
     const t = tripOf(tr);
     if (!t) return;
     const row = t.row;
     if (row.sc) {
-      open(btn, `<div>Снять отметку «заказан» (${dm(row.sc.date)})?<br>Бронь в Scandlines это не отменяет.</div>
-        <div><button type="button" class="on" data-a="unmark">Снять</button> <button type="button" data-a="close">Оставить</button></div>`);
+      open(btn, `<b>Scandlines · ${escapeHtml(row.unit)} · заказан</b><div>Дата ${dm(row.sc.date)}</div><div>${nrInput(row.sc.nr)}</div>
+        <div><button type="button" class="on" data-a="save">Сохранить</button> <button type="button" data-a="unmark">Снять отметку</button> <button type="button" data-a="close">Закрыть</button></div>
+        <div>Снятие отметки бронь в Scandlines не отменяет.</div>`);
     } else {
       open(btn, `<b>Scandlines · ${escapeHtml(row.unit)}${t.trailer ? " / " + escapeHtml(t.trailer) : ""}</b>
         <div>Маршрут<br><select class="sc-route">${ROUTES.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
         <div>Дата <input type="date" class="sc-date" value="${sailDate(row)}"> · Open ticket</div>
         <div>Водители ${seg("drivers", [["1", "1"], ["2", "2"]], t.drivers)}</div>
         <div>${seg("load", [["loaded", "Loaded"], ["empty", "Empty"]], "loaded")}</div>
-        <div><button type="button" class="on" data-a="go">Открыть Cargo Web</button> <button type="button" data-a="close">Закрыть</button></div>`);
+        <div><button type="button" class="on" data-a="go">Открыть Cargo Web</button> <button type="button" data-a="close">Закрыть</button></div>
+        <div>${nrInput("")} <button type="button" data-a="mark">Уже заказан</button></div>`);
     }
     pop.dataset.id = tr.dataset.id;
     pop.dataset.trailer = t.trailer;
+    pop.dataset.date = row.sc ? row.sc.date : "";
   }
 
   function act(b) {
@@ -99,8 +104,12 @@
     }
     if (!row || b.dataset.a === "close") return close();
     if (b.dataset.a === "unmark") { setRowField(id, "sc", null); close(); return draw(); }
+    const field = pop.querySelector(".sc-nr");
+    const nr = field ? field.value.replace(/\s+/g, "").toUpperCase() : "";
+    if (b.dataset.a === "save") { setRowField(id, "sc", { ...row.sc, nr }); close(); return draw(); }
     if (b.dataset.a === "mark") {
-      setRowField(id, "sc", { date: pop.dataset.date, by: dispTag(fleetMe()), at: Date.now() });
+      const picked = pop.querySelector(".sc-date");
+      setRowField(id, "sc", { nr, date: (picked && picked.value) || pop.dataset.date || sailDate(row), by: dispTag(fleetMe()), at: Date.now() });
       close();
       return draw();
     }
@@ -111,6 +120,7 @@
     window.open(FORM + "&" + q.toString().replace(/\+/g, "%20"), "_blank", "noopener");
     pop.dataset.date = date;
     pop.innerHTML = `<div>После Book now отметьте паром:</div>
+      <div>${nrInput("")}</div>
       <div><button type="button" class="on" data-a="mark">✓ Заказан</button> <button type="button" data-a="close">Ещё нет</button></div>`;
   }
 

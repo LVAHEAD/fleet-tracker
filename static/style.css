@@ -2210,11 +2210,12 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 }
 
 /* «⛴ Scandlines» под референсом и её карточка */
-.ref-cell > .sc-btn { display: block; min-width: 68px; margin: 2px 0 0; padding: 0 7px; font-size: 11px; font-weight: 600; line-height: 1.5; border: 1px solid #2f6fd6; border-radius: 10px; background: #fff; color: #2f6fd6; white-space: nowrap; cursor: pointer; }
+.ref-cell > .sc-btn { display: block; min-width: 68px; margin: 2px 0 0; padding: 0 7px; font-size: 11px; font-weight: 600; line-height: 1.5; border: 1px solid #b7cdf2; border-radius: 10px; background: #f3f7fe; color: #2f6fd6; white-space: nowrap; cursor: pointer; }
 .ref-cell > .sc-btn:hover { background: #2f6fd6; color: #fff; }
-.ref-cell > .sc-btn.ok { border-color: #1f9d55; background: #eefaf2; color: #1f9d55; }
+.ref-cell > .sc-btn.ok { border-color: #b5dcc4; background: #f4fbf6; color: #1f9d55; }
 .sc-pop { position: fixed; z-index: 1000; width: 300px; padding: 12px; background: #fff; border: 1px solid #2f6fd6; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 12px; }
 .sc-pop > div { margin: 8px 0; }
 .sc-pop select { max-width: 100%; }
 .sc-pop button { padding: 1px 9px; border: 1px solid #2f6fd6; border-radius: 10px; background: #fff; color: #2f6fd6; font-size: 11px; font-weight: 600; cursor: pointer; }
 .sc-pop button:hover, .sc-pop button.on { background: #2f6fd6; color: #fff; }
+.sc-pop input[type=text] { width: 150px; padding: 1px 6px; border: 1px solid #b7cdf2; border-radius: 6px; font-size: 12px; }
