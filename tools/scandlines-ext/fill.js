@@ -1,4 +1,4 @@
-// Заполняет «New Booking» данными из ссылки #fetat&route=…&date=ГГГГ-ММ-ДД&truck=…&trailer=…&drivers=…
+// Заполняет «New Booking» данными из ссылки #fetat&route=…&date=ГГГГ-ММ-ДД&truck=…&trailer=…&drivers=…&load=loaded|empty
 // Галочку про опасный груз не ставит и Book now не нажимает — это делает диспетчер.
 (() => {
   const KEY = "fetat", TTL = 10 * 60 * 1000;   // данные ждут входа в портал не дольше 10 минут
@@ -93,6 +93,16 @@
     return true;
   }
 
+  async function radio(name) {
+    const el = await until(() => {
+      const l = [...document.querySelectorAll("label")].find(x => x.textContent.trim() === name);
+      return l && (l.control || l.parentElement.querySelector("input[type=radio]") || l.previousElementSibling);
+    });
+    if (!el) return false;
+    el.click();
+    return true;
+  }
+
   function note(text, bad) {
     const n = document.createElement("div");
     n.textContent = text;
@@ -115,6 +125,7 @@
     await step("Truck reg no", type("Truck reg no", data.truck));
     await step("Trailer reg no", type("Trailer reg no", data.trailer));
     await step("Drivers", type("Drivers", data.drivers));
+    if (data.load === "empty") await step("Empty", radio("Empty"));
     note(missed.length ? "F.ETA.T: не заполнилось — " + missed.join(", ")
       : "F.ETA.T: заполнено. Проверьте, поставьте галочку и нажмите Book now.", missed.length);
   }
