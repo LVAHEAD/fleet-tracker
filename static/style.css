@@ -2202,3 +2202,11 @@ body:has(#tab-pallets:not([hidden])) .version-tag { display: none; }
 .addr-visits-row { display: grid; grid-template-columns: 34px 58px 70px 1fr; gap: 4px; padding: 2px 0; border-top: 1px solid #f0f0f0; }
 .addr-visits-row span:last-child { text-align: right; }
 .addr-visits-row.long { color: #9aa3b2; }
+
+/* узко (открыта боковая панель): кнопки слева и справа — в первом ряду, фильтры и сортировка — вторым */
+@media (min-width: 768px) {
+  .sort-bar { container: sortbar / inline-size; }
+  @container sortbar (max-width: 1150px) {
+    .sort-bar .sb-c { order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-end; row-gap: 3px; }
+  }
+}
