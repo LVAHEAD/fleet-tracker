@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "F.ETA.T → Scandlines",
+  "version": "0.1",
+  "description": "Заполняет форму Cargo Web данными трипа. Book now нажимает диспетчер.",
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["https://cargoweb.scandlines.com/*", "https://login2.scandlines.com/*"],
+    "js": ["fill.js"],
+    "run_at": "document_start"
+  }]
+}
