@@ -892,7 +892,42 @@ const EtaCalc = (() => {
   function bindStrip() {
     [$(".ec-strip"), $(".ec-days")].forEach(bindDrag);
   }
+  // синие точки тянутся мышкой: «хочу быть там позже» — растягиваем последний отдых перед точкой, а без отдыха — сдвигаем выезд.
+  // Захват указателя — только после 3 px движения, иначе пропал бы клик по метке (центрует карту)
+  function bindPtDrag(box) {
+    let down = null;
+    box.addEventListener("pointerdown", (e) => {
+      const m = e.target.closest(".ec-pt:not(.done)"), q = m ? Number(m.dataset.km) : NaN;
+      if (!m || e.button || !S || !(q <= S.dist + 0.5)) return;
+      e.preventDefault();
+      const track = m.parentElement, w = track.getBoundingClientRect().width || 1;
+      const spanH = track.dataset.len ? Number(track.dataset.len) / 3600e3 : (S.eta - S.etd) / 3600e3;
+      let i = null;   // отдых после последнего ожидания выгрузки: более ранний ожидание «съест»
+      for (const ev of S.ev) {
+        if (ev.k === "d" && q <= ev.km1 + 1e-6) break;
+        if (ev.k === "r") i = ev.i; else if (ev.k === "q" || ev.k === "z") i = null;
+      }
+      down = { i, x0: e.clientX, hpp: spanH / w, id: e.pointerId };
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      if (!e.buttons) { down = null; st.drag = null; return; }
+      if (!st.drag) {
+        if (Math.abs(e.clientX - down.x0) < 3) return;
+        st.drag = { pt: true, i: down.i, v0: down.i == null ? st.shH : st.extras[down.i] || 0 };
+        box.setPointerCapture(down.id);
+      }
+      const dr = st.drag, v = Math.max(0, Math.round((dr.v0 + (e.clientX - down.x0) * down.hpp) * 4) / 4);
+      if (v === (dr.i == null ? st.shH : st.extras[dr.i] || 0)) return;
+      if (dr.i == null) setSh(v); else st.extras[dr.i] = v;
+      calc();
+    });
+    const up = () => { down = null; if (st.drag && st.drag.pt) { st.drag = null; calc(); } };
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+  }
   function bindDrag(box) {
+    bindPtDrag(box);
     box.addEventListener("pointerdown", (e) => {
       const h = e.target.closest(".ec-hdl");
       if (!h) return;
@@ -907,14 +942,14 @@ const EtaCalc = (() => {
     });
     box.addEventListener("pointermove", (e) => {
       const dr = st.drag;
-      if (!dr) return;
+      if (!dr || dr.pt) return;
       const dh = (e.clientX - dr.x0) * dr.hpp, store = dr.side === "l" ? st.shifts : st.extras;
       const v = Math.max(0, Math.round((dr.v0 + (dr.side === "l" ? -dh : dh)) * 4) / 4);
       if (v !== (store[dr.i] || 0)) { store[dr.i] = v; calc(); }
     });
     const end = () => {
       const dr = st.drag;
-      if (!dr) return;
+      if (!dr || dr.pt) return;
       if (dr.side === "l") {          // раньше начала дня не сдвинуть — запоминаем, сколько вышло на деле
         const r = S.ev.find((x) => x.k === "r" && x.i === dr.i);
         if (r) st.shifts[dr.i] = r.shift;

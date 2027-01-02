@@ -248,3 +248,4 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 /* ожидание выгрузки: отдых в нём — серый, остальное — штриховка */
 .ec-panel .z { background: #B4B2A9; }
 .ec-panel .q { background: repeating-linear-gradient(45deg, #EF9F27 0 2px, #fdf3e0 2px 5px); }
+.ec-pt:not(.done) { cursor: grab; touch-action: none; user-select: none; }   /* точку можно тянуть по шкале */
