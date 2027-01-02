@@ -93,7 +93,7 @@ function computeBaseOrder() {
   if (sortMode === "LO" || sortMode === "OL") {
     const rank = sortMode === "LO" ? { L: 0, O: 1 } : { O: 0, L: 1 };
     const idx = new Map(rows.map((r, i) => [r.id, i]));
-    return rows.slice().sort((a, b) => {
+    return loadPairs(rows.slice().sort((a, b) => {
       const la = rowLoKind(a), lb = rowLoKind(b);
       const ra = la in rank ? rank[la] : 2, rb = lb in rank ? rank[lb] : 2;
       if (ra !== rb) return ra - rb;
@@ -102,7 +102,7 @@ function computeBaseOrder() {
       if (ka != null && kb != null && ka !== kb) return ka - kb;
       if ((ka == null) !== (kb == null)) return ka == null ? 1 : -1;
       return idx.get(a.id) - idx.get(b.id);
-    }).map((r) => r.id);
+    }));
   }
   if (sortMode === "load") {
     const idx = new Map(rows.map((r, i) => [r.id, i]));
@@ -122,13 +122,17 @@ function computeBaseOrder() {
   return rows.map((r) => r.id);
 }
 
-// v3.255: при «только машины с 2+ трипами» трипы одной машины идут подряд; пара стоит там, где её ранний трип (дата ①)
+// v3.255: при «только машины с 2+ трипами» трипы одной машины идут подряд; пара стоит там, где стоит первый из её трипов по сортировке.
+// Внутри машины: трип на выгрузке (первая непройденная точка O) — сверху, на загрузке (L) — ниже
 function loadPairs(sorted) {
   const ids = sorted.map((r) => r.id);
   if (typeof unitMultiOnly === "undefined" || !unitMultiOnly) return ids;
   const by = new Map();
   const live = (r) => !awaitsComplete(r);   // v3.256: «Завершить» в пары не входит
   sorted.forEach((r) => { const k = r.unit && live(r) ? unitKey(r.unit) : ""; if (k) { if (!by.has(k)) by.set(k, []); by.get(k).push(r.id); } });
+  const rank = { O: 0, L: 2 }, byId = new Map(sorted.map((r) => [r.id, r]));
+  const kind = (id) => { const k = rowLoKind(byId.get(id)); return k in rank ? rank[k] : 1; };
+  by.forEach((g) => g.sort((a, b) => kind(a) - kind(b)));   // равные — в прежнем порядке
   const out = [], done = new Set();
   sorted.forEach((r) => {
     if (done.has(r.id)) return;
