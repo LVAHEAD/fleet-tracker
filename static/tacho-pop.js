@@ -152,6 +152,17 @@
     tip.style.left = x + "px"; tip.style.top = y + "px";
   }
 
+  // имя водителя в буфер; под именем на секунду «Скопировано»
+  function copyName(name, i) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(name).then(() => {
+      const c = tip && tip.querySelector('.mp-tab[data-tab="' + i + '"] .mp-c');
+      if (!c) return;
+      c.textContent = "✓ Скопировано";
+      setTimeout(() => { c.textContent = "CARD INSERTED"; }, 1200);
+    }, () => {});
+  }
+
   function load(el) {
     try { return JSON.parse(el.getAttribute("data-tp") || "null"); } catch (e) { return null; }
   }
@@ -167,7 +178,12 @@
       tip.addEventListener("click", (e) => {
         if (e.target.closest(".tp-x")) { close(); return; }
         const tb = e.target.closest(".mp-tab");
-        if (tb && anchor) { tab = +tb.getAttribute("data-tab"); open(anchor); }
+        if (tb && anchor) {
+          tab = +tb.getAttribute("data-tab");
+          const d = ((cur && cur.p && cur.p.drivers) || [])[tab];
+          open(anchor);
+          if (d && cardOk(d) && d.name) copyName(d.name, tab);   // клик по имени водителя — имя в буфер
+        }
       });
       document.body.appendChild(tip);
     }
