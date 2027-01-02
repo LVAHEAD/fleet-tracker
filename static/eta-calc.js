@@ -432,6 +432,7 @@ const EtaCalc = (() => {
       if (d.error) { ftKey = ""; ftStatus(d.error, true); return; }
       if (!d.truck) { ftStatus(""); return; }
       st.srcShown = false;                           // подпись «из …» относилась к прежнему маршруту
+      if (st.src) st.src.ptsOff = true;
       const notes = applySeed(d.calc_seed || null, "тахографа машины нет — состав и остаток прежние");
       setCalcUnit(from);                               // v3.148
       ftStatus("🚛 " + d.unit + ": данные подтянуты" + (notes.length ? " · " + notes.join(" · ") : ""));
@@ -442,6 +443,7 @@ const EtaCalc = (() => {
   }
   function manual(kmChanged) {
     if (st.srcShown) { st.srcShown = false; srcUI(); }
+    if (kmChanged && st.src) st.src.ptsOff = true;
     if (kmChanged && st.src && st.src.polyline) { st.src.polyline = null; drawMapSoon(); }
   }
   function srcUI() {
@@ -756,7 +758,7 @@ const EtaCalc = (() => {
   // v3.481: точки трипа (из строки Флота) на шкале и в таблице дней. Время — те же ETA, что во Флоте (местное время точки),
   // на шкале место — по км; на карте ⏱ клик по метке центрирует точку. С расчётом ⏱ (езда без остановок) метки могут расходиться — так задумано.
   const escapeAttr = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  function tripPts() { const s = st.src; return s && st.srcShown && Array.isArray(s.pts) ? s.pts : []; }
+  function tripPts() { const s = st.src; return s && !s.ptsOff && Array.isArray(s.pts) ? s.pts : []; }   // точки маршрута: сдвиг, отдых, состав их не убирают — только другой маршрут или свои км
   function wallOf(txt) {
     const m = String(txt || "").match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);
     return m ? { d: +m[1], mo: +m[2], min: +m[3] * 60 + +m[4] } : null;

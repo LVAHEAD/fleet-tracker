@@ -559,10 +559,16 @@ function markWorkRows() {
   const wantRow = src === "row" && window.workRowId != null ? String(window.workRowId) : null;
   const byCalc = src === "calc" && !!cu;
   document.querySelectorAll("#fleet-tbody tr.row-work").forEach((tr) => tr.classList.remove("row-work"));
+  // у машины несколько трипов — подсветить тот, из которого открыт ⏱ (иначе выбранный на карте), а не первый по номеру
+  let ecRow = null;
+  if (byCalc) {
+    const own = (id) => id != null && norm((document.querySelector(`#fleet-tbody tr[data-id="${id}"] .unit-input`) || {}).value) === cu;
+    ecRow = [typeof ecLast !== "undefined" && ecLast ? ecLast.id : null, selKey].find(own);
+  }
   let done = false;
   document.querySelectorAll("#fleet-tbody tr[data-id]").forEach((tr) => {
     const on = wantRow != null ? String(tr.dataset.id) === wantRow
-             : byCalc ? norm((tr.querySelector(".unit-input") || {}).value) === cu
+             : byCalc ? (ecRow != null ? String(tr.dataset.id) === String(ecRow) : norm((tr.querySelector(".unit-input") || {}).value) === cu)
              : selKey != null && String(tr.dataset.id) === selKey;
     if (on && !done) { tr.classList.add("row-work"); done = true; }
   });
