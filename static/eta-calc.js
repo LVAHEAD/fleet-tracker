@@ -670,6 +670,7 @@ const EtaCalc = (() => {
       const r = await fetch("/api/eta-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params()) });
       const d = await r.json();
       if (d && d.ev) {
+        d.base = await basePlan();
         S = d;
         S.at = (h) => S.etd + h * 3600e3;
         S.wr = weekDeadline();
@@ -678,6 +679,20 @@ const EtaCalc = (() => {
     } catch (e) { /* сеть — оставляем прошлый расклад */ }
     inFlight = false;
     if (again) { again = false; request(); }
+  }
+  // расклад без правок диспетчера (растянутые отдыхи, сдвиг, «встал на отдых») — от него считаем, насколько уехали метки точек; правок нет — null
+  let baseKey = "", baseVal = null;
+  async function basePlan() {
+    const p = params(), some = (o) => Object.values(o || {}).some((v) => v);
+    if (!(some(p.extras) || some(p.shifts) || p.shiftH || p.restEndMs) || !p.stops.length) return null;
+    const q = Object.assign(p, { extras: {}, shifts: {}, shiftH: 0, restEndMs: null });
+    const key = JSON.stringify(Object.assign({}, q, { nowMs: Math.floor(q.nowMs / 60000) }));
+    if (key !== baseKey) {
+      const d = await (await fetch("/api/eta-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) })).json();
+      if (!d || !d.ev) return null;
+      baseKey = key; baseVal = d;
+    }
+    return baseVal;
   }
   // v3.333: срок недельного отдыха внутри расчёта (раньше ETA) — время и км по линии; иначе нет отметки
   const euDay = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: EU_TZ }).format(ms);   // сутки по поясу калькулятора (Берлин), как строки дней
@@ -752,11 +767,11 @@ const EtaCalc = (() => {
     const nm = (STOP_NUM[p.n] || p.n) + " " + (p.name || "—");
     return p.done ? nm + " · пройдена" + (p.at ? " " + p.at + " лок." : "") : nm + " · ETA " + (p.eta ? p.eta + " лок." : "—") + (p.km != null ? " · " + km(p.km) : "");
   }
-  function kmMs(k0) {
-    const ds = S.ev.filter((e) => e.k === "d");
+  function kmMs(k0, P = S) {
+    const ds = P.ev.filter((e) => e.k === "d");
     const e = ds.find((x) => k0 <= x.km1 + 1e-6);
-    if (!e) return S.eta;
-    return S.at(e.t0 + Math.max(0, Math.min(1, (k0 - e.km0) / ((e.km1 - e.km0) || 1))) * (e.t1 - e.t0));
+    if (!e) return P.eta;
+    return P.etd + (e.t0 + Math.max(0, Math.min(1, (k0 - e.km0) / ((e.km1 - e.km0) || 1))) * (e.t1 - e.t0)) * 3600e3;
   }
   function ptsStripHtml() {
     const arr = tripPts().filter((p) => !p.done && p.km != null && p.km <= S.dist + 0.5).map((p) => ({ p, x: pos(kmMs(p.km)) })).sort((a, b) => a.x - b.x);
@@ -771,7 +786,19 @@ const EtaCalc = (() => {
   }
   function ptsDayHtml(day) {
     const wd = day.w.getUTCDate(), wm = day.w.getUTCMonth() + 1, lane = [];
-    return tripPts().map((p) => ({ p, w: wallOf(p.done ? p.at : p.eta) })).filter((o) => o.w && o.w.d === wd && o.w.mo === wm)
+    // растянули отдых — непройденные метки уезжают вместе с приездом: промежуточные — ETA строки + добавленное время
+    // (в строке есть ожидания и паром, которых нет в ⏱), конечная — приезд по калькулятору. Без правок — по строке
+    const asW = (u) => ({ d: u.getUTCDate(), mo: u.getUTCMonth() + 1, min: u.getUTCHours() * 60 + u.getUTCMinutes() });
+    const planned = (p) => {
+      if (p.done || p.km == null || p.km > S.dist + 0.5) return null;
+      const edited = [st.extras, st.shifts].some((o) => Object.values(o).some((v) => v)) || st.shH || st.restEndMs;
+      if (!edited) return null;
+      const row = wallOf(p.eta);
+      if (p.km >= S.dist - 0.5 || !row || !S.base) return asW(wall(kmMs(p.km)));
+      const y = wall(S.etd).getUTCFullYear();
+      return asW(new Date(Date.UTC(y, row.mo - 1, row.d, 0, row.min) + kmMs(p.km) - kmMs(p.km, S.base)));
+    };
+    return tripPts().map((p) => ({ p, w: planned(p) || wallOf(p.done ? p.at : p.eta) })).filter((o) => o.w && o.w.d === wd && o.w.mo === wm)
       .sort((a, b) => a.w.min - b.w.min).map(({ p, w }) => {
         const x = w.min / 1440 * 100;
         let l = 0; while (lane[l] != null && x - lane[l] < 2.6) l++;

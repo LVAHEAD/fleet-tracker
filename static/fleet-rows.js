@@ -515,6 +515,7 @@ function attachRowHandlers(one) {
       }
       if (cc && !cc.hidden) {                                         // v3.48: значок страны — открыть ⏱ с данными строки
         const w = cc.closest(".x-stop");                              // у точки ②③… — расчёт до неё
+        drawRoute(id);   // карта Флота — на эту же строку, иначе после переключения с ⏱ там остаётся прежний трип
         ecFromRow(id, true, w ? Number(w.dataset.k) : null);
         return;
       }

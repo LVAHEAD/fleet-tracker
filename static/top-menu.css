@@ -15,7 +15,7 @@ body.tm .sync-status[data-st="error"], body.tm .sync-status[data-st="local"] { c
 body.tm .update-pill { background: #fff; color: #1f4f9e; border-color: #fff; }
 body.tm .update-pill:hover { background: #dce7fa; color: #1f4f9e; border-color: #dce7fa; }
 body.tm .disp-hint { margin: 0 0 6px; }
-/* тесно: почта → значок; отступы; короткое название без версии; мельче; без названия и 👤 (v3.508); «кто в аппе» обрезаем; в крайнем случае — вторая строка */
+/* тесно: почта → значок; отступы; короткое название без версии; мельче; без названия и 👤 (v3.508); «кто в аппе» обрезаем; короткие «Архив» и «EE-FIN», потом совсем мелко; в крайнем случае — вторая строка */
 body.tm.tm-1 .tm-mail { display: none; }
 body.tm.tm-2 .main-tab-btn { padding: 3px 7px; } body.tm.tm-2 .main-tabs h1 { margin-right: 6px; }
 body.tm.tm-3 .tm-long, body.tm.tm-3 .title-version { display: none; }
@@ -24,7 +24,11 @@ body.tm.tm-3 .update-pill .up-long { display: none; } body.tm.tm-3 .update-pill 
 body.tm.tm-5 .main-tabs h1 { font-size: 0; margin-right: 2px; } body.tm.tm-5 .main-tabs h1 .sync-status { font-size: 12px; } body.tm.tm-5 .title-user { display: none; }
 body.tm.tm-5 .update-pill { margin-left: 2px; padding: 1px 5px; }
 body.tm.tm-6 .online-tags { display: inline-block; max-width: 40px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } body.tm.tm-6 .main-tab-btn { padding: 3px 3px; }
-body.tm.tm-7 .main-tabs { flex-wrap: wrap; }
+body.tm.tm-7 .tm-w { display: none; }
+body.tm.tm-8 .main-tabs .main-tab-btn { padding: 3px 2px; font-size: 10.5px; letter-spacing: -.2px; }
+body.tm.tm-8 .main-tabs .fuel-btn { padding: 0 2px; min-width: 0; }
+body.tm.tm-8 .main-tabs .g-usage { font-size: 10px; }
+body.tm.tm-9 .main-tabs { flex-wrap: wrap; }
 /* то, что ушло под правую панель, не должно давать прокрутку вбок */
 body.tm:is(.map-open, .nb-open, .calc-open, .bell-open) .tm-meta { min-width: 0; overflow: hidden; }
 /* прилипающие справа блоки — под шапкой, а не за ней */
