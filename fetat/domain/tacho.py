@@ -582,12 +582,35 @@ def plan(start_ts, dist_km, team=False, day_left=None, since_drive=0.0, rest_pre
         wk = {"ts": t, "km": 0.0}
     ev = []
     n_rest = 0
-    stops = sorted(float(x) for x in (stops or ()) if float(x) > 0.05)
+    # точка — км или (км, ts): на выгрузке раньше своей даты ждём до ts (k: z — отдых в ожидании, q — просто ждём)
+    stops = sorted(((float(x[0]), float(x[1])) if isinstance(x, (list, tuple)) else (float(x), 0.0)) for x in (stops or ()))
+    stops = [s for s in stops if s[0] > 0.05]
     si = 0
     for _ in range(2000):
         if km_left <= 0.01:
             break
-        while si < len(stops) and stops[si] <= km_done + 0.05:   # v3.482: дошли до промежуточной точки — стоим 30 мин (как Флот)
+        while si < len(stops) and stops[si][0] <= km_done + 0.05:   # v3.482: дошли до промежуточной точки — стоим 30 мин (как Флот)
+            wait = stops[si][1] - t
+            if wait > 60:
+                here = {"km0": km_done, "km1": km_done}
+                if wait >= 9 * 3600:   # хватает на суточный отдых: день и окно смены новые; от 24 ч — недельный
+                    ln = min(wait, 45 * 3600.0)
+                    ev.append(dict(here, k="z", t0=t, t1=t + ln))
+                    if wait - ln > 60:
+                        ev.append(dict(here, k="q", t0=t + ln, t1=t + wait))
+                    t += wait
+                    since = 0.0
+                    day = allow(m(n_rest), n_rest)
+                    win_end = shift_window_end(t, team, tz)
+                    if wait >= WEEKLY_MIN_SEC:
+                        sl = 3
+                        if wk is None and week_cap is not None:
+                            week_driven, week_cap, monday = 0.0, WEEK_MAX_SEC, _next_monday_utc(t)
+                else:
+                    ev.append(dict(here, k="q", t0=t, t1=t + wait))
+                    t += wait
+                    if wait >= BREAK_SEC:
+                        since = 0.0
             ev.append({"k": "s", "t0": t, "t1": t + STOP_SEC, "km0": km_done, "km1": km_done})
             t += STOP_SEC
             si += 1
@@ -626,7 +649,7 @@ def plan(start_ts, dist_km, team=False, day_left=None, since_drive=0.0, rest_pre
             continue
         d = min(can, km_left / v)
         if si < len(stops):
-            d = min(d, max(eps, (stops[si] - km_done) / v))   # не проезжаем точку: у неё стоянка
+            d = min(d, max(eps, (stops[si][0] - km_done) / v))   # не проезжаем точку: у неё стоянка
         if wk is None and week_cap is not None:
             room = week_cap - week_driven
             if d >= room - 1e-9 and t + room < monday:
@@ -1014,7 +1037,7 @@ def calc_plan(p):
              rest_pref=int(p.get("rest") or 9), shorts=int(p.get("shorts") or 0),
              ext_days=[int(x) for x in (p.get("ext") or [])], extras=hrs(p.get("extras")), shifts=hrs(p.get("shifts")),
              week_left=wk_left, shift_start=shift_start, tz=TZ_DEFAULT,
-             stops=[float(x) for x in (p.get("stops") or [])])
+             stops=[x if isinstance(x, (list, tuple)) else float(x) for x in (p.get("stops") or [])])
     ev = []
     for e in r["ev"]:
         x = dict(e, t0=(e["t0"] - etd) / H, t1=(e["t1"] - etd) / H)

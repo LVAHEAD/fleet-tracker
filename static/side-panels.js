@@ -119,7 +119,7 @@ function tripPts(row, c) {
     const at = done ? (j >= 1 ? (ce && ce.done_at) : fl.at) : null;
     const kmj = done ? null : (j === first ? c.ecKm : (ce && ce.dist_km != null ? Number(ce.dist_km) : null));
     const eta = done ? null : (j === first ? c.etaStr : ce && (ce.eta_tacho || ce.eta_local));
-    return { n: j + 1, name: String(x.target || "").trim(), done, at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null,
+    return { n: j + 1, name: String(x.target || "").trim(), done, lo: (j === 0 ? row.lo : x.lo) || "", delivery: (j === 0 ? row.delivery : x.delivery) || "", at: at ? String(at) : null, km: kmj != null && !isNaN(kmj) ? kmj : null, eta: eta || null,
       // время клика ручной ✓ — не проезд точки: в пройденный путь и «Историю трипа» не берём (NV-8372, крюк +2000 км); у перецепа оно и есть момент
       hat: done && fl.at && (sw || fl.msrc !== "click") ? String(fl.at) : null,   // v3.492: ✓ по Берлину (at у ②+ — местное время страны точки)
       swap: sw && sw.from && sw.to ? { from: sw.from, to: sw.to, swap_at: sw.at || null, msrc: fl.msrc || null, auto: !!fl.auto } : null };

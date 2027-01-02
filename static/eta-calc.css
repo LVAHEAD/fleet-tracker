@@ -245,3 +245,6 @@ body.ec-resizing .ec-panel, body.ec-resizing .calc-tab, body.ec-resizing .nb-tab
 .ec-htot b { font-weight: 600; color: #444; }
 .ec-hleg { font-size: 9px; color: #666; }
 .ec-tzn { font-size: 10.5px; font-weight: 400; color: #767676; margin-left: 6px; cursor: help; }
+/* ожидание выгрузки: отдых в нём — серый, остальное — штриховка */
+.ec-panel .z { background: #B4B2A9; }
+.ec-panel .q { background: repeating-linear-gradient(45deg, #EF9F27 0 2px, #fdf3e0 2px 5px); }
